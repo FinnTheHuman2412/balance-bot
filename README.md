@@ -24,10 +24,14 @@ Keep the robot upright with an FPGA control loop running at a fixed rate. Then a
 cd sim
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python <script>.py
+python balance_bot_sim.py           # default tuning
+python balance_bot_sim.py --gif     # also save an animation
+python balance_bot_sim.py --help    # all options (PID gains, Kalman noise, pushes, PWM bits)
 ```
 
-Plots and animations are written as `.png`/`.gif` files. Git ignores them.
+`balance_bot_sim.py` models a nonlinear inverted pendulum on wheels. The signal chain is: noisy IMU → 2-state Kalman filter (angle + gyro bias) → PID → quantised PWM → motors. Four pushes hit it during a 15 s run. It prints tilt and estimate-error stats and saves `balance_bot.png` (and `balance_bot.gif` with `--gif`). Git ignores the generated images.
+
+Some experiments to try: `--no-kf` (raw accelerometer angle), `--ideal` (perfect sensors), `--r 0.03` (over-trusting the accelerometer), `--ki 0 --bias 0.1` (gyro drift).
 
 ## Roadmap
 
