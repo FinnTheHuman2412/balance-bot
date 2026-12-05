@@ -1,0 +1,180 @@
+# PCB design guide (pcb/)
+
+This folder holds the KiCad projects for balance-bot. Follow this guide for every board, and use it to teach. The user is learning PCB design, so the job is to help them understand the board as well as to finish it.
+
+## Teaching rules (mandatory)
+
+1. **Explain the WHY behind every design choice.** Whenever you pick a trace width, place a part, add a via, choose a footprint or change a rule, give the physical or manufacturing reason in one or two sentences. Say "the 100 nF cap sits within 2 mm of VDD because the inductance of a longer trace would starve the pin during fast switching edges," not just "placed decoupling cap."
+2. **Quiz one decision per board.** Once per board, at the end of the pre-export review, ask the user one question about a real decision on *that* board, e.g. "Why is the motor driver's GND pad connected solidly instead of with thermal reliefs?" Then:
+   - wait for their answer before you export,
+   - tell them what was right, fill in what was missing, and keep it short,
+   - log it in `pcb/QUIZ_LOG.md` (date, board, question, a one-line summary of their answer, the key point).
+   Pick a decision they haven't been quizzed on yet (check the log), and favour ones with a trade-off over pure rule lookups.
+3. If the user asks for something that breaks this guide, do it only after explaining what it costs, and record the exception in the board's notes.
+4. If a rule here is wrong for a particular case, say so and explain why. Don't follow it blindly, and don't skip it quietly either.
+
+## JLCPCB 2-layer capabilities
+
+Standard 2-layer FR-4, 1.6 mm thick, 1 oz (35 µm) copper, HASL or ENIG. **Verified against jlcpcb.com/capabilities/pcb-capabilities on 2026-12-05.** Check it again before the first export of each board, because the limits change.
+
+| Feature                          | JLC minimum (2-layer, 1 oz) | **House rule (use this)** | Why the margin |
+|----------------------------------|-----------------------------|---------------------------|----------------|
+| Trace width                      | 0.10 mm (4 mil), ±20% tolerance | **0.2 mm** signal     | Better yield, survives rework, lower resistance; ±20% etch tolerance hurts thin traces most |
+| Trace-to-trace / copper spacing  | 0.10 mm (4 mil)             | **0.2 mm**                | Etch tolerance, and fewer solder bridges when hand soldering |
+| Via drill / pad diameter         | 0.15 / 0.25 mm; pad ≥ drill + 0.1 (0.15 preferred) | **0.3 / 0.6 mm** | Drills of 0.1–0.15 mm cost extra at any pad size, and 0.2–0.25 mm drills cost extra with pads under 0.45 mm. 0.3/0.6 is standard price with plenty of margin |
+| PTH pad annular ring             | 0.18 mm absolute, 0.25 mm recommended | **≥ 0.25 mm**   | Drill wander can break out a thin ring, so the joint loses its copper barrel connection |
+| PTH drill range                  | 0.15–6.3 mm (larger is routed) | Component lead + 0.2–0.3 mm | Leads need room for solder to wick |
+| NPTH drill                       | 0.5 mm min; NPTH pad ring ≥ 0.45 mm | —                 | |
+| Hole-to-hole (edge to edge)      | 0.2 mm via-to-via, 0.45 mm pad-to-pad | **≥ 0.5 mm**    | Drill bit breakage and webbing that cracks between holes |
+| Copper to board edge             | 0.2 mm routed, 0.4 mm V-cut | **0.5 mm**                | Routing/V-cut can expose copper and short it to the chassis |
+| Silkscreen line width            | 0.15 mm                     | **0.15–0.2 mm**           | Thinner lines break up or vanish |
+| Silkscreen text height           | 1.0 mm (40 mil), width:height 1:6 | **≥ 1.0 mm** (1.2 preferred), ratio ≥ 1:6 | Readable after printing, without a magnifier |
+| Silkscreen to pad clearance      | 0.15 mm                     | **0.15 mm**               | JLC clips silk that lands on pads, which can delete labels |
+| Solder mask bridge               | 0.10 mm (green/red/yellow/blue/purple), 0.13 mm (black/white) | Keep pad gaps ≥ the bridge for your mask colour | If pads are closer than this, JLC removes the mask dam between them and solder can bridge |
+| Solder mask expansion            | 1:1 (opening = pad size)    | **0 mm** expansion        | JLC's LDI imaging is aligned well enough that openings match pads; extra expansion only shrinks the dams |
+
+Put the house rules into the board with `set_design_rules` (KiCad MCP) or Board Setup → Design Rules, so DRC enforces them. Use net classes: `Default` (0.2 mm), `Power` (sized from the table below), `Motor` (pour or ≥ 2 mm).
+
+## Trace width vs current
+
+Based on IPC-2221 for **external layers, 1 oz copper, 10 °C rise**. Internal layers don't apply here, since the board is 2-layer.
+
+| Current | Calculated | **Use at least** |
+|---------|-----------:|-----------------:|
+| ≤ 0.3 A (signals) | < 0.1 mm | 0.2 mm |
+| 0.5 A | 0.12 mm | 0.25 mm |
+| 1 A   | 0.30 mm | 0.4 mm |
+| 2 A   | 0.78 mm | 1.0 mm |
+| 3 A   | 1.37 mm | 1.5 mm |
+| 5 A   | 2.76 mm | 3.0 mm or a copper pour |
+| > 5 A | — | Pour on both layers stitched with vias, or 2 oz copper |
+
+**Why:** a trace is a resistor. I²R heating raises its temperature, and its voltage drop eats into headroom. **Size motor and battery nets for stall current, not running current**, because a stalled or reversing motor draws several times its running current, and a balancing robot reverses constantly. For a non-standard case, use KiCad's PCB Calculator (Track Width tab) and show the user the numbers. A via carries roughly 1 A (0.3 mm drill), so put several in parallel on power nets.
+
+## Grounding and the bottom-layer plane
+
+- **The bottom layer is a solid, unbroken GND plane.** Route signals on top. Only short jumps (a few mm) may cross onto the bottom, and never two side by side, because that makes a slot.
+  *Why:* return current flows in the plane directly under its signal trace, the lowest-inductance path. A cut in the plane forces the return current to detour, which makes a loop antenna (EMI) and lets noise couple into neighbouring signals.
+- Pour GND on the top layer too, and stitch the two layers with vias about every 5–10 mm and next to every GND pad. *Why:* this gives a low-impedance ground everywhere and keeps the top pour from leaving floating islands that act as antennas.
+- Delete pour islands that aren't connected (KiCad: zone setting "remove islands").
+- Refill the zones (`refill_zones`) before DRC and before export. A stale fill hides shorts and opens.
+
+## Decoupling and power loops
+
+- **Every IC power pin gets its own 100 nF ceramic (0402/0603, X7R), as close to the pin as physically possible (≤ 2 mm),** with its GND side going straight to a via into the plane.
+  *Why:* when an IC switches, it pulls current spikes in nanoseconds. The trace inductance between the cap and the pin (≈ 1 nH/mm) turns those spikes into voltage dips, so the cap only helps if it's close.
+- Order: power comes from the source into the cap pad, then to the IC pin. The path shouldn't reach the pin before the cap.
+- Add bulk capacitance (10 µF+) per power rail at each regulator and IC cluster. The FPGA and Pi interface follow their datasheet decoupling tables.
+- **Keep high-current loops small:** regulator input cap → switch → inductor → output cap → GND back. Motor driver: bulk electrolytic plus a ceramic right at VM/GND pins.
+  *Why:* loop area sets radiated EMI and inductive voltage spikes (V = L·di/dt). A buck converter's hot loop is the noisiest structure on the board.
+
+## Keep analog, digital and motor currents apart
+
+The balance bot has three classes of current. Lay out by **zone**, so that each class's return current stays in its own region of one shared plane.
+
+| Zone | Contents | Placement |
+|------|----------|-----------|
+| Motor / power | Battery input, reverse-polarity protection, fuse, motor drivers, bulk caps, motor connectors | One edge/corner, close to the battery connector |
+| Digital | FPGA, regulators for logic, Pi header, debug | Centre |
+| Sensitive / analog | IMU, battery-voltage divider/ADC, encoders' inputs | Far from motor zone, away from switching regulators |
+
+- Motor current goes from the battery to the driver to the motor and back. Its path must not run under the IMU or the logic.
+  *Why:* motor current is amps of PWM-chopped current. Sharing return copper with the IMU puts that noise straight into the tilt measurement, which is the signal the control loop depends on.
+- **Don't split the ground plane into separate islands.** Use placement to separate currents. *Why:* splits break the return paths of every signal that crosses them, which usually causes more trouble than it fixes. A split is a deliberate decision to explain, never a default.
+- Keep PWM and motor-phase traces short and away from I²C/SPI lines to the IMU. Cross them at right angles where they have to cross.
+- Place the IMU near the robot's axis of rotation and away from vibrating mounts if the mechanics allow. Check against `cad/`.
+
+## Thermal reliefs
+
+- **Use thermal reliefs** (2–4 spokes, spoke width ≥ 0.3 mm) where pads connect to pours, by default.
+  *Why:* a solid connection to a large copper area sinks heat, so hand soldering and reflow produce cold joints and tombstoned 0402s.
+- **Use solid connections** for exposed thermal pads (motor driver, regulator EP) and for high-current pads where the spokes' combined cross-section would be too small for the current. Put a via array (0.3 mm drill, about 1.0–1.2 mm pitch) in exposed pads, connected to the bottom plane.
+  *Why:* there the copper is the heatsink or the current path, and that matters more than soldering ease.
+- Check that total spoke width ≥ the trace width the current needs.
+
+## Test points
+
+- Add a test point on **every power rail** (VBAT, 5 V, 3V3, 1V2/FPGA core…), **several GND points** (at least one near each zone), and key signals: IMU I²C/SPI, PWM outputs, encoder inputs, UART to the Pi, FPGA config/JTAG if it isn't on a header.
+- 1.0–1.5 mm round SMD pad or a through-hole loop. Put them on the top side, spaced so that probes fit, and label each one on silk (`TP_3V3`, `SCL`…).
+  *Why:* bring-up of a balance bot means measuring rails and scoping PWM/I²C while it runs. With no access point you end up probing 0.5 mm pins on a moving robot.
+
+## Fiducials
+
+- If the board is assembled by JLC (PCBA) or has fine-pitch parts: **3 global fiducials** in an asymmetric L near the corners. Each one is a 1 mm copper dot with a 2 mm mask opening and no silk nearby.
+  *Why:* the pick-and-place camera uses them to correct board position and rotation. The asymmetry tells it which way round the board is. For a hand-assembled board they're optional, but they cost nothing.
+
+## Mounting holes
+
+- M3 → 3.2 mm hole. Use a plated hole with a 6 mm pad tied to GND (or NPTH if the chassis must stay isolated; decide and record it). Keep copper and parts clear of a 7 mm diameter circle, or larger for the screw head or standoff.
+  *Why:* the screw head and washer need flat clearance, and a screw driven into nearby traces will short or crush them.
+- **Hole positions must match the chassis in `cad/`.** Put the holes in first, before placing anything else, and lock them.
+- Put connectors on board edges, oriented so that cables don't cross the IMU or get caught in the wheels.
+
+## Silkscreen
+
+- **Every connector gets a name and every pin a function label** (`VBAT+`, `GND`, `M1A`, `M1B`, `SDA`, `SCL`…). Mark pin 1 on every IC and connector, and show polarity on diodes, electrolytics, the battery input and LEDs.
+  *Why:* you'll wire this at a bench, and later in a hurry. A reversed battery or motor connector can destroy the board, and a label prevents that.
+- Put the board name, revision, date and `balance-bot` on silk.
+- Keep reference designators readable (≥ 1.0 mm). Silk must not lie on pads or vias.
+
+## Balance-bot specifics to keep in mind
+
+- Battery input: fuse + reverse-polarity protection (P-FET or ideal diode), plus TVS. Motor back-EMF and regenerative braking can pump VBAT above its nominal value, so rate caps and TVS for that.
+- Size the motor driver traces for stall current (see table).
+- Keep the IMU interface (I²C/SPI) short, with pull-ups near the master, and add series resistors (22–33 Ω) on SPI clock if the run is long.
+- Level-shift any signal between 5 V, 3V3 and FPGA I/O banks. Check every bank voltage against the datasheet.
+
+## Pre-export review checklist
+
+Work through every item before exporting Gerbers, and report the result for each to the user. Anything that fails gets fixed or explicitly waived, with the reason.
+
+**Schematic**
+- [ ] ERC clean (`run_erc`), or every remaining warning explained
+- [ ] Every IC has decoupling caps per pin, plus bulk caps per rail
+- [ ] Power-flag/net names consistent, and there are no unintended single-pin nets
+- [ ] Every part has a footprint that matches its datasheet package (and an LCSC part number if JLC assembles it)
+
+**Layout and rules**
+- [ ] Schematic and board in sync (no unplaced or extra footprints)
+- [ ] JLC house rules loaded, net classes set (Default / Power / Motor)
+- [ ] Zones refilled, and DRC clean (`run_drc`) with 0 unrouted nets
+- [ ] Courtyards don't overlap (`check_courtyard_overlaps`)
+- [ ] Board outline is a single closed shape on Edge.Cuts
+- [ ] Copper ≥ 0.5 mm from board edge
+
+**Electrical**
+- [ ] Bottom GND plane solid, with no traces making slots, and stitching vias placed
+- [ ] Decoupling caps ≤ 2 mm from their pins, with a GND via at each cap
+- [ ] Power and motor traces sized for stall current, with enough parallel vias
+- [ ] Motor zone separated from IMU/analog, and no motor return under the IMU
+- [ ] Hot loops (buck, motor driver) are small
+- [ ] Thermal reliefs on general pads, solid connections plus via arrays on thermal pads
+
+**Mechanical and assembly**
+- [ ] Mounting holes match `cad/` and have clearance
+- [ ] Connectors at edges, with mates and cables clearing wheels, chassis and the IMU
+- [ ] Test points on all rails, GND and key signals, labelled
+- [ ] Fiducials present (if PCBA or fine pitch)
+- [ ] Pin 1 and polarity markings correct on every polarized part
+- [ ] 3D view checked (`get_board_2d_view` / 3D export) for collisions
+
+**Silkscreen**
+- [ ] Every connector named and every pin labelled
+- [ ] Board name, revision and date present
+- [ ] No silk on pads, and text ≥ 1.0 mm
+
+**Outputs**
+- [ ] Gerbers: F/B.Cu, F/B.Mask, F/B.Silkscreen, F/B.Paste (if PCBA), Edge.Cuts
+- [ ] Drill files (Excellon), with PTH and NPTH included
+- [ ] BOM + CPL/position file in JLC format (if PCBA)
+- [ ] Outputs opened in a Gerber viewer and inspected, layer by layer
+- [ ] Outputs zipped into `pcb/<board>/fab/<board>_rev<X>/`
+
+**Teaching**
+- [ ] Quiz question asked, the user's answer discussed, and an entry added to `pcb/QUIZ_LOG.md`
+
+## Tooling notes
+
+- KiCad MCP is available (`mcp__kicad__*`). Prefer it for DRC, ERC, rules, zone refill and exports, so that the checklist results are reproducible.
+- pcbnew scripting uses the **system python**, not conda. Freerouting needs Java 25 via `JAVA_HOME`.
+- Autorouting is acceptable for low-speed signals after the power, motor and decoupling routes are done by hand. Explain to the user what the autorouter did and didn't consider.
