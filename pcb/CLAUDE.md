@@ -124,6 +124,38 @@ The balance bot has three classes of current. Lay out by **zone**, so that each 
 - Keep the IMU interface (I²C/SPI) short, with pull-ups near the master, and add series resistors (22–33 Ω) on SPI clock if the run is long.
 - Level-shift any signal between 5 V, 3V3 and FPGA I/O banks. Check every bank voltage against the datasheet.
 
+## Camera boards (OV7670 and similar parallel-bus sensors)
+
+**Sensor supplies.** The OV7670 has three rails: AVDD 2.45–3.0 V (analog, the pixel array), DVDD 1.8 V ±10% (core), DOVDD 1.7–3.0 V (I/O).
+- Give AVDD its own low-noise LDO, or a ferrite bead + RC filter from a clean rail. Add 0.1 µF + 1 µF at the pin, with its own short return to AGND.
+  *Why:* every millivolt of AVDD ripple shows up as image noise or banding. The pixel array is an analog circuit.
+- DVDD and DOVDD each get 0.1 µF at the pin. VREF1/VREF2 get 0.1 µF to ground (datasheet requirement).
+- One solid ground plane. AGND and DOGND both go straight to it by via, and analog parts are kept on the side of the sensor away from the digital bus. *Why:* see "keep currents apart". Splitting the plane under a camera usually makes noise worse.
+- **I/O voltage is the trap.** Absolute max on any OV7670 pin is DOVDD + 0.5 V. With DOVDD = 2.8 V, driving it from 3.3 V LVCMOS leaves zero margin, and any overshoot breaks the limit. Level-shift, run DOVDD at 3.0 V, or add series resistors, and say which you chose and why. Pull SCCB lines up to DOVDD, not 3.3 V.
+
+**Clock routing (XCLK in, PCLK out).**
+- XCLK (10–48 MHz, 45–55 % duty) and PCLK (up to ~24 MHz at VGA 30 fps) are the fastest edges on the board. Keep them short and direct on top, over the unbroken plane, with ≥ 3× trace width spacing (or a GND guard) to other signals.
+  *Why:* a clock edge couples into neighbours (crosstalk) and radiates. A glitch on PCLK corrupts every byte after it.
+- Put a 22–33 Ω series resistor at the **driver** end of each clock (FPGA side for XCLK, sensor side for PCLK). *Why:* it damps ringing from the impedance mismatch, so you get one clean edge instead of a double-clock.
+- On the FPGA, PCLK must land on a **clock-capable (SRCC/MRCC, P-side) pin**. Otherwise it can't reach a global clock buffer without a routing hack.
+
+**Parallel bus (D[7:0], HREF, VSYNC).**
+- Route the bus as a group with roughly equal lengths (within ~10 mm is plenty at 24 MHz) and no vias where you can avoid them.
+  *Why:* the budget is setup 15 ns / hold 8 ns around a ~42 ns PCLK period. Skew eats directly into that margin. At these speeds, length matching is about margin, not impedance control.
+- Leave room to add series resistors (0 Ω placeholders) on the data lines if edges ring through the connector.
+
+**SCCB (I²C-like, ≤ 400 kHz).** Write address 0x42 / read 0x43. Use pull-ups (2.2–4.7 kΩ) to DOVDD, on exactly one board in the chain, and note whether the camera module already has them.
+
+## Routing procedure (every board, in this order)
+
+1. **Claude routes power directly.** Use pours where possible, tracks ≥ 0.4 mm, short decoupling loops, and never neck a power track down. Lock the routes.
+   *Why:* an autorouter treats power as just another net. It will thin it to squeeze through a gap and take long detours, and every 0.1 mm or extra mm adds resistance and loop inductance exactly where the decoupling has to work.
+2. **Claude routes clocks directly.** Shortest path, top layer, GND guard, series resistor at the driver. Lock the routes.
+   *Why:* clock quality is set by geometry (stubs, layer changes, crosstalk, broken return paths), and an autorouter optimises for completion, not for any of those.
+3. **Freerouting routes the remaining signals only**, using the net-class rules (pass the `.kicad_pro` with `-de board.dsn+board.kicad_pro`, and use `-mt 1`).
+   *Why:* slow signals are where an autorouter saves real time without costing signal integrity.
+4. **Run DRC, then check that no power or clock track is narrower than its class.** DRC's global minimum (0.2 mm) won't catch a 0.4 mm power net routed at 0.2 mm.
+
 ## Pre-export review checklist
 
 Work through every item before exporting Gerbers, and report the result for each to the user. Anything that fails gets fixed or explicitly waived, with the reason.
@@ -146,6 +178,7 @@ Work through every item before exporting Gerbers, and report the result for each
 - [ ] Bottom GND plane solid, with no traces making slots, and stitching vias placed
 - [ ] Decoupling caps ≤ 2 mm from their pins, with a GND via at each cap
 - [ ] Power and motor traces sized for stall current, with enough parallel vias
+- [ ] No power or clock track narrower than its net class (scripted check, step 4 of the routing procedure)
 - [ ] Motor zone separated from IMU/analog, and no motor return under the IMU
 - [ ] Hot loops (buck, motor driver) are small
 - [ ] Thermal reliefs on general pads, solid connections plus via arrays on thermal pads
@@ -177,4 +210,4 @@ Work through every item before exporting Gerbers, and report the result for each
 
 - KiCad MCP is available (`mcp__kicad__*`). Prefer it for DRC, ERC, rules, zone refill and exports, so that the checklist results are reproducible.
 - pcbnew scripting uses the **system python**, not conda. Freerouting needs Java 25 via `JAVA_HOME`.
-- Autorouting is acceptable for low-speed signals after the power, motor and decoupling routes are done by hand. Explain to the user what the autorouter did and didn't consider.
+- Follow the routing procedure above. Explain to the user what the autorouter did and didn't consider.
