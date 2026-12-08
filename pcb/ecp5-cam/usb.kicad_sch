@@ -11462,7 +11462,7 @@
 		)
 		(uuid "e77ca586-72fd-439a-be29-d0d65203ffa9")
 	)
-	(global_label "FT_OSCI"
+	(global_label "FT_OSCO"
 		(at 33.02 250.19 180)
 		(effects
 			(font
@@ -11482,7 +11482,7 @@
 		)
 		(uuid "db9d97c9-8623-41c9-beed-aaf3f90d9576")
 	)
-	(global_label "FT_OSCO"
+	(global_label "FT_OSCI"
 		(at 45.72 250.19 0)
 		(effects
 			(font
@@ -11492,7 +11492,7 @@
 		)
 		(uuid "920d07ec-0ef9-45ea-a548-1254a6fea6f2")
 	)
-	(global_label "FT_OSCI"
+	(global_label "FT_OSCO"
 		(at 64.77 243.84 90)
 		(effects
 			(font
@@ -11512,7 +11512,7 @@
 		)
 		(uuid "f3e55c2a-e8d1-4185-8af9-cf36c0711948")
 	)
-	(global_label "FT_OSCO"
+	(global_label "FT_OSCI"
 		(at 90.17 243.84 90)
 		(effects
 			(font

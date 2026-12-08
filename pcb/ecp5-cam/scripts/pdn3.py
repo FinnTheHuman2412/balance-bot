@@ -87,13 +87,16 @@ for net, geom in ({} if STITCH else POURS).items():
 gnd = NC('GND'); n_st = 0
 R.add_zones()                                  # pours are filled by now (refill.py before --stitch)
 allp = unary_union(list(POURS.values()))
+# Not in the L1 reserves (FIFO strip / corridor) nor round the 12 MHz crystal (U7's OSCI / OSCO pins down to Y1):
+# a via there would sit in the path the clock stage needs (clocks.py).
+KEEP = unary_union([box(28.2, 39.8, 54.0, 41.25), box(51.8, 28.6, 54.1, 45.0), box(49.8, 50.4, 53.6, 59.6)]).buffer(0.3)
 for net, geom in (POURS if STITCH else {}).items():
     ring = geom.buffer(0.75, join_style=2).exterior
     k = 0.0
     while k < ring.length:
         q = ring.interpolate(k)
         x, y = q.x, q.y
-        if 0.8 < x < 79.2 and 0.8 < y < 59.2 and not allp.buffer(0.55).contains(Point(x, y)) \
+        if 0.8 < x < 79.2 and 0.8 < y < 59.2 and not allp.buffer(0.55).contains(Point(x, y)) and not KEEP.contains(Point(x, y)) \
                 and R.via_free(x, y, 0.3, 0.15, gnd, 0.25):
             R.add_via(x, y, 0.3, 0.15, gnd); n_st += 1; k += 2.5
         else:

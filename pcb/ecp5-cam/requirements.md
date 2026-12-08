@@ -1036,7 +1036,7 @@ Approved: U7 7 mm right, J1 right, J6 to the right edge, Pmods up. `scripts/plac
 
 #### Routing stage 1, power (2026-12-08, ✅ done, locked)
 
-Scripts, run in this order on the fan-out board (`bga.py` via `bga_retry.sh`): `pdn.py` (L2 GND, L3 3V3 + 1V1 planes, power corridors, stitching vias) → `pdn3.py` (L4 pours) → `refill.py` → `pdn2.py` (rails that stay tracks) → `refill.py` → `pdn3.py --stitch` (GND vias along the pour edges) → `refill.py` → `pdn4.py` (last stranded pads, J1 tab ends, lock all power copper) → `refill.py`. Before `pdn.py`, `fix_c13_c149.py` applies the two placement changes below. Checks after each run: kicad-cli DRC and `viapad_check.py`.
+Scripts, run in this order on the fan-out board (`bga.py` via `bga_retry.sh`): `pdn.py` (L2 GND, L3 3V3 + 1V1 planes, power corridors, stitching vias) → `pdn3.py` (L4 pours) → `refill.py` → `pdn2.py` (rails that stay tracks) → `refill.py` → `pdn3.py --stitch` (GND vias along the pour edges) → `refill.py` → `pdn4.py` (last stranded pads, J1 tab ends, lock all power copper) → `refill.py`. Before `pdn.py`, `fix_c13_c149.py` applies the two placement changes below, then `usb.py` the USB-stage moves and the locked USB pair (next section). Checks after each run: kicad-cli DRC and `viapad_check.py`.
 
 **Approved plan (your call, 2026-12-08):** planes and pours wherever they can reach, tracks only where they can't. L3 stays one +3V3 plane plus a +1V1 comb under the core. L4 carries pours for +5V, VBUS_F and +1V8_FT. Tracks are used only for VBUS, +5V_EXT, +2V5, +2V5A, +2V8, +3V3_OSC / _CAM / _PHY / _PLL and USB_SHIELD.
 
@@ -1076,7 +1076,7 @@ Scripts, run in this order on the fan-out board (`bga.py` via `bga_retry.sh`): `
   - Back cap C149 (+3V3, DNP) no longer fits under the BGA. Dropped (your call, below).
 
 **Your decisions (2026-12-08) and what they did:**
-- **C13 moved beside R12 / J1's left shield tab, 0603 → 0402** (`fix_c13_c149.py`; schematic: footprint `C_0402_1005Metric`, LCSC C1538, JLC Basic, same 4.7 nF 50 V X7R).
+- **C13 moved beside R12 / J1's left shield tab, 0603 → 0402** (spot superseded in the USB stage below: it became the USB pair's lane; the 0402 footprint stays) (`fix_c13_c149.py`; schematic: footprint `C_0402_1005Metric`, LCSC C1538, JLC Basic, same 4.7 nF 50 V X7R).
   - Why 0402: there is no 0603 spot near J1. The only free gap next to R12 (between R12 and U9) is 1.03 mm wide, and an 0402 fits it vertically.
   - Why there: C13 is the shield's HF bypass. Its loop is now about 2 mm (R12 → C13 → J1 tab) instead of 7 mm across the pocket.
 - **+3V3_PHY at full width:** 0.5 mm. So is everything else that leaves the pocket, so E-PDN-4 is withdrawn.
@@ -1091,7 +1091,7 @@ Scripts, run in this order on the fan-out board (`bga.py` via `bga_retry.sh`): `
 - `pdn.py` keeps stitching vias out of that lane (`NO_STITCH`). C93.2 now uses a 0.45 mm FT_DECAP via (E-PDN-5) instead.
 - Every other order strands one of the four. I tried all six orders of PLL / PHY / USB_SHIELD.
 
-**Review item, not changed (placement is approved, so it's your call):** +3V3_PLL is **61 mm** long. FB4 sits in the pocket at the bottom-left of U7, but its loads (U7 pin 9, C95) are on U7's right side. The only path left goes round J1 and back over the top.
+**Review item, ✅ resolved in the USB stage (FB4 moved next to C94 / C95, +3V3_PLL now ~6 mm):** +3V3_PLL was **61 mm** long. FB4 sits in the pocket at the bottom-left of U7, but its loads (U7 pin 9, C95) are on U7's right side. The only path left goes round J1 and back over the top.
 - Electrically harmless: VPLL draws a few mA, 61 mm of 0.5 mm copper is about 60 mΩ (< 1 mV), and C95 at the pin does the filtering after the ferrite.
 - But it takes routing space east of J1 and passes close to the shield.
 - **Moving FB4 next to C95 (its +3V3 input can drop to the L3 plane anywhere) would shrink this to about 3 mm.** Worth doing if you agree. It doesn't block the next stages.
@@ -1107,18 +1107,76 @@ Scripts, run in this order on the fan-out board (`bga.py` via `bga_retry.sh`): `
 
 **State now (power stage done):** DRC **0 errors**, `viapad_check` 0 / 0 / 0, **no power or GND net unconnected**. The 248 unconnected items left are 171 signal nets, for the clock, SDRAM and Freerouting stages.
 
----|---|---|
-| +3V3_PHY | FB3.2 → U7.4 | Pocket under U7's bottom row (see below) |
-| USB_SHIELD | R12.1, and J1 tab pieces | R12.1 is boxed in beside J1; C13 sits 7 mm away in the pocket |
-| +1V8_FT | U7.12 | No via spot into the L4 pour, and L1 round pin 12 is full |
-| VBUS_F | R49.1 | Its pad via no longer fits under the web rule |
-| GND / +3V3 | C99.2, C104.1, C59.2, C60.2, U7.51, U12.2, R47.1 | Stage 5 L1 pours |
 
-**⏳ Decision for you: the pocket under U7's bottom row.**
-- FB3 (+3V3_PHY), FB4 (+3V3_PLL) and C13 (USB shield cap) sit between U7's bottom caps, the +5V corridor and the VBUS_F edge strip. All three must leave east through one gap, which fits two tracks.
-- Options:
-  - (a) Move C13 beside R12 / J1's left shield tab. It is the shield's HF bypass, and 7 mm of track defeats its purpose anyway.
-  - (b) Keep the placement and take +3V3_PHY down to 0.3 mm (below the guide's 0.4 mm floor).
+#### Routing stage 2a, USB 2.0 HS pair + USB-corner placement (2026-12-08, ✅ done, locked)
+
+**What you asked:** open the USB lane (re-place R100, R12, C13, FB4, C91, TP10/TP11, then U9, R1, R2, C92), rerun power, route D+/D− first as a 90 Ω pair matched within 0.1 mm, no vias, continuous GND under it.
+
+**Pipeline now:** fan-out board → `fix_c13_c149.py` → **`usb.py`** (moves + the pair, locked) → the power scripts in the order above → `fix_xtal.py` (crystal swap). The pair is drawn **before** power, so every power track and via routes round it. Check: `usb_check.py` after a refill.
+
+**Impedance (why 0.30 / 0.20 mm):**
+- Stackup from the board file: L1 → L2 GND over **0.2104 mm 7628 prepreg, Dk 4.4**, 1 oz copper, ~15 µm solder mask (Dk 3.8). That's JLC's standard 4-layer 1.6 mm stack.
+- I solved it numerically (`scripts/zdiff.py`): a 2-D finite-difference Laplace solve of the cross-section, odd mode, with and without the dielectric. Sanity check: a 0.3477 mm single trace gives 50.7 Ω.
+- **0.30 mm tracks, 0.20 mm gap → 90.5 Ω differential** (ε_eff 2.9, so 5.7 ps/mm).
+  - The same geometry without solder mask would be 103 Ω. The mask is part of the dielectric, so it has to be in the model.
+- The 0.50 mm pitch equals the USB-C contact pitch, so the pair leaves J1 already at its final geometry.
+- **The neck.** The tracks narrow to 0.20 mm for the last 0.8 mm into U7's pins. At 0.30 mm they would sit 0.19 mm from pins 6 and 9 (0.5 mm pitch). The neck raises Z for < 1 mm, far shorter than the ~88 mm a 500 ps edge occupies on this board.
+- The `USB` net class now carries 0.30 / 0.20 (was 0.20 / 0.15).
+- ⏳ Same caveat as the guide: confirm the prepreg on the JLC order page. If you order impedance control (±10 %), quote 90 Ω differential on L1, referenced to L2.
+
+**Topology:**
+- **U9 is a flow-through part.** D+ runs from pad 6 to pad 1 along the top row, D− from pad 4 to pad 3 along the bottom row. That's why it had to sit on the westward run, with D+ (U7 pin 8, the upper one) on its top row.
+- **No stub on the through path.** The ESD clamp sits *on* the line, not on a branch.
+- **U9's GND and VBUS_F pins** drop through two 0.45 mm vias in its body, between the rows (drills 0.53 mm apart), so neither needs a track across the pair.
+  - VBUS_F's L4 pour stops at the +5V corridor, so that via has a 0.25 mm L4 link into the pour, parallel to CC1.
+- **The through path** uses J1 A7 (D−) + B6 (D+), coupled, on L1 over L2. **No vias.**
+  - D+ 13.360 mm, D− 13.360 mm, **skew 0.000 mm**, measured on the routed copper by `usb_check.py`.
+  - D+ is 2.4 mm longer because it goes round to U9's far row. A U on D− west of U9 makes that up. Its legs are 0.85 mm apart (0.55 mm gap ≈ 2× width), so the U doesn't couple into itself.
+
+**Exception E-USB-1 (guide rule 4, and against your "no vias"): one crossing at J1.**
+- **Why there's no alternative.** USB-C's two contact rows interleave D−/D+/D−/D+ (B7 A6 A7 B6), because the plug fits either way up. Joining the rows forces one net across the other. Under J1 the VBUS link fills the space between the pad row and the shell.
+- **What I did.** B7 joins D− on L1, over A6. A6 joins D+ through two 0.45 mm vias and 1.6 mm of L4.
+- **Rule area `USB_FAN`** (`.kicad_dru`): 0.45/0.2 vias and 0.15 mm clearance, the same values the BGA field uses (JLC minimum 0.09 mm). Only with those does the crossing via fit between the 0.5 mm-pitch lines.
+- **Cost.** With the plug the other way up (A6 / B7) the signal takes the joins: D+ 15.30 mm, D− 14.41 mm.
+  - That's **0.89 mm ≈ 5 ps of skew**, plus two vias on D+. USB 2.0 HS budgets about 100 ps of intra-pair skew.
+  - The unused row's join is a ≤ 3 mm stub (≈ 17 ps), invisible to edges of ≥ 500 ps.
+
+**GND reference (checked on the filled L2 copper, `usb_check.py`):**
+- **Directly under the through path:** L2 is solid. The only exceptions are slivers of ≤ 0.007 mm², where the crossing via's antipad grazes the D− lines in the join area.
+- **Under the A-row join tracks:** the only gap is D+'s own via antipad, which every via has.
+- **Beside the pair:** three non-GND antipads take a bite out of the 0.6 mm (≈ 3h) return-current spread: CC1's upper via, U9's in-body VBUS_F via and FB4's +3V3 via.
+  - At their nearest edge the return current is down to about 30 % of its peak, so the effect is a few-% impedance blip over < 1 mm. Accepted.
+
+**Placement moves (each approved 2026-12-08), and why each landed where it did:**
+- **U9** → (57.1, 48.25), rot 0. See topology above.
+- **R1 / R2** (CC1/CC2 Rd) → (60.5, 46.2) / (60.6, 49.0), rot 90, east of the D+ line.
+  - Between U9 and J1 their courtyards leave only 0.69 mm, too little for an 0402.
+  - CC2 runs straight up from B5.
+  - A5 (CC1) is boxed in by the pair, so CC1 drops to L4 through 2 vias and runs under the pair. That's harmless: CC is a DC detection line (no USB-PD), and L2 GND sits between it and the pair.
+- **FB4** → (58.1, 45.4). +3V3_PLL is now FB4 → C94 → C95 → pin 9, about 6 mm instead of 61 mm.
+  - C94.1 → C95.1 is a hand-placed 0.4 mm lane between C96 and C95.
+  - That lane is where C95.2 / C96.2 used to share a GND via, so each now has its own 0.45 mm FT_DECAP via (E-PDN-5): east of C95.2, north of C96.2.
+- **C92** (PHY 4.7 µF bulk) → (44.0, 56.8), beside FB3's output.
+  - With FB3 it forms the LC filter, which is where a bulk cap belongs. C93 (100 nF) stays on the pin.
+  - Its old spot is under U9's courtyard.
+- **C91** (OSCI load cap) → (49.03, 56.94), next to Y1.3. A load cap is part of the crystal's tank, so the closer the better. This also ends OSCI's 15 mm L4 detour.
+- **R100** (0R DNP strap) → (64.31, 40.66), beside R44 on FT_RESET_N, out of U7's USB pins.
+- **TP10 / TP11** (XCLK / PCLK_F) → **bottom side**, 1.2 mm from a via at R60.2 / R61.2.
+  - No 1.5 mm pad fits on top: J3's courtyard (the camera module overhangs it), the 0R row and the BGA field leave no room.
+  - A test point is bare copper with nothing to assemble, so the bottom costs nothing. Probe from below.
+  - Stub: ~2 mm plus one via (~0.5 pF), instead of 30–35 mm.
+  - The search keeps the bottom pads and vias off the power stage's via spots and off C56 / C59.
+- **C13 / R12** (shield RC) → (47.88, 57.37) / (46.86, 56.62), in the pocket west of Y1.
+  - ⚠ **This partly undoes your earlier decision (C13 beside J1's tab).** That spot is now the D− meander.
+  - Between U7's courtyard, J1's courtyard (0.5 mm above its pads) and the crystal gap there is no free 0402 spot near any shield tab. A scan of x 30–80, y 40–60 found free spots only in this pocket and at the far right edge.
+  - Cost: C13's path to the shield is now about 17 mm of 0.5 mm USB_SHIELD track (L1, plus 6.5 mm on L4 and 2 vias).
+    - Over a plane 0.21 mm away that's about 0.24 nH/mm, so ~5 nH in total.
+    - With 4.7 nF that puts the self-resonance near 30 MHz. Above that, the track's inductance rather than the cap sets the shield-to-GND impedance.
+  - Option if EMC testing ever shows shield noise: a second shield cap on the bottom side, under a tab. It would need double-sided assembly.
+
+**State (power + USB + crystal swap):** DRC **0 errors**, schematic parity **0**, `viapad_check` 0 / 0 / 0, **no power, GND or USB net open**.
+- The 236 unconnected items are signal nets, for the clock, SDRAM and Freerouting stages.
+- Locked: 1277 power + 65 USB tracks / vias.
 
 ---
 

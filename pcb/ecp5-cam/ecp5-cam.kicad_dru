@@ -13,7 +13,7 @@
 	(constraint clearance (min 0.2mm)))
 
 (rule "General vias outside BGA field"
-	(condition "A.Type == 'Via' && !A.intersectsArea('BGA_FIELD') && !A.enclosedByArea('FT_DECAP')")
+	(condition "A.Type == 'Via' && !A.intersectsArea('BGA_FIELD') && !A.enclosedByArea('FT_DECAP') && !A.enclosedByArea('USB_FAN')")
 	(constraint via_diameter (min 0.6mm))
 	(constraint hole_size (min 0.3mm)))
 
@@ -48,6 +48,19 @@
 (rule "Pad gaps inside one footprint"
 	(condition "A.Type == 'Pad' && B.Type == 'Pad' && ((A.memberOfFootprint('U1') && B.memberOfFootprint('U1')) || (A.memberOfFootprint('U2') && B.memberOfFootprint('U2')) || (A.memberOfFootprint('U3') && B.memberOfFootprint('U3')))")
 	(constraint clearance (min 0.12mm)))
+
+# Exception E-USB-1 (requirements.md): the USB-C receptacle's 0.5 mm contact pitch leaves 0.8 mm between the D+ / D-
+# lines, and the one via that crosses the A row under the B row has to fit there (0.45 mm via + 2 x 0.175 mm).
+# U9's GND / VBUS_F vias sit in its body between the two flow-through rows for the same reason. Inside the rule
+# area USB_FAN (scripts/usb.py) the BGA-field via size and 0.15 mm clearance are allowed (JLC minimum 0.09 mm).
+(rule "USB fan-out vias"
+	(condition "A.Type == 'Via' && A.enclosedByArea('USB_FAN')")
+	(constraint via_diameter (min 0.45mm))
+	(constraint hole_size (min 0.2mm)))
+
+(rule "USB fan-out clearance"
+	(condition "A.Type != 'Zone' && B.Type != 'Zone' && A.intersectsArea('USB_FAN') && B.intersectsArea('USB_FAN')")
+	(constraint clearance (min 0.15mm)))
 
 # Inside the BGA field the 0.10 mm house rule applies to EVERY net class (net-class clearances such as Power
 # 0.2 / Clock 0.3 would otherwise still apply between the balls). Last in the file so it takes precedence.
