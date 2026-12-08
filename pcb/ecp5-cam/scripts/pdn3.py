@@ -26,6 +26,7 @@ from shapely.ops import unary_union
 
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from rast import Raster, L1, L4, P, mm, tomm, OX, OY, stitch_pad   # noqa: E402
+import reserves                                # noqa: E402  (signal lanes the power stage leaves free)
 
 bfile = sys.argv[1]
 b = pcbnew.LoadBoard(bfile)
@@ -55,6 +56,7 @@ def add_pour(net, geom, name):
 
 
 R = Raster(b)
+reserves.power_reserve(R)
 log = []
 # buck VIN / EN pins join their input cap on L1 (pdn.py); D1.2 is the L1 hop below
 SKIP = {('U1', '3'), ('U1', '5'), ('U2', '3'), ('U3', '3'), ('D1', '2')}   # D1.2: VBUS_F L1 track (pdn.py)
@@ -89,7 +91,8 @@ R.add_zones()                                  # pours are filled by now (refill
 allp = unary_union(list(POURS.values()))
 # Not in the L1 reserves (FIFO strip / corridor) nor round the 12 MHz crystal (U7's OSCI / OSCO pins down to Y1):
 # a via there would sit in the path the clock stage needs (clocks.py).
-KEEP = unary_union([box(28.2, 39.8, 54.0, 41.25), box(51.8, 28.6, 54.1, 45.0), box(49.8, 50.4, 53.6, 59.6)]).buffer(0.3)
+KEEP = unary_union([box(28.2, 39.8, 54.0, 41.25), box(51.8, 28.6, 54.1, 45.0), box(49.8, 50.4, 53.6, 59.6)]
+                   + [box(*bx) for bx in reserves.CLK_LANE + reserves.ESC_BAND]).buffer(0.3)
 for net, geom in (POURS if STITCH else {}).items():
     ring = geom.buffer(0.75, join_style=2).exterior
     k = 0.0

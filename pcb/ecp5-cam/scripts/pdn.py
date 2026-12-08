@@ -21,6 +21,7 @@ from shapely.ops import unary_union
 
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from rast import Raster, L1, L4, P, mm, tomm, OX, OY, W, H   # noqa: E402
+import reserves                                # noqa: E402  (signal lanes the power stage leaves free)
 
 src, dst = sys.argv[1], sys.argv[2]
 b = pcbnew.LoadBoard(src)
@@ -48,7 +49,8 @@ def xy(item):
 # C59 / C60 (VCCAUX 100 nF) to the exits of the G11 / L7 escapes, so each VCCAUX ball has its cap at the end
 # of a ~8 mm L4 escape instead of 8-14 mm further on. C61 (10 uF) beside FB1's output; TP4 makes room for it.
 MOVES = {'C56': (46.5, 17.5, 0), 'C57': (61.25, 27.0, 90),
-         'C59': (43.2, 17.2, 0), 'C60': (37.8, 38.8, 90), 'C61': (56.67, 31.45, 90), 'TP4': (61.83, 24.1, 0)}
+         'C59': (43.2, 17.3, 0),   # 0.1 mm south of the original spot: clears CLK_LANE (reserves.py)
+         'C60': (37.8, 38.8, 90), 'C61': (56.67, 31.45, 90), 'TP4': (61.83, 24.1, 0)}
 for ref, (x, y, rot) in MOVES.items():
     # remove only the copper that belongs to this part: tracks with an end on one of its pads, then the vias at
     # the far end of those tracks (its dog-bones). Neighbours' copper of the same net stays.
@@ -72,6 +74,7 @@ for ref, (x, y, rot) in MOVES.items():
     f.SetPosition(P(x, y)); f.SetOrientationDegrees(rot)
 
 R = Raster(b)
+reserves.power_reserve(R)
 for (x0, y0, x1, y1) in RESERVE:
     for L in (L1, L4):
         (i0, i1, j0, j1), m = R.rect_mask(x0, y0, x1, y1)
@@ -154,10 +157,11 @@ def stitch(f, p):
             R.add_track(layer, [(px, py), (vx, vy)], w, net)
             shared.append(f'{f.GetReference()}.{p.GetNumber()}')
             return (vx, vy)
-    # Last resort, only inside FT_DECAP (exception E-PDN-5): the 0.45 / 0.2 mm via the BGA field uses.
-    if FT_DECAP.contains(Point(px, py)):
+    # Last resort, only inside FT_DECAP (exception E-PDN-5) or TOP_DROP (E-CLK-2): the 0.45 / 0.2 mm BGA-field via.
+    area = next((a for a in (FT_DECAP, TOP_DROP) if a.buffer(0.6).contains(Point(px, py))), None)
+    if area is not None:
         for _, d, vx, vy in sorted(cands):
-            if not FT_DECAP.buffer(-0.25).contains(Point(vx, vy)):
+            if not area.buffer(-0.25).contains(Point(vx, vy)):
                 continue
             if not R.via_free(vx, vy, 0.225, 0.1, net, CLR + 0.05):
                 continue
@@ -186,6 +190,8 @@ _ol = _z.Outline(); _ol.NewOutline()
 for (x, y) in list(FT_DECAP.exterior.coords)[:-1]:
     _ol.Append(mm(OX + x), mm(OY + y))
 b.Add(_z)
+reserves.add_rule_area(b, 'TOP_DROP', reserves.TOP_DROP)        # exception E-CLK-2 (C56.1's +1V1 drop, C59's +2V5A)
+TOP_DROP = box(*reserves.TOP_DROP)
 
 
 # Order matters: the power corridors (2b) are claimed before any stitching via, because every via punches a ~1 mm
@@ -226,7 +232,7 @@ out = NR.route('VBUS_F', 0.8, wmin=0.4, clr=0.2, via_cost=50, layer_cost={L1: 1.
 print(f'VBUS_F hop: via {hop}, L1 track {sum(LineString(t[1]).length for t in out):.1f} mm, widths {sorted({t[2] for t in out})}')
 
 stitch_all(lambda q: True)
-print(f'stitching vias: {done} placed ({len(shared)} sharing a neighbour via: {shared}; {len(small)} 0.45 mm in FT_DECAP: {small}), {len(failed)} failed: {failed}')
+print(f'stitching vias: {done} placed ({len(shared)} sharing a neighbour via: {shared}; {len(small)} 0.45 mm in FT_DECAP / TOP_DROP: {small}), {len(failed)} failed: {failed}')
 
 # ------------------------------------------------------------ 3. planes
 # Why +1V1 is a comb and not a rectangle: the ECP5 caBGA256 interleaves VCC (1V1) balls with VCCIO (3V3)

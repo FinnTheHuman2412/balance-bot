@@ -22,6 +22,7 @@ sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from rast import Raster, L1, L4, G, tomm, OX, OY   # noqa: E402
 import route                                       # noqa: E402
 from route import NetRouter                        # noqa: E402
+import reserves                                # noqa: E402  (signal lanes the power stage leaves free)
 
 PLANE = ['GND', '+3V3', '+1V1', '+5V', 'VBUS_F', '+1V8_FT']
 POWER = PLANE + ['VBUS', '+5V_EXT', '+2V5A', '+2V5', 'USB_SHIELD', '+3V3_PLL', '+3V3_PHY', '+3V3_OSC', '+3V3_CAM',
@@ -31,6 +32,7 @@ b = pcbnew.LoadBoard(sys.argv[1])
 R = Raster(b)
 R.add_zones()
 NR = NetRouter(R, b)
+reserves.power_reserve(R)
 blk = np.zeros_like(R.occ[L1], bool)          # same L1 reserves as pdn2.py
 for (x0, y0, x1, y1) in [(28.2, 39.8, 54.0, 41.25), (51.8, 28.6, 54.1, 45.0), (52.4, 50.7, 53.5, 54.95)]:
     blk[int(y0 / G):int(y1 / G) + 1, int(x0 / G):int(x1 / G) + 1] = True
@@ -134,7 +136,8 @@ print('shield tab ends extended:', ext)
 
 lock = 0
 names = b.GetNetsByName()
-codes = {b.GetNetcodeFromNetname(n) for n in POWER if names.has_key(n)} - {-1, 0}
+# + the buck switch nodes: their SW-pin -> inductor stubs come from placement, not from this stage, so POWER misses them
+codes = {b.GetNetcodeFromNetname(n) for n in POWER + ['SW_3V3', 'SW_1V1', 'SW_2V5'] if names.has_key(n)} - {-1, 0}
 for t in b.GetTracks():
     if t.GetNetCode() in codes:
         t.SetLocked(True); lock += 1

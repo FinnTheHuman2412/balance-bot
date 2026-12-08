@@ -1178,6 +1178,82 @@ Scripts, run in this order on the fan-out board (`bga.py` via `bga_retry.sh`): `
 - The 236 unconnected items are signal nets, for the clock, SDRAM and Freerouting stages.
 - Locked: 1277 power + 65 USB tracks / vias.
 
+#### Routing stage 2b, clocks (2026-12-08, ✅ done, locked)
+
+**What you asked:** after USB, route the clocks directly (`pcb/CLAUDE.md` routing step 2: shortest path, L1 over L2, series resistor at the driver, GND guard), then SDRAM, then the autorouter.
+
+**Pipeline now:** fan-out board → `fix_c13_c149.py` → **`lanes.py`** (R61 north) → `usb.py` → the power scripts (stage 1 order) → `fix_xtal.py` → `refill.py` → **`clk_prep.py`** (R37 turn, A15 re-pin) → **`clocks.py`** → `refill.py`. Every power script now calls `reserves.power_reserve()` first, so power routes round the clock lane and the FIFO escape band (below). Checks: kicad-cli DRC (with schematic parity) and `viapad_check.py`.
+
+**Result: all 16 Clock-class nets routed and locked (336 tracks / vias).**
+
+| Net | L1 mm | L4 mm | Vias | Note |
+|---|---:|---:|---:|---|
+| FT_OSCI | 5.6 | 0 | 0 | crystal, via-free |
+| FT_OSCO | 7.1 | 0 | 0 | crystal, through C90.1 in the crystal gap |
+| OSC_OUT | 1.1 | 0 | 0 | X1 → R37 |
+| CLK_25M | 14.8 | 0 | 0 | R37 → ball C8, in CLK_LANE |
+| CAM_PCLK / _F | 1.7 / 1.2 | 0 / 0.5 | 0 / 2 | _F: dog-bone + field |
+| CAM_XCLK_F | 16.4 | 8.9 | 3 | ball A15 → U11, branch to R62 |
+| CAM_XCLK_BUF | 25.7 | 4.7 | 2 | U11 → R60 (⚠ review item below) |
+| CAM_XCLK | 10.2 | 7.7 | 2 | R60 → J3 |
+| SDRAM_CLK_FPGA / SDRAM_CLK / _FB | 1.2 / 3.0 / 1.7 | 0 / 6.9 / 0 | 0 / 4 / 0 | |
+| FIFO_CLKOUT / FIFO_CLK | 0.7 / 2.2 | 0 | 0 | |
+| CCLK / FLASH_CLK | 18.5 / 6.7 | 14.6 / 2.1 | 4 / 2 | config only |
+
+Why L4 at all: the router charges 3× per mm on L4 and 4 mm per via, so a clock only leaves L1 where L1 has no path. L1's return current flows in solid L2 right under it. L4's returns in L3, which is split between rails, and every via is a break in the return path.
+
+**Clock-to-signal spacing: 0.3 mm, enforced by the router now (`route.py` `clr_sig`).**
+- The dru's "Clock spacing" wants 0.3 mm (1.5× the general gap) between a clock and any other *signal*. Power and GND get 0.2 mm, because a rail decoupled to the planes is AC ground and has no victim to disturb.
+- Before this stage the router used 0.2 mm everywhere and left the 0.3 mm to DRC, which found 64 violations. Now the router keeps 0.3 mm from signal copper itself. For each piece of a net it tries, in order:
+  1. 0.3 mm everywhere;
+  2. 0.3 mm except within 1.2 mm of the net's own pads and in a 1 mm band round the BGA field (fan-out finger ends at 0.8 mm pitch leave no room for 0.3 mm);
+  3. 0.2 mm everywhere.
+  It takes (2) over (1) when (2) is clearly cheaper (< 0.8× the cost); otherwise the strict route wins. Without that, FT_OSCO's 0.3 mm route went 74 mm round the board with 4 vias, instead of 7 mm down the crystal gap. Every escape is logged. In this run five pieces escaped, all at a BGA ball or a tight 0402 row (CAM_PCLK_F, SDRAM_CLK_FPGA, SDRAM_CLK_FB, CCLK, and FT_OSCO's piece at C90). None needed (3).
+- Vias don't get the pin-escape waiver: a via beside a neighbour's pad is not a pin escape.
+- The via-site check now allows 0.04 mm for raster rounding (was 0.03): an off-grid via can be misjudged by up to half a cell diagonal (0.035 mm), and one SDRAM_CLK via landed 0.1991 mm from a +3V3 via.
+
+**Exceptions to `pcb/CLAUDE.md` (rule 3: cost recorded):**
+- **E-CLK-2: the 25 MHz clock lane.** `CLK_25M` runs from R37 (at the oscillator, east) to ball C8 (top row) through `CLK_LANE` (`reserves.py`: L1, y 16.36–17.00, x 39.6–54.0, plus a riser to C8's finger end). It's the strip between the camera 0R row and the BGA's finger ends.
+  - **Opening it took four approved moves:** C59 0.1 mm south to (43.2, 17.3); R61 0.4 mm north (`lanes.py`, its TP11 via moves with it); and two decoupling drops moved out of the strip. The +2V5A drop (`pdn2.py`, hand-placed at (41.3, 17.33)) and the +1V1 drop at C56.1 (`pdn.py`'s stitch fallback, (44.9, 17.28)) now use 0.45/0.2 mm vias inside rule area `TOP_DROP`. The 0.85 mm left between the lane and the finger ends is too narrow for a 0.6 mm via plus its clearance (dru rule "Top-edge drop vias").
+  - **Second part:** the lane is 0.64 mm wide (0.2 mm track + 0.2 mm each side). The full 0.3 mm spacing would need 0.84 mm, which means moving the 0R row again. So CLK_25M keeps 0.2 mm to its neighbours only for segments wholly inside the lane (rule areas `CLK_LANE`, 0.6 mm longer at each end, and `CLK_LANE_RISER`; dru rule "25 MHz clock in CLK_LANE"). Elsewhere it keeps 0.3 mm.
+  - **Cost:** about 14 mm of the FPGA's master clock run 0.2 mm from the camera data 0R pads (CAM_D*, 24 MHz max) and the top fan-out fingers. The L1 GND pour can't reach in between, so there's no guard there. The L2 plane 0.21 mm below still carries the return. CLK_25M feeds the PLLs, which filter jitter above their loop bandwidth, so coupled edges from slower data matter less here than on a camera clock.
+- **E-CLK-3: a clock's own chain at 0.2 mm** (dru rule "Clock to its own chain"; `clocks.py` `CHAINS`). The chains: FT_OSCI–FT_OSCO, OSC_OUT–CLK_25M, CAM_PCLK–CAM_PCLK_F, CAM_XCLK_F–CAM_XCLK_BUF–CAM_XCLK, SDRAM_CLK_FPGA–SDRAM_CLK–SDRAM_CLK_FB, CCLK–FLASH_CLK, FIFO_CLKOUT–FIFO_CLK.
+  - Why: the 0.3 mm rule protects *other* signals from a clock's edges. Between the two ends of a series resistor, or a buffer's input and output, the "victim" carries the same edge a few ps later. Coupling between them changes nothing.
+  - Cost: none electrically. It's needed because every series resistor puts both nets 0.5 mm apart on its own pads.
+- **E-CLK-4: two escapes, each 0.03 mm short of 0.3 mm, each limited to one pair of nets** (dru rules "CCLK past R56", "SDRAM_CLK escape past CKE", 0.25 mm).
+  - CCLK passes R56.2 (SDRAM_CLK_FB) in the config-resistor cluster west of the BGA. The two never run at the same time: CCLK only toggles while the FPGA loads its bitstream, and SDRAM_CLK_FB only once the design is up and clocking the SDRAM.
+  - SDRAM_CLK leaves U10 pin 38 past pin 37 (CKE). That's the TSOP-II's 0.8 mm pitch. CKE is quasi-static (held high in normal operation) and is sampled on CLK's rising edge, so a coupled edge lands when CKE is already settled.
+
+**Placement and pin changes (each approved 2026-12-08):**
+- **R37 rotated 180°** (`clk_prep.py`). OSC_OUT had looped round R37 and boxed CLK_25M in. Turned, X1 → R37 is 1.1 mm and R37's output faces the lane.
+- **CAM_XCLK_F re-pinned A12 → A15** (`usb.kicad_sch`, `ecp5-cam.lpf`; ERC 0). A12 had no L1 escape past C59, and its only path went over the +3V3 / +1V1 split on L3. A15 escapes on L1 through a corridor east of the finger ends. XCLK is an output, so any bank-1 pin does; it needs no clock-capable pin.
+- **C90 into the crystal gap, ⚠ instead of the option you approved (rotating Y1 90°, C90 in line).** Rotating Y1 doesn't fit: at 0/180° its courtyard is 4.3 mm wide, which runs into J1's courtyard on one side and leaves no room for C91 beside C13/R12 on the other.
+  - What I did (`fix_xtal.py`): C90 → (53.05, 53.7), rotated 90°, pin 1 (OSCO) facing Y1. FT_OSCO now runs down the gap through C90.1 to Y1.1. Both crystal lines are L1, via-free, 5.6 / 7.1 mm. The track adds ~0.3 pF, well inside the load-cap tolerance.
+  - C90.2's GND via is a 0.45/0.2 mm via (FT_DECAP, E-PDN-5) at (53.0, 52.35), directly above the pad. A 0.6 mm via would have to sit at x ≥ 53.0, where J1's copper leaves no room, and it would close the 0.66 mm OSCO needs past U7's pin tips.
+  - **This moved a power drop:** +3V3_PHY's L1 → L4 drop sat where C90 now is (its via would have overlapped C90.1). It now drops at (53.65, 51.3), above C90's GND via, and runs L4 down x 53.72 into the old diagonal. Widths unchanged: 0.3 mm on L1, 0.5 mm on L4.
+- **The +2V5 trunk moved south of the FIFO escape band.** `ESC_BAND` (L1 + L4, x 39–45, y 38.6–41.5) is kept free for the bank-3 escapes to U7's top pins, which the trunk was blocking at 11 finger ends. The trunk now runs 48.1, 38.6 → 44.9, 41.8 on L4 (43.5 mm in total).
+
+**Rule areas added:** `TOP_DROP`, `CLK_LANE`, `CLK_LANE_RISER`. They label regions for the dru and forbid nothing.
+
+**Unused mechanism, kept:** `clocks.py` `ESC` can turn a BGA escape into a 0.45 mm via outside the field (delete the finger, drop to L4). Re-pinning A15 made it unnecessary. It's kept in case SDRAM needs it.
+
+**Also fixed along the way:**
+- The buck switch-node stubs (SW_3V3 / SW_1V1 / SW_2V5, from placement) were the only unlocked power copper. `pdn4.py` locks them now.
+- `fix_xtal.py` now stops with an error if no GND via spot exists. Before, it carried on and never saved the board.
+
+**⚠ Review item: R60 is at the wrong end of CAM_XCLK_BUF.**
+- The guide puts the series resistor at the driver. Here U11 (74LVC1G34 XCLK buffer, at (53.3, 23.0)) drives the line, but R60 sits by the camera header at (43.4, 16.0). The line between them is 30 mm (25.7 L1 + 4.7 L4, 2 vias).
+- A 1–2 ns LVC edge "sees" a line as a transmission line beyond roughly 25–50 mm, so this is near the limit. With R60 at the far end the source isn't damped, and any ringing reaches R60 before R60 can do anything about it.
+- **Options:**
+  - (a) move R60 next to U11.4;
+  - (b) move U11 to the header, so its input (CAM_XCLK_F) becomes the long line, driven by the FPGA, whose own series resistor is R62 at the ball;
+  - (c) leave it, and add a scope check of XCLK at the camera to bring-up.
+- (b) is electrically the cleanest: the FPGA output is slew-controllable, and U11 then drives only ~4 mm. Needs your call: it's a placement move.
+
+**State (power + USB + clocks):** DRC **0 errors**, schematic parity **0**, `viapad_check` 0 / 0 / 0. No clock track is under 0.2 mm outside the BGA field: the only 0.1 mm clock segments are field escapes, ending at most 0.2 mm past the field edge.
+- 220 unconnected items left, all of them signal nets for the SDRAM and Freerouting stages.
+- Locked: 1227 power + 336 clock tracks / vias. The USB pair is unchanged (`usb_check.py`: skew 0.000 mm, the same ≤ 0.007 mm² L2 slivers as stage 2a).
+
 ---
 
 ## Sources

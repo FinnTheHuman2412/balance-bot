@@ -27,6 +27,12 @@ DIRS = [(-1, 0, 1.0), (1, 0, 1.0), (0, -1, 1.0), (0, 1, 1.0),
         (-1, -1, math.sqrt(2)), (-1, 1, math.sqrt(2)), (1, -1, math.sqrt(2)), (1, 1, math.sqrt(2))]
 MARGIN = 0.03                                  # raster rounding allowance
 NECK = 1.0                                     # mm from a pad within which a power track may neck down
+VMARGIN = 0.04                                 # via sites: an off-grid via's disc is misjudged by up to half a
+                                               # cell diagonal (0.035 mm); MARGIN 0.03 missed one by 0.0009 mm
+PIN_ESC = 0.5                                  # clr_sig is waived this close to the net's own pads (a pin escape)
+ESC_R = 1.2                                    # clr_sig fallback: escape radius round a stuck piece
+ESC_GAIN = 0.8                                 # clr_sig: take the near-pad escape if it costs < this x the strict route
+ESC_BAND = 1.0                                 # clr_sig fallback: band outside the BGA field (finger ends, vias)
 
 
 class NetRouter:
@@ -35,6 +41,19 @@ class NetRouter:
         self.ny, self.nx = R.occ[L1].shape
         Y, X = np.mgrid[0:self.ny, 0:self.nx]
         self.infield = (X * G > FIELD[0]) & (X * G < FIELD[2]) & (Y * G > FIELD[1]) & (Y * G < FIELD[3])
+        # nets the dru's "Clock spacing" rule exempts (GND and the Power class, except the bucks' switch nodes);
+        # copper of every other net is "signal" copper for clr_sig (see maps). Reserves (occ -1) count as exempt.
+        self.relaxed = {-1}
+        for code, ni in board.GetNetInfo().NetsByNetcode().items():
+            nm = ni.GetNetname()
+            if nm == 'GND' or (ni.GetNetClassName() == 'Power' and not nm.startswith('SW_')):
+                self.relaxed.add(code)
+        self.clr_sig = None
+        self.relax_extra = set()     # per route: nets the caller exempts from clr_sig too (e.g. the same clock's chain)
+        self.waive = None            # per route: cells where the caller waives clr_sig (a documented narrow lane)
+        self.esc = None              # per piece: cells where clr_sig is waived (fallback escape region, see route)
+        # the fan-out band just outside the field (finger ends, dog-bone vias): 0.8 mm pitch, no room for 0.3 mm
+        self.band = ~self.infield & (ndimage.distance_transform_edt(~self.infield) * G <= ESC_BAND)
 
     # -------------------------------------------------------------- maps
     def maps(self, net, clr, wmin, field_ok, l1_block=None, wmax=None, pads=()):
@@ -44,10 +63,30 @@ class NetRouter:
         for (x, y, hw, hh) in pads:
             i0, j0 = self.R.ij(x - hw, y - hh); i1, j1 = self.R.ij(x + hw, y + hh)
             padm[i0:i1 + 1, j0:j1 + 1] = True
-        near_pad = ndimage.distance_transform_edt(~padm) * G <= NECK
+        pad_d = ndimage.distance_transform_edt(~padm) * G
+        near_pad = pad_d <= NECK
+        pin_esc = pad_d <= PIN_ESC
+        extra = max(0.0, (self.clr_sig or clr) - clr)
+        dvia = {}                                # distances for via sites: no pin-escape waiver (a via is not a pin escape)
         for L in LAYERS:
             other = (self.R.occ[L] != 0) & (self.R.occ[L] != net)
             d = ndimage.distance_transform_edt(~other) * G
+            if extra:
+                # a larger clearance to other SIGNALS only (clock routing: dru 'Clock spacing' 0.3 vs 0.2 to power / GND).
+                # Shortening the distance to signal copper by the difference makes every threshold below (track
+                # width, neck, via sites) apply clr_sig to signals and clr to power. Not within PIN_ESC of the net's
+                # own pads: a clock leaving a 0.5 mm-pitch pin is 0.25 mm from the next pin, set by the package.
+                sig = other & ~np.isin(self.R.occ[L], list(self.relaxed | self.relax_extra))
+                ds = ndimage.distance_transform_edt(~sig) * G
+                # Outside BGA_FIELD only, like the dru rule: between the balls the 0.10 mm field rule is the limit.
+                waive = np.zeros_like(pin_esc)
+                for m in (self.esc, self.waive):
+                    if m is not None:
+                        waive = waive | m
+                dvia[L] = np.where(self.infield, d, np.minimum(d, np.where(waive, ds, ds - extra)))
+                d = np.where(self.infield, d, np.minimum(d, np.where(waive | pin_esc, ds, ds - extra)))
+            else:
+                dvia[L] = d
             if L == L1 and l1_block is not None:
                 d = np.where(l1_block, 0.0, d)
             dist[L] = d
@@ -63,9 +102,11 @@ class NetRouter:
         for (x, y, hr) in self.R.holes:
             self._disc(holes, x, y, hr + 0.5)
         hd = ndimage.distance_transform_edt(~holes) * G
-        via_out = (dist[L1] > 0.3 + clr + MARGIN) & (dist[L4] > 0.3 + clr + MARGIN) & (hd > 0.15 + MARGIN)
+        if l1_block is not None:
+            dvia[L1] = np.where(l1_block, 0.0, dvia[L1])
+        via_out = (dvia[L1] > 0.3 + clr + VMARGIN) & (dvia[L4] > 0.3 + clr + VMARGIN) & (hd > 0.15 + VMARGIN)
         for L in LAYERS:                         # ring >= WEB from every SMD pad, the net's own too (rast.Raster.smd)
-            via_out &= ndimage.distance_transform_edt(~self.R.smd[L]) * G > 0.3 + WEB + MARGIN
+            via_out &= ndimage.distance_transform_edt(~self.R.smd[L]) * G > 0.3 + WEB + VMARGIN
         via = np.where(self.infield, False, via_out)   # no new vias inside the fanned-out field
         if l1_block is not None:
             via &= ~l1_block
@@ -143,10 +184,12 @@ class NetRouter:
 
     # -------------------------------------------------------------- one net
     def route(self, netname, wmax, wmin=0.25, clr=0.2, via_cost=1.5, layer_cost=None, field_ok=None,
-              l1_block=None, pads=None, max_iter=40, log=print, step=None, _retry=True):
+              l1_block=None, pads=None, max_iter=40, log=print, step=None, _retry=True, clr_sig=None):
         """Route all pads of netname into one connected tree. Returns list of emitted (layer, pts, w)."""
         global S
-        S = step or 2                          # 1 = 0.05 mm grid, for 0.5 mm-pitch pins whose centres sit at x.x5
+        S = step or 2
+        if _retry:
+            self.clr_sig = clr_sig                          # 1 = 0.05 mm grid, for 0.5 mm-pitch pins whose centres sit at x.x5
         net = self.b.GetNetcodeFromNetname(netname)
         layer_cost = layer_cost or {L1: 1.0, L4: 1.0}
         field_ok = field_ok or {}
@@ -182,26 +225,74 @@ class NetRouter:
                     emitted += self.route(netname, wmax, wmin, clr, via_cost, layer_cost, field_ok, l1_block,
                                           failed, max_iter, log, step, _retry=False)
                 return emitted
-            dist, ok, via = self.maps(net, clr, wmin, field_ok, l1_block, wmax, padbox)
-            okg = {L: ok[L][::S, ::S].copy() for L in LAYERS}
-            viag = via[::S, ::S]
             target = {L: (comp[L] == root)[::S, ::S] for L in LAYERS}
             # nearest unconnected piece first; start from every cell of that piece (it may already have tracks)
             tcells = np.argwhere(target[L1] | target[L4])
             x, y, c = min(todo, key=lambda t: np.min(np.hypot(tcells[:, 1] * G * S - t[0], tcells[:, 0] * G * S - t[1])))
-            starts = []
+            # with clr_sig, three tries, each logged when used: (1) clr_sig everywhere; (2) clr_sig except within
+            # ESC_R of this piece or any of the net's pads, and in the fan-out band round the field (an escape from a tight pin row / ball);
+            # (3) clr everywhere. The tighter spacing is kept wherever it fits; DRC lists what is left.
+            sig = self.clr_sig
+            piece = np.zeros_like(self.infield)
             for L in LAYERS:
-                for (i, j) in np.argwhere((comp[L] == c)[::S, ::S]):
-                    starts.append((L, i, j)); okg[L][i, j] = True
-            for L in LAYERS:
-                okg[L] |= target[L]
-            path = self.astar(starts, target, okg, viag, via_cost, layer_cost)
+                piece |= comp[L] == c
+            # ...and round every pad of the net: the target end may sit in a tight cluster too (CCLK -> R26 / U6)
+            for (px, py, hw, hh) in padbox:
+                i0, j0 = self.R.ij(px - hw, py - hh); i1, j1 = self.R.ij(px + hw, py + hh)
+                piece[i0:i1 + 1, j0:j1 + 1] = True
+            escm = (ndimage.distance_transform_edt(~piece) * G <= ESC_R) | self.band
+            tries = [(sig, None), (sig, escm), (None, None)] if sig else [(None, None)]
+            found = []                         # (k, path, dist, cost) of tries 0 / 1, or try 2 alone
+            for k, (self.clr_sig, self.esc) in enumerate(tries):
+                if found and k == 2:
+                    break
+                dist, ok, via = self.maps(net, clr, wmin, field_ok, l1_block, wmax, padbox)
+                okg = {L: ok[L][::S, ::S].copy() for L in LAYERS}
+                viag = via[::S, ::S]
+                starts = []
+                for L in LAYERS:
+                    for (i, j) in np.argwhere((comp[L] == c)[::S, ::S]):
+                        starts.append((L, i, j)); okg[L][i, j] = True
+                for L in LAYERS:
+                    okg[L] |= target[L]
+                p_ = self.astar(starts, target, okg, viag, via_cost, layer_cost)
+                if p_ is not None:
+                    found.append((k, p_, dist, self.path_cost(p_, via_cost, layer_cost)))
+                    if not sig or k == 2:
+                        break
+            # The strict route wins unless the escape is clearly cheaper (< ESC_GAIN x its cost): a path that exists at
+            # clr_sig may still be absurd (FT_OSCO: 74 mm and 4 vias round the board, instead of 7 mm down the crystal
+            # gap past U7's FT_REF pin at 0.25 mm). Coupled length matters more than 0.05 mm of spacing.
+            path = None
+            if found:
+                if len(found) == 2 and found[1][3] < ESC_GAIN * found[0][3]:
+                    k, path, dist, _ = found[1]
+                    log(f'  {netname}: piece at ({x:.2f},{y:.2f}) escapes at {clr} mm near its pads '
+                        f'(cost {found[1][3]:.1f} vs {found[0][3]:.1f} at {sig} all the way)')
+                else:
+                    k, path, dist, _ = found[0]
+                    if k == 1:
+                        log(f'  {netname}: piece at ({x:.2f},{y:.2f}) escapes at {clr} mm to signals (within {ESC_R} mm of its pads / fan-out band)')
+                    elif k == 2:
+                        log(f'  {netname}: piece at ({x:.2f},{y:.2f}) needs {clr} mm to signals all the way (no path at {sig})')
+            self.clr_sig, self.esc = sig, None
             if path is None:
                 log(f'  {netname}: NO PATH for piece at ({x:.2f},{y:.2f})')
                 failed.append(next(pp for pp, cc in zip(pads, ids) if cc == c))
                 continue
             emitted += self.emit(path, net, dist, wmax, wmin, clr)
         return emitted
+
+    def path_cost(self, path, via_cost, layer_cost):
+        """mm-equivalent cost of a grid path, as astar weighs it: length x layer cost, + via_cost per layer change."""
+        lc = layer_cost or {}
+        cost = 0.0
+        for (L0, i0, j0), (L1_, i1, j1) in zip(path, path[1:]):
+            if L0 != L1_:
+                cost += via_cost
+            else:
+                cost += math.hypot(i1 - i0, j1 - j0) * S * G * lc.get(L0, 1.0)
+        return cost
 
     def emit(self, path, net, dist, wmax, wmin, clr):
         """Turn a grid path into tracks + vias; width per straight run = widest that fits (<= wmax)."""

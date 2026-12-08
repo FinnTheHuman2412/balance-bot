@@ -21,11 +21,13 @@ import pcbnew
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from rast import Raster, L1, L4, G          # noqa: E402
 from route import NetRouter                 # noqa: E402
+import reserves                                # noqa: E402  (signal lanes the power stage leaves free)
 
 b = pcbnew.LoadBoard(sys.argv[1])
 R = Raster(b)
 R.add_zones()                                  # L1 / L4 pours: obstacles for others, connected copper for their own net
 NR = NetRouter(R, b)
+reserves.power_reserve(R)
 blk = np.zeros_like(R.occ[L1], bool)          # L1 reserves (FIFO strip / corridor, crystal gap): L4 may pass under
 for (x0, y0, x1, y1) in [(28.2, 39.8, 54.0, 41.25), (51.8, 28.6, 54.1, 45.0), (52.4, 50.7, 53.5, 54.95)]:
     blk[int(y0 / G):int(y1 / G) + 1, int(x0 / G):int(x1 / G) + 1] = True
@@ -51,6 +53,13 @@ if len(sys.argv) > 2:                          # net[:width],net[:width],...  ->
 USB_LANE = [(L4, (54.0, 48.2, 57.8, 52.1)), (L1, (56.9, 48.0, 57.7, 48.9)),
             (L1, (54.2, 52.5, 63.8, 58.4))]   # L1 under J1's shell: only the shield's own tab-to-tab link
 HOLD = {'+3V3_PLL': USB_LANE, '+3V3_PHY': USB_LANE}
+# +2V5A drop (exception E-CLK-2): C59.1 -> 0.45 / 0.2 via in TOP_DROP, between CLK_LANE and the finger ends, where a
+# 0.6 mm via no longer fits; route.py (0.6 mm vias only) then carries it on L4 into the G11 escape as before.
+_v = b.GetNetcodeFromNetname('+2V5A')
+_c59 = next(p for p in b.FindFootprintByReference('C59').Pads() if p.GetNumber() == '1')
+_cx, _cy = _c59.GetPosition().x / 1e6 - 100, _c59.GetPosition().y / 1e6 - 100
+R.add_track(L1, [(_cx, _cy), (41.3, 17.33)], 0.5, _v)
+R.add_via(41.3, 17.33, 0.225, 0.1, _v)
 for net, w in PLAN:
     held = []
     for (lay, (x0, y0, x1, y1)) in HOLD.get(net, []):

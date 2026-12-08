@@ -13,7 +13,7 @@
 	(constraint clearance (min 0.2mm)))
 
 (rule "General vias outside BGA field"
-	(condition "A.Type == 'Via' && !A.intersectsArea('BGA_FIELD') && !A.enclosedByArea('FT_DECAP') && !A.enclosedByArea('USB_FAN')")
+	(condition "A.Type == 'Via' && !A.intersectsArea('BGA_FIELD') && !A.enclosedByArea('FT_DECAP') && !A.enclosedByArea('USB_FAN') && !A.enclosedByArea('TOP_DROP')")
 	(constraint via_diameter (min 0.6mm))
 	(constraint hole_size (min 0.3mm)))
 
@@ -42,6 +42,34 @@
 	(condition "A.NetClass == 'Clock' && B.Net != A.Net && B.NetName != 'GND' && (B.NetClass != 'Power' || B.NetName == 'SW_3V3' || B.NetName == 'SW_1V1' || B.NetName == 'SW_2V5') && !(A.Type == 'Pad' && B.Type == 'Pad') && !A.intersectsArea('BGA_FIELD')")
 	(constraint clearance (min 0.3mm)))
 
+# Exception E-CLK-2, second part (requirements.md): CLK_LANE is 0.64 mm wide, sized for a 0.2 mm track with 0.2 mm
+# each side, between the camera 0R row and the BGA's top finger ends. The 0.3 mm clock spacing would need 0.84 mm, i.e.
+# moving that row again. CLK_25M keeps 0.2 mm only for track segments wholly inside the lane (rule areas CLK_LANE /
+# CLK_LANE_RISER, scripts/clocks.py); everywhere else it keeps 0.3 mm.
+(rule "25 MHz clock in CLK_LANE"
+	(condition "A.NetName == 'CLK_25M' && (A.enclosedByArea('CLK_LANE') || A.enclosedByArea('CLK_LANE_RISER'))")
+	(constraint clearance (min 0.2mm)))
+
+# Exception E-CLK-4 (requirements.md): two clock escapes, each 0.03 mm short of the 0.3 mm spacing, each one pair:
+#  - CCLK passes R56.2 (SDRAM_CLK_FB) in the config-resistor cluster west of the BGA. The two never run together:
+#    CCLK toggles only while the FPGA loads its bitstream, SDRAM_CLK_FB only once the design clocks the SDRAM.
+#  - SDRAM_CLK leaves U10 pin 38 past pin 37 (CKE): the TSOP-II's 0.8 mm pitch. CKE is quasi-static (held high in
+#    normal operation) and is sampled on CLK's rising edge, so an edge coupled from CLK lands when CKE is already set.
+(rule "CCLK past R56"
+	(condition "((A.NetName == 'CCLK' && B.NetName == 'SDRAM_CLK_FB') || (B.NetName == 'CCLK' && A.NetName == 'SDRAM_CLK_FB')) && (A.memberOfFootprint('R56') || B.memberOfFootprint('R56'))")
+	(constraint clearance (min 0.25mm)))
+(rule "SDRAM_CLK escape past CKE"
+	(condition "((A.NetName == 'SDRAM_CLK' && B.NetName == 'SDRAM_CKE') || (B.NetName == 'SDRAM_CLK' && A.NetName == 'SDRAM_CKE')) && (A.memberOfFootprint('U10') || B.memberOfFootprint('U10'))")
+	(constraint clearance (min 0.25mm)))
+
+# Exception E-CLK-3 (requirements.md): "Clock spacing" protects OTHER signals from a clock's edges. Between two nets of
+# the same clock chain (the two ends of a series resistor, a buffer's in / out, the crystal's two pins) the "victim"
+# carries the same edge a few ps later, so coupling between them is harmless and the general 0.2 mm applies. Each chain
+# is listed by name (scripts/clocks.py CHAINS keeps the router in step).
+(rule "Clock to its own chain"
+	(condition "A.NetClass == 'Clock' && B.NetClass == 'Clock' && (((A.NetName == 'FT_OSCI' || A.NetName == 'FT_OSCO') && (B.NetName == 'FT_OSCI' || B.NetName == 'FT_OSCO')) || ((A.NetName == 'OSC_OUT' || A.NetName == 'CLK_25M') && (B.NetName == 'OSC_OUT' || B.NetName == 'CLK_25M')) || ((A.NetName == 'CAM_PCLK' || A.NetName == 'CAM_PCLK_F') && (B.NetName == 'CAM_PCLK' || B.NetName == 'CAM_PCLK_F')) || ((A.NetName == 'CAM_XCLK_F' || A.NetName == 'CAM_XCLK_BUF' || A.NetName == 'CAM_XCLK') && (B.NetName == 'CAM_XCLK_F' || B.NetName == 'CAM_XCLK_BUF' || B.NetName == 'CAM_XCLK')) || ((A.NetName == 'SDRAM_CLK_FPGA' || A.NetName == 'SDRAM_CLK' || A.NetName == 'SDRAM_CLK_FB') && (B.NetName == 'SDRAM_CLK_FPGA' || B.NetName == 'SDRAM_CLK' || B.NetName == 'SDRAM_CLK_FB')) || ((A.NetName == 'CCLK' || A.NetName == 'FLASH_CLK') && (B.NetName == 'CCLK' || B.NetName == 'FLASH_CLK')) || ((A.NetName == 'FIFO_CLKOUT' || A.NetName == 'FIFO_CLK') && (B.NetName == 'FIFO_CLKOUT' || B.NetName == 'FIFO_CLK')))")
+	(constraint clearance (min 0.2mm)))
+
 # Fine-pitch packages (SOT-563 0.5 mm pitch: 0.15 mm pad gap) are set by the package drawing, not by us.
 # The buck ICs U1-U3 are the only SOT-563s. Allow the footprint's own pad-to-pad gap down to the JLC 0.09 floor (with margin: 0.12), only between
 # two pads of the SAME footprint. Copper we route still has to meet 0.2 mm.
@@ -55,6 +83,15 @@
 # area USB_FAN (scripts/usb.py) the BGA-field via size and 0.15 mm clearance are allowed (JLC minimum 0.09 mm).
 (rule "USB fan-out vias"
 	(condition "A.Type == 'Via' && A.enclosedByArea('USB_FAN')")
+	(constraint via_diameter (min 0.45mm))
+	(constraint hole_size (min 0.2mm)))
+
+# Exception E-CLK-2 (requirements.md): CLK_LANE (scripts/reserves.py) runs the 25 MHz master clock on L1 between the
+# camera 0R row and the BGA's top finger ends. That leaves 0.85 mm (y 17.0-17.85) for the two decoupling drops beside
+# it (C59 +2V5A, C56.1 +1V1): a 0.6 mm via needs 1.0 mm with its clearance, the BGA-field 0.45 / 0.2 via fits.
+# Only the via size is relaxed in rule area TOP_DROP (pdn.py); clearance stays 0.2 mm.
+(rule "Top-edge drop vias"
+	(condition "A.Type == 'Via' && A.enclosedByArea('TOP_DROP')")
 	(constraint via_diameter (min 0.45mm))
 	(constraint hole_size (min 0.2mm)))
 

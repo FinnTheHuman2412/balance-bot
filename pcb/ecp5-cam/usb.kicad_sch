@@ -13733,7 +13733,7 @@
 		(uuid "7d6be1d1-19b4-4876-93ba-906271e35311")
 	)
 	(no_connect
-		(at 353.06 149.86)
+		(at 353.06 119.38)
 		(uuid "abaac065-1da3-4e83-b9ee-d2c903831e09")
 	)
 	(wire
@@ -13784,7 +13784,7 @@
 	)
 	(wire
 		(pts
-			(xy 353.06 119.38) (xy 358.14 119.38)
+			(xy 353.06 149.86) (xy 358.14 149.86)
 		)
 		(stroke
 			(width 0)
@@ -13794,7 +13794,7 @@
 	)
 	(global_label "CAM_XCLK_F"
 		(shape bidirectional)
-		(at 358.14 119.38 0)
+		(at 358.14 149.86 0)
 		(effects
 			(font
 				(size 1.27 1.27)

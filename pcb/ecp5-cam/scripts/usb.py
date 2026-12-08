@@ -58,7 +58,11 @@ SEARCH = {'C91': (49.0, 56.9, (0, 180, 90, 270)), 'C13': (48.0, 57.7, (90, 270, 
 TPS = {'TP10': ('R60', '2'), 'TP11': ('R61', '2')}
 # The power stage's via spots round R60 / R61 (C56.1 +1V1, C59's +2V5A exit, C56.2 GND): a test pad on the bottom
 # would cover them, and a decoupling cap's via matters more than where a probe lands.
-POWER_VIAS = unary_union([Point(44.86, 17.0).buffer(0.5), Point(41.3, 17.2).buffer(0.5), Point(48.18, 17.5).buffer(0.5),
+POWER_VIAS = unary_union([Point(44.86, 17.0).buffer(0.5), Point(48.18, 17.5).buffer(0.5),
+                          # C59's +2V5A (VCCAUX) drop: via (41.3, 17.2) and its L4 leg to the BGA. A pad 0.23 mm off it
+                          # passes DRC but reads as blocked on the power router's grid, which then runs +2V5A 2 mm
+                          # further west on L1, straight across the top-row clock escapes.
+                          LineString([(41.3, 17.2), (41.9, 17.9), (41.9, 19.0)]).buffer(0.85),
                           # pdn.py moves C59 to (43.2, 17.2) and C56 to (46.5, 17.5) after this script: their pads
                           box(42.44, 16.89, 43.96, 17.51).buffer(0.2), box(45.44, 17.19, 47.56, 17.81).buffer(0.2)])
 
