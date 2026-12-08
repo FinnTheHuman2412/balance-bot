@@ -1,0 +1,59 @@
+(version 1)
+# House rules for ecp5-cam (pcb/CLAUDE.md, JLCPCB 4-layer section, verified 2026-12-06).
+# Board minimums in Board Setup are set to the BGA-field values (0.10 track/space, 0.2/0.45 via) so that
+# the rule area can use them; these rules enforce the general 0.2 mm / 0.3/0.6 via limits everywhere else.
+# The rule area "BGA_FIELD" is drawn round U5 at placement.
+
+(rule "General track width outside BGA field"
+	(condition "!A.intersectsArea('BGA_FIELD')")
+	(constraint track_width (min 0.2mm)))
+
+(rule "General clearance outside BGA field"
+	(condition "!A.intersectsArea('BGA_FIELD') && !B.intersectsArea('BGA_FIELD')")
+	(constraint clearance (min 0.2mm)))
+
+(rule "General vias outside BGA field"
+	(condition "A.Type == 'Via' && !A.intersectsArea('BGA_FIELD') && !A.enclosedByArea('FT_DECAP')")
+	(constraint via_diameter (min 0.6mm))
+	(constraint hole_size (min 0.3mm)))
+
+(rule "BGA fan-out vias"
+	(condition "A.Type == 'Via' && A.intersectsArea('BGA_FIELD')")
+	(constraint via_diameter (min 0.45mm))
+	(constraint hole_size (min 0.2mm)))
+
+# Exception E-PDN-5 (requirements.md): round the FT2232H (U7, 0.5 mm-pitch LQFP) its decoupling caps are packed
+# too tight for a 0.6 mm via whose ring clears every pad by 0.1 mm (the solder-mask dam). Inside the rule area
+# FT_DECAP the BGA via size is allowed; pdn.py uses it only for a cap that fits neither a 0.6 mm via nor a share
+# of a neighbour's via. Same price at JLC (0.2 mm drill with a 0.45 mm pad).
+(rule "FT2232H decoupling vias"
+	(condition "A.Type == 'Via' && A.enclosedByArea('FT_DECAP')")
+	(constraint via_diameter (min 0.45mm))
+	(constraint hole_size (min 0.2mm)))
+
+# Clock nets: 3x-width spacing to anything else (CLAUDE.md camera/clock rules), except to their own
+# GND guard pour (GND, handled by the zone clearance), and except pad-to-pad (package pitch, set by the
+# part; e.g. the FT2232H's OSCI/OSCO pins are 0.5 mm apart).
+# Also except decoupled supply rails: crosstalk needs a victim that can carry the coupled edge away, and a
+# rail tied to the planes through its caps is AC ground just like GND (e.g. U7 pin 31 VCCIO, 0.5 mm from
+# pin 32 CLKOUT, whose dog-bone must run beside it). The buck switch nodes SW_* are the exception: they are
+# the noisiest nets on the board, so a clock keeps 0.3 mm from them.
+(rule "Clock spacing"
+	(condition "A.NetClass == 'Clock' && B.Net != A.Net && B.NetName != 'GND' && (B.NetClass != 'Power' || B.NetName == 'SW_3V3' || B.NetName == 'SW_1V1' || B.NetName == 'SW_2V5') && !(A.Type == 'Pad' && B.Type == 'Pad') && !A.intersectsArea('BGA_FIELD')")
+	(constraint clearance (min 0.3mm)))
+
+# Fine-pitch packages (SOT-563 0.5 mm pitch: 0.15 mm pad gap) are set by the package drawing, not by us.
+# The buck ICs U1-U3 are the only SOT-563s. Allow the footprint's own pad-to-pad gap down to the JLC 0.09 floor (with margin: 0.12), only between
+# two pads of the SAME footprint. Copper we route still has to meet 0.2 mm.
+(rule "Pad gaps inside one footprint"
+	(condition "A.Type == 'Pad' && B.Type == 'Pad' && ((A.memberOfFootprint('U1') && B.memberOfFootprint('U1')) || (A.memberOfFootprint('U2') && B.memberOfFootprint('U2')) || (A.memberOfFootprint('U3') && B.memberOfFootprint('U3')))")
+	(constraint clearance (min 0.12mm)))
+
+# Inside the BGA field the 0.10 mm house rule applies to EVERY net class (net-class clearances such as Power
+# 0.2 / Clock 0.3 would otherwise still apply between the balls). Last in the file so it takes precedence.
+# Zones are the exception: a plane that crosses the field "intersects" it everywhere, so for a zone the 0.10
+# applies only to items inside the field (the plane's webs between fan-out vias). Outside it the plane keeps
+# the 0.2 mm general clearance, and zone-to-zone clearance stays at the net-class value.
+(rule "BGA field clearance"
+	(condition "(A.Type != 'Zone' && B.Type != 'Zone' && (A.intersectsArea('BGA_FIELD') || B.intersectsArea('BGA_FIELD'))) || (A.Type == 'Zone' && B.Type != 'Zone' && B.enclosedByArea('BGA_FIELD')) || (B.Type == 'Zone' && A.Type != 'Zone' && A.enclosedByArea('BGA_FIELD'))")
+	(constraint clearance (min 0.1mm)))

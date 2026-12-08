@@ -35,9 +35,33 @@ Standard 2-layer FR-4, 1.6 mm thick, 1 oz (35 µm) copper, HASL or ENIG. **Verif
 
 Put the house rules into the board with `set_design_rules` (KiCad MCP) or Board Setup → Design Rules, so DRC enforces them. Use net classes: `Default` (0.2 mm), `Power` (sized from the table below), `Motor` (pour or ≥ 2 mm).
 
+## JLCPCB 4-layer capabilities (BGA boards)
+
+Use this section instead of the 2-layer table for any 4-layer board. Everything not listed here (silkscreen, mask, edge clearance, hole-to-hole, annular ring on component pads) follows the 2-layer table. **Verified against jlcpcb.com/capabilities/pcb-capabilities and the JLC BGA design guideline (updated 2026-09-09) on 2026-12-06.** Check again before the first export.
+
+| Feature | JLC minimum (multilayer, 1 oz outer) | **House rule** | Why |
+|---|---|---|---|
+| Trace / space, general | 0.09 / 0.09 mm (3.5 mil) | **0.2 / 0.2 mm** | Same margin argument as 2-layer. Fine lines are only used where there's no alternative |
+| Trace / space, **inside a BGA field only** | 0.09 mm; "3 mil acceptable in BGA fan-outs" | **0.10 / 0.10 mm**, only in a rule area drawn round the BGA | Between two balls at 0.8 mm pitch there's only 0.40 mm of gap. One 0.10 mm trace with 0.15 mm on each side fits, which is the reason to go below 0.2 mm, and only there |
+| Via, general | 0.15 drill / 0.25 pad; 0.2 drill preferred | **0.3 / 0.6 mm** | Standard price, robust |
+| Via, BGA fan-out | as above | **0.2 / 0.45 mm** | Fits the centre of four 0.8 mm-pitch balls with 0.14 mm copper clearance to 0.40 mm pads. 0.45 mm keeps a 0.2 mm drill at standard price (see the 2-layer via row) |
+| BGA pad | ≥ 0.25 mm (0.20–0.25 needs ENIG). BGA pad to trace ≥ 0.10 (0.09 min) | Footprint per the package drawing (≈ 0.40 mm NSMD at 0.8 mm pitch) | The package drawing sets the pad, not the fab. The fab only sets the floor |
+| Via-in-pad (resin filled, capped) | Offered, 0.15–0.55 mm vias. Free only on 6–20 layers | **Not used.** Choose BGA pitches that fan out with dog-bones (≥ 0.8 mm) | An open via in a BGA pad wicks solder away from the ball and leaves a void or open joint. Filled via-in-pad fixes that, but costs extra on 4-layer |
+| Surface finish | HASL or ENIG | **ENIG** on any board with a BGA or a ≤ 0.5 mm pitch part | HASL pads are domed and uneven. A BGA needs every pad coplanar or some balls won't wet |
+| Controlled impedance | 4+ layers, ±10 % | Not required yet. Declare it only for USB HS / SERDES / DDR | Edges on this project's buses are slow enough that length and return path matter more than Z0 |
+
+**Stackup:** L1 signal (+ GND pour), **L2 solid GND**, L3 power planes (split by rail), L4 signal (+ GND pour). Always use JLC's standard stackup (⏳ read its exact prepreg/core thicknesses from the order page before computing any impedance).
+*Why:* every L1 signal then has an unbroken return plane one thin prepreg away. That's the main reason to pay for 4 layers. L3 is split between rails, so **don't route fast L4 signals across an L3 split**. The return current of an L4 signal flows in L3, and a split is a gap in that return path.
+
+**The 2-layer rule "bottom layer = solid GND" becomes "L2 = solid GND".** No traces on L2, ever. L4 may carry routing, but on a 4-layer board each signal's reference is the plane next to it, so keep fast nets (clocks, SDRAM, USB) on L1 over L2.
+
+**Net classes on 4-layer boards:** `Default` 0.2 mm, `BGA` 0.10 mm (rule area only), `Power` sized as below. Internal layers carry less current than outer layers for the same width (IPC-2221 internal ≈ 2× the width for the same rise), so power on L3 goes in **planes or pours, never thin traces**.
+
+**Decoupling under a BGA:** caps on the same side as the BGA, at its perimeter, are acceptable only if each cap has its own via pair at its pads straight down to L2/L3, and the board-level loop is checked (see the board's requirements for the numbers). Back-side caps directly under the balls are electrically better, but they make the board double-sided assembly. That's a cost trade, not a rule, so decide it per board.
+
 ## Trace width vs current
 
-Based on IPC-2221 for **external layers, 1 oz copper, 10 °C rise**. Internal layers don't apply here, since the board is 2-layer.
+Based on IPC-2221 for **external layers, 1 oz copper, 10 °C rise**. On 4-layer boards, inner layers need about twice this width for the same current (no air cooling), so use planes there (see "JLCPCB 4-layer capabilities").
 
 | Current | Calculated | **Use at least** |
 |---------|-----------:|-----------------:|
@@ -137,7 +161,8 @@ The balance bot has three classes of current. Lay out by **zone**, so that each 
 - XCLK (10–48 MHz, 45–55 % duty) and PCLK (up to ~24 MHz at VGA 30 fps) are the fastest edges on the board. Keep them short and direct on top, over the unbroken plane, with ≥ 3× trace width spacing (or a GND guard) to other signals.
   *Why:* a clock edge couples into neighbours (crosstalk) and radiates. A glitch on PCLK corrupts every byte after it.
 - Put a 22–33 Ω series resistor at the **driver** end of each clock (FPGA side for XCLK, sensor side for PCLK). *Why:* it damps ringing from the impedance mismatch, so you get one clean edge instead of a double-clock.
-- On the FPGA, PCLK must land on a **clock-capable (SRCC/MRCC, P-side) pin**. Otherwise it can't reach a global clock buffer without a routing hack.
+- On the FPGA, PCLK (and any other incoming clock) must land on a **dedicated clock-input pin, on the true/positive side if the pins come in pairs**. The vendor name differs: Xilinx 7-series calls them SRCC/MRCC (P-side), Lattice ECP5 PCLKT (true), and other families have their own names. Check the pinout file for the exact part.
+  *Why:* only those pins have a short, characterised path into the global clock network. Any other pin reaches it through general routing, which adds delay and skew that vary with every place-and-route. The tools then either reject the design or meet timing only by luck.
 
 **Parallel bus (D[7:0], HREF, VSYNC).**
 - Route the bus as a group with roughly equal lengths (within ~10 mm is plenty at 24 MHz) and no vias where you can avoid them.

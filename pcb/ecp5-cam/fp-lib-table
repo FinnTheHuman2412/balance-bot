@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "ecp5-cam")(type "KiCad")(uri "${KIPRJMOD}/ecp5-cam.pretty")(options "")(descr ""))
+)

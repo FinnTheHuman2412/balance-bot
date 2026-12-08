@@ -1,0 +1,1145 @@
+# Board 2: ecp5-cam (ECP5 FPGA + OV7670 on one 4-layer board): requirements
+
+Status: **Phase 2, layout.** Decisions D-BASE to D-LINK are made (§4, 2026-12-06). Blocks 1–6 ✅ approved (schematic complete, ERC 0/0, PDF `review/schematic_revA.pdf`). Schematic review done (§6), quiz logged. **Phase 2 (layout): placement approved, L-2 applied, routing in progress (§7).** ⏳ marks a fact that still has to be checked against a live source.
+
+Contents: [1. Reference designs](#1-reference-designs) · [2. Requirements](#2-requirements) · [3. Cost](#3-jlcpcb-cost-2-3-and-5-boards) · [4. Decisions](#4-decisions) · [5. Schematic blocks](#5-schematic-blocks) · [Sources](#sources)
+
+---
+
+## 1. Reference designs
+
+### 1.1 Comparison
+
+| | **OrangeCrab r0.2.1** | **ULX3S (v3.x)** |
+|---|---|---|
+| Hardware licence | **CERN OHL v1.2** (gateware/software MIT). OSHWA-certified AU000015 | **"Modified MIT"**: MIT-style, plus the EMARD / RADIONA / FER logos must stay unmodified and visible on top silk |
+| KiCad files | Yes, KiCad 5 format (`EESchema … Version 4`). Opens in KiCad 9 after conversion | Yes, KiCad 5 (started in KiCad 4) |
+| FPGA | LFE5U-25F-**8MG285C** (or 85F) | LFE5U-85F-**6BG381C** (12/25/45/85F alternates) |
+| Package / pitch | **csfBGA285, 0.5 mm pitch**, 10 × 10 mm, 118 I/O on the 25F | **caBGA381, 0.8 mm pitch**, 17 × 17 mm, 197 I/O on the 25F |
+| Power in | USB-C VBUS or a 1-cell LiPo (BQ24232 charger) | 5 V from micro-USB US1 |
+| Core 1.1 V | TLV62569 buck | TLV62569 buck |
+| VCCAUX 2.5 V | NCP115 **LDO** from 3.3 V | TLV62569 buck |
+| 3.3 V | (regulator not confirmed, schematic fetch was truncated) | TLV62569 buck, 2 A |
+| DDR / RAM | 1.35 V DDR3L (TLV62569), 128/512 MB, x16 | 3.3 V **SDRAM** 16-bit, 32 MB (MT48LC16M16 or W9812G6KH etc.) |
+| Config flash | W25Q128JV QSPI (WSON-8). The first 4 Mbit holds a bootloader | IS25LP128F QSPI (alt. W25Q128JVSIQ) |
+| Clock | 48 MHz, 2520 oscillator | 25 MHz oscillator + external differential input |
+| USB | **Directly to FPGA pins** (full speed, soft-core USB). No USB chip | **FT231X** USB-UART on US1, which also bit-bangs JTAG (slow). US2 goes direct to the FPGA for USB cores and DFU |
+| JTAG | 0.1″ breakout pads | Through the FT231X, plus a 6-pin header J4 |
+| Size | 22.9 × 50.8 mm (Feather), castellated | 94 × 51 mm |
+| Layer count | not found in sources | not found in sources |
+
+### 1.2 What matters for a JLCPCB 4-layer build
+
+**Ball pitch decides it.** JLC's 4-layer limits are 0.09 mm trace/space, 0.15 mm drill / 0.25 mm via, and a 0.25 mm minimum BGA pad. Their own BGA guide works the 0.5 mm-pitch case and calls a trace between two 0.25 mm pads **"not manufacturable"**, because it needs 0.27 mm of gap and only 0.25 mm exists. At 0.5 mm you need via-in-pad (resin-filled and capped), which JLC lists as free only on **6–20 layer** boards. Its price on 4-layer is ⏳ not published.
+
+At **0.8 mm pitch** a plain "dog-bone" fan-out works. Here is the arithmetic, so you can check it:
+
+- A via in the centre of four balls is 0.8 × √2 / 2 = **0.566 mm** from each ball centre. With a 0.40 mm ball pad (r = 0.20) and a 0.2/0.45 mm via (r = 0.225), the copper gap is 0.566 − 0.20 − 0.225 = **0.14 mm**. JLC's minimum is 0.09–0.10 mm. ✅
+- Between two adjacent pads there's 0.8 − 0.40 = 0.40 mm of gap. One 0.10 mm trace with 0.15 mm clearance on each side fits exactly. ✅
+- ⏳ The 0.40 mm pad is a typical NSMD value for 0.8 mm pitch. Confirm it against Lattice's package drawing for the exact part.
+
+### 1.3 Recommendation: base on ULX3S's architecture, draw our own schematic
+
+1. **Package: copy ULX3S's choice, 0.8 mm caBGA.** Use the **LFE5U-25F-6BG256C** (caBGA256, 14 × 14 mm, 197 I/O, the same I/O count as BG381 on the 25F) unless you want 85F headroom. *Why:* this is the only package family JLC can fan out on 4 layers without paid via-in-pad. It's also the most forgiving BGA for a first build, and 197 I/O is far more than this board needs (~80).
+2. **Power: copy the shared topology** (TLV62569 bucks, used by *both* designs). That's two independent designs agreeing, which is good evidence.
+3. **SDRAM instead of DDR3L, like ULX3S.** *Why:* a VGA frame in RGB565 is 640 × 480 × 2 = **614 kB**, and even QVGA is 154 kB. The ECP5-25F has only **126 kB** of block RAM (1008 kbit), so any full-frame buffer needs external RAM. SDRAM runs at 3.3 V LVCMOS, needs no length-matched DQS groups or VTT termination, and is a far gentler first memory layout than DDR3L.
+4. **Don't fork either design's files.** Use both as *reading material*, and draw the schematic fresh from the Lattice hardware checklist (FPGA-TN-02038).
+   - *Why (licence):* deriving from ULX3S would oblige us to keep its logos on our silk. Deriving from OrangeCrab puts this board under CERN OHL v1.2's share-alike terms. Both are fine for personal use, but a fresh schematic carries neither obligation. Circuit *topology* (buck → rail) isn't what those licences protect; copied files and artwork are.
+   - *Why (tooling):* both are KiCad 5 projects, so importing them means a format conversion, and our MCP workflow writes KiCad-10 schematics that already need a downgrade script. Mixing that in is a second source of breakage.
+   - *Why (teaching):* you learn the board by drawing it.
+5. **What to borrow from OrangeCrab:** the compact power section, the flash layout (bootloader region + user bitstream), and its small-board placement discipline.
+
+---
+
+## 2. Requirements
+
+### 2.1 Purpose and scope
+
+A single 4-layer board that carries an ECP5 FPGA, its power, configuration and programming, and the OV7670 camera interface from **cam-adapter rev A.2**. On the bench it replaces the Basys 3 + cam-adapter stack. Later it becomes the vision FPGA on the robot.
+
+Out of scope for rev A: motor drivers, IMU and the battery input. Those stay on the balance-bot main board, and this board links to it through expansion headers (R-EXP).
+
+### 2.2 Source facts (ECP5 datasheet FPGA-DS-02012 v3.4, checklist FPGA-TN-02038 v2.1)
+
+| Fact | Value | Source |
+|---|---|---|
+| VCC (core), ECP5 | 1.045–1.155 V (1.1 V ±5 %) | DS Table 3.2 |
+| VCCAUX | 2.375–2.625 V. Ramp ≤ 30 mV/µs between 0 and 3 V | DS Table 3.2, note 4 |
+| VCCIO | 1.14–3.465 V per bank | DS Table 3.2 |
+| Absolute max: VCCIO and any I/O pin | 3.63 V | DS Table 3.1 |
+| Ramp rate, all supplies | 0.01–10 V/ms, monotonic | DS Table 3.3 |
+| LVCMOS33 / LVCMOS25 bank VCCIO | 3.135–3.465 V / 2.375–2.625 V. **No 2.8 V standard** | DS Table 3.11 |
+| Input above VCCIO | **Left/right banks:** low-impedance clamp, 18 mA typ at VCCIO + 0.5 V. **Top/bottom banks:** ±1 mA up to VIH(max) | DS §3.6, Table 3.5 |
+| Power-up order (SPI master boot) | VCCIO8 must be above the flash's VIH **before** VCC or VCCAUX reaches POR. Otherwise hold PROGRAMN or INITN low until it is | DS §3.5 |
+| VCC decoupling | 3 × 10 µF + 100 nF per pin | TN-02038 Table 3.1 |
+| VCCAUX | **120 Ω @100 MHz ferrite** + 10 µF + 100 nF per pin | TN-02038 Table 3.1 |
+| VCCIO[0–8] | 10 µF + 100 nF per pin. Unused bank: 1 µF. Busy bank: 22 µF | TN-02038 Table 3.1 |
+| JTAG | TDI, TMS, TDO 4.7 k pull-up to VCCIO8. **TCK 4.7 k pull-down** | TN-02038 Table 6.1 |
+| Config pins | PROGRAMN, INITN 4.7 k up. CSSPIN 4.7–10 k up (at the flash). MCLK 22–80 Ω series at the driver. CFG[2:0] 1–10 k to set the mode (MSPI = 010) | TN-02038 Tables 6.2/6.3 |
+
+### 2.3 Requirements
+
+**Board and process**
+- **R1: 4-layer, JLCPCB standard FR-4, 1.6 mm, ENIG.** Stackup: L1 signal / L2 **solid GND** / L3 power / L4 signal.
+  *Why 4 layers:* a 0.8 mm BGA's inner rings can only escape through vias to inner/back layers, and a solid GND plane directly under L1 gives every fast signal (PCLK, XCLK, SDRAM clock) a return path one dielectric away. *Why ENIG:* HASL leaves domed, uneven pads, and a BGA needs every pad flat or some balls won't touch the paste.
+- **R2: 4-layer house rules must be added to `pcb/CLAUDE.md` before layout.** The guide only covers 2-layer (teaching rule 4: it's incomplete for this case, not wrong). Proposed: 0.2 mm trace/space generally, **0.10/0.10 mm inside the BGA field only** (JLC multilayer min 0.09). Vias 0.3/0.6 generally, **0.2/0.45 in the BGA field**. ⏳ Re-verify against the capabilities page at export.
+- R3: Size **80 × 60 mm** (approved 2026-12-07; was ≤ 60 × 60, see §7), with 2–4 × M3 holes on a grid to be agreed with `cad/`.
+
+**FPGA**
+- R4: **LFE5U-25F-6BG256C** (caBGA256, 0.8 mm). ⏳ LCSC/JLC stock unconfirmed, see §3.
+- R5: Every VCC, VCCAUX and VCCIO pin decoupled per §2.2. Per D-SIDE, the caps go on the **top side at the BGA perimeter** under the five conditions in §4, with unpopulated back-side fallback pads under the BGA.
+  *Why:* the ball's via is the only way out, so a cap on the opposite side has the shortest possible loop (≈ board thickness), shorter than anything on top could reach around the ball field.
+
+**Power** (input → rails)
+- R6: Input is **5 V from USB-C** (bench) **or from a 5 V pin on the expansion header** (robot), combined by an ideal diode or Schottky OR so the two can't back-feed each other. Add a polyfuse and TVS on USB VBUS.
+- R7: Rails:
+  | Rail | Regulator | Load | Why this way |
+  |---|---|---|---|
+  | +3V3 | TLV62569 buck, 2 A | VCCIO banks, flash, SDRAM, USB chip, oscillator, camera module | Biggest load. A buck stays cool where an LDO from 5 V would burn ~1.7 V × I |
+  | +1V1 | TLV62569 buck | VCC core | Core current is hundreds of mA. An LDO from 3.3 V would waste 2/3 of the power |
+  | +2V5 | ~~LDO from +3V3~~ → **TLV62569P buck** (as ULX3S), then a 120 Ω ferrite to VCCAUX | VCCAUX only | Changed in Block 1: the VCCAUX ramp limit (R9) is easy to break with a fast LDO, while this buck's soft-start is specified. Reusing the same part also saves a ~$3 extended-part fee. Details in §5 |
+  | +2V8 | LDO from +3V3 | Camera-side buffers and SCCB pull-ups (as cam-adapter) | Same job as on rev A.2 |
+- R8: **Sequencing: +3V3 first. +1V1 and +2V5 are enabled by +3V3 power-good** (or an RC on EN).
+  *Why:* §2.2 says VCCIO8 (the flash's 3.3 V bank) must be up before core/aux reach POR, or the FPGA tries to read the flash while the flash still sees its pins as low. Chaining the enables meets the rule in hardware instead of relying on luck.
+- R9: VCCAUX soft-start keeps the ramp ≤ 30 mV/µs (2.5 V over ≥ 83 µs). ✅ Met by the buck's 900 µs soft-start (§5).
+- R10: VCCIO assignment: all banks 3.3 V except as decided in D-CAM (§4).
+
+**Configuration and programming**
+- R11: **QSPI flash, 128 Mbit** (W25Q128JVSIQ in **SOIC-8**, not WSON), boot mode **MSPI (CFG = 010)**.
+  *Why SOIC:* its leads are visible, so JLC doesn't need to X-ray it and you can rework it with an iron. WSON has a hidden pad.
+- R12: Config pin pull-ups/downs per TN-02038 (§2.2), with MCLK's series resistor at the FPGA.
+- R13: **USB-C → USB-to-JTAG + UART bridge** (D-USB, §4). Default: **FT2232H**, channel A = MPSSE JTAG (supported by openFPGALoader), channel B = UART to the FPGA.
+- R14: **JTAG also on a header** (2 × 5, 1.27 mm, or 1 × 6 0.1″ with VCCIO8 + GND), as the checklist recommends.
+  *Why:* if the USB bridge has a fault, this is how you still talk to the FPGA.
+- R15: PROGRAMN push-button (reload from flash) and a **DONE LED**.
+
+**Clock**
+- R16: **25 MHz, 3.3 V CMOS oscillator** into a dedicated clock-input pin (**C8 = PCLKT1_0**, bank 1, see decision B2-1). Decouple it per the checklist §10.
+  *Why 25 MHz:* the ECP5 PLL makes the 24 MHz XCLK (and an SDRAM clock) from it, and it matches ULX3S, so its example gateware and constraints can be reused.
+
+**RAM (optional, fitted by default)**
+- R17: **16-bit SDR SDRAM, 32 MB, 3.3 V, TSOP-II-54** (W9825G6KH-6 class, ⏳ JLC stock). All on one 3.3 V bank. Address/control as a group, DQ as a group, the SDRAM clock routed point-to-point with a series resistor at the FPGA. Lengths matched within ~10 mm (the same argument as the camera bus: at ≤ 133 MHz, matching is about timing margin, not impedance).
+- R18: Can be left unfitted (DNP) without breaking anything else. *Why:* if JLC stock or cost is a problem, rev A still works for streaming without a frame buffer.
+
+**Camera interface (reused from cam-adapter rev A.2)**
+- R19: **18-pin (2 × 9) OV7670 breakout header**, the same as rev A.2 (D1, D6). The module powers itself from +3V3.
+- R20: **Level shifting as rev A.2 D4 (option C)**, unless D-CAM changes it: FPGA→camera (XCLK, RESET#, PWDN) through 74LVC buffers at 2.8 V. Camera→FPGA direct into a **3.3 V** bank (camera VOH ≥ 0.9 × 2.8 = 2.52 V > LVCMOS33 VIH 2.0 V). SCCB pull-ups **2.2 kΩ to 2V8** (D9), DNP-able.
+- R21: **Held off during configuration** (D10): pull-down on RESET#, pull-up on PWDN, before the buffer.
+- R22: **XCLK and PCLK: series R at the driver** (68 Ω to start, D7). XCLK and PCLK never neighbours (D19), each routed short on L1 over the unbroken L2 GND, with a GND guard.
+- R23: **PCLK on a clock-capable input** (**A7 = PCLKT0_0**, bank 0, see the Block 2 bank plan). D[7:0], HREF and VSYNC on the same bank, length-matched within 10 mm, with 0 Ω placeholders (D8).
+- R24: **Camera on a top or bottom bank** (not left/right).
+  *Why:* if a camera pin ever sees voltage before its bank's VCCIO is up, top/bottom banks limit leakage to ±1 mA, while left/right banks clamp hard (§2.2). That's cheap insurance even with the 3.3 V default.
+- R25: The camera faces away from the board's connectors, and the module is mechanically supported (lesson D24).
+
+**Expansion and user I/O**
+- R26: **2 × Pmod-compatible 2 × 6 headers** (3.3 V), plus a **robot link header with SPI (SCK, MOSI, MISO, CS), UART (TX, RX), +5V_EXT in and GND** (D-LINK). +5V_EXT enters through D2 in the power block.
+  *Why Pmod:* the cam-adapter and Basys 3 already speak it, so the existing XDC knowledge and peripherals carry over.
+- R27: **LEDs:** power (+3V3), DONE, and 4 user LEDs. 1 user button. All LEDs ≤ 2 mA (high-efficiency parts, 1 k-ish resistors). *Why:* indicators don't need to be bright, and every mA on +3V3 is heat in the buck.
+
+**Test points** (CLAUDE.md "Test points")
+- R28: TP on **+5V_IN, +3V3, +1V1, +2V5, +2V8**. **GND × 3** (power corner, BGA, camera). **XCLK** (sensor side), **PCLK**, **SIOC, SIOD, VSYNC**, **SDRAM CLK**, **UART TX/RX**, **DONE, INITN**.
+  *Why DONE/INITN:* when a board doesn't configure, those two pins tell you whether the flash read failed (INITN low) or the bitstream never finished (DONE low), and that's the first branch of every ECP5 bring-up flow.
+
+**Assembly and documentation**
+- R29: JLC **Economic** PCBA, **top side only** (D-SIDE; back-side pads stay empty). 3 fiducials, an LCSC number on every part, and leaded or visible-joint packages wherever a choice exists (only the BGA is X-rayed).
+- R30: Silk: every connector and pin named, pin-1/polarity marks, `ecp5-cam rev A`, date, `balance-bot`.
+
+---
+
+## 3. JLCPCB cost: 2, 3 and 5 boards
+
+**What's confirmed** (fetched 2026-12-06):
+- JLC's PCBA price page (updated 2026-10-22) and capabilities page.
+- Part prices from the local JLC parts database (snapshot 2026-12-05): ECP5-25F **C1521614, $15.29, 153 in stock**. FT2232HL **C27882, $11.83**. W9825G6KH-6 **C62246, $5.63**. W25Q128JVSIQ **C97521, $2.57 (basic)**. TLV62569PDRLR **C398364, $0.16**.
+
+**Not confirmed:**
+- The bare 4-layer PCB price.
+- That JLC's bare-PCB minimum is 5 pieces. I believe it is, and that you can assemble just 2 or 3 of them (Economic PCBA allows "2–50 pcs"), but I found no page that says so.
+
+Assumptions: ~60 × 60 mm, 4-layer, ENIG, **Economic PCBA, top side only** (D-SIDE). You hand-solder the through-hole headers.
+
+| Item | Basis | 2 boards | 3 boards | 5 boards |
+|---|---|---:|---:|---:|
+| Bare PCB (5 made regardless ⏳) | no published price | 15–45 | 15–45 | 15–45 |
+| Setup (Economic) | $8.18 | 8.18 | 8.18 | 8.18 |
+| Stencil (Economic) | $1.53 | 1.53 | 1.53 | 1.53 |
+| Extended-part feeder loading | ~16 unique extended × $3.07 | 49.12 | 49.12 | 49.12 |
+| X-ray (one BGA per board) | $1.64 each | 3.28 | 4.92 | 8.20 |
+| SMT joints | ~700/board × $0.0016 | 2.24 | 3.36 | 5.60 |
+| Parts | ≈ $40/board (FPGA 15.29, FT2232HL 11.83, SDRAM 5.63, flash 2.57, rest ≈ 4.7) + ≈ $3 attrition | 83 | 123 | 203 |
+| Shipping (DHL/FedEx, typical) | | 15–30 | 15–30 | 15–30 |
+| **Total** | | **≈ $177–222** | **≈ $220–265** | **≈ $305–350** |
+| **Per board** | | **≈ $89–111** | **≈ $73–88** | **≈ $61–70** |
+
+Import duty/VAT is extra. **The fixed costs (≈ $75–105 for setup, feeders, PCB and shipping) don't change with quantity**, so 3 boards cost only ~$43 more than 2, and the third is your spare if you damage one during bring-up. **My recommendation: 3.**
+
+Changes since the Phase 0 estimate: the FT2232HL is $11.83, not ~$6. The ECP5 is cheaper at LCSC ($15.29) than at DigiKey ($21.78). Net effect ≈ +$0.
+
+**⏳ Before ordering:** 153 ECP5s in stock is a snapshot. Check stock on the day, because if it falls short JLC's global sourcing adds days and fees.
+
+---
+
+## 4. Decisions
+
+### ✅ Made (2026-12-06)
+
+- **D-BASE:** ULX3S architecture, fresh schematic (§1.3).
+- **D-FPGA:** LFE5U-25F-6BG256C (LCSC C1521614).
+- **D-USB:** FT2232H (LQFP-64, C27882). Channel A MPSSE JTAG, channel B UART.
+- **D-CAM:** camera bank at 3.3 V + 2.8 V buffers, exactly as rev A.2 (R20).
+- **D-RAM:** SDRAM fitted.
+- **D-SIDE:** caps on the **top side**, conditional on being electrically acceptable (analysis below, verdict: acceptable with five conditions).
+- **D-LINK:** robot header with SPI + UART + 5 V in (R26).
+
+### D-SIDE analysis: top-side BGA decoupling for a 25F at our speeds
+
+**What the caps are for.** The FPGA's supply current changes in steps (logic toggling, bursts of I/O). A capacitor only supplies those steps as fast as the inductance between it and the ball lets current flow (V = L·di/dt). So what decides top vs bottom is the **loop inductance** from the cap to the ball.
+
+**Budget for VCC (core).** The rail must stay within 1.045–1.155 V. Block 1's divider tolerance already uses up to ±33 mV of that (worst case 1.068–1.132 V, see §5), which leaves **≈ 20 mV for ripple and transients**. Assume a 0.2 A load step (⏳ to be refined with the Lattice power estimator once there's gateware). Then the PDN must stay below **Z_target = 0.02 V / 0.2 A = 0.1 Ω**.
+
+**The two placements, estimated:**
+
+| | Back side, under the balls | Top side, at the BGA perimeter |
+|---|---|---|
+| Path | ball → via (1.6 mm) → cap | ball → via → L3 plane → via → cap, 3–6 mm away |
+| Loop inductance (estimate) | ≈ 1.2 nH (0402 ESL 0.4 + via 0.6 + pads) | ≈ 2.5 nH (0402 0.4 + two vias 1.2 + plane spreading ≈ 0.8 across a ~1 mm L2–L3 gap ⏳) |
+| Frequency where the loop alone exceeds 0.1 Ω: f = Z / (2π·L) | **≈ 13 MHz** | **≈ 6 MHz** |
+
+**What that means.** Neither placement holds 0.1 Ω above ~10 MHz. Above that, the FPGA's own package and on-die capacitance carry the fast edges in *both* cases (a 1 ns I/O edge is ~350 MHz content that no board cap reaches). The board caps' job is the band from ~100 kHz to a few MHz: camera line rate (31 kHz), SDRAM bursts and block-level activity changes. Both placements cover that band, and back-side caps only push the hand-over up by about 2×.
+
+**Verdict: top-side is acceptable for a 25F at our speeds,** under these five conditions:
+1. **Each cap has its own via pair** at its pads, going straight to L2 (GND) and L3 (rail). No sharing vias, and no trace between pad and via longer than ~0.5 mm. *Why:* in this estimate the vias already make up half the loop, so a shared via or a trace adds directly to the inductance that matters.
+2. **Caps within 3 mm of the BGA edge, sorted by rail**, as close as possible to the balls they serve (VCC caps nearest the core-ball cluster).
+3. **The 1V1 plane on L3 covers the whole core-ball area as one solid region**, not a trace-fed island. *Why:* the plane between the cap's via and the ball's via is part of the loop. A neck in it is extra inductance.
+4. **The SDRAM bus uses `SLEWRATE=SLOW` and drive ≤ 8 mA, with the SDRAM clock ≤ 100 MHz.** *Why:* simultaneously switching outputs are the biggest di/dt this board has. Slowing the edges reduces it at the source, which beats adding capacitance.
+5. **Back-side 0402 footprints left unpopulated under the BGA as a fallback** (8–10 pads). JLC only charges for double-sided assembly when the bottom has *placed* parts, so empty footprints cost nothing. If the bench test fails, you hand-solder caps there.
+   - Bench test: scope TP_1V1 with a "power virus" bitstream (all flip-flops toggling at 100 MHz). Pass: ripple within ±20 mV.
+
+**Pricing check for the alternative (confirmed on the JLC price page, 2026-12-06):** Economic PCBA is **"single sided placement"** only. Back-side caps therefore force Standard PCBA:
+
+| Fee | Economic, top only | Standard, double-sided |
+|---|---:|---:|
+| Setup | $8.18 | $51.12 |
+| Stencil | $1.53 | $16.42 |
+| Feeder loading | $3.07 × extended parts (~16) = $49 | $1.53 × **all** unique parts (~30) = $46 |
+| Handling fee | — | ≥ $14.93 (the page's wording is ambiguous) |
+| **Difference** | | **≈ +$65 per order** (+$33/board for 2, +$22/board for 3) |
+
+So the top side saves ~$65 per order, and the fallback pads keep the back-side option open.
+
+---
+
+## 5. Schematic blocks
+
+| Block | Content | Status |
+|---|---|---|
+| 1 | Power: USB-C input, protection, 3 bucks, 2V8 LDO, VCCAUX ferrite, sequencing, power LED, rail test points | ✅ approved 2026-12-06 (`power.kicad_sch`) |
+| 2 | FPGA power pins + decoupling, config flash, JTAG header, config pins, oscillator | ✅ approved 2026-12-06 (`fpga_cfg.kicad_sch`) |
+| 3 | USB: FT2232H, 12 MHz crystal, EEPROM, USB ESD | ✅ approved 2026-12-06 (`usb.kicad_sch`). **Rev B (sync FIFO + TCK gate) ⏳ awaiting approval 2026-12-07** |
+| 4 | SDRAM | ✅ approved 2026-12-06 (`sdram.kicad_sch`) |
+| 5 | Camera (rev A.2 interface) | ✅ approved 2026-12-07 (`camera.kicad_sch`) |
+| 6 | I/O: Pmods, robot link, LEDs, button, mounting, fiducials | ✅ approved 2026-12-07 (`io.kicad_sch`) |
+
+### Block 1: power (✅ approved)
+
+Parts: TLV62569PDRLR ×3 (C398364), 2.2 µH 1008 molded inductor ×3 (CKST252012, C3002551, 2.7 A sat), SS34 ×2 (C8678, basic), SMF5.0A TVS (C19077497), 1.1 A polyfuse 1206 (C269119), HRO TYPE-C-31-M-12 (C165948), XC6206P282MR (C347374), BLM18PG121SN1D (C14709, basic). Passives are all basic parts.
+
+**Input path: J1 → F1 → D3 → D1 → +5V, and robot +5V_EXT → D2 → +5V.**
+- **CC1 and CC2 each get their own 5.1 kΩ to GND (R1, R2).** *Why:* that's how a USB-C source knows a sink is attached. A source puts no 5 V on VBUS until it sees Rd on a CC pin. One shared resistor on both CC pins looks like a fault to some chargers and cables.
+- **Fuse first, then the TVS.** *Why:* if VBUS ever sits above the TVS clamp (a bad charger), the TVS conducts hard, and the fuse in front of it trips instead of the TVS burning up.
+- **Two Schottky diodes OR USB and the robot's 5 V.** *Why:* whichever source is higher feeds the board, and neither can push current back into the other (into your PC's USB port, or into the robot's 5 V rail). Cost: ~0.45 V drop at 0.7 A, ≈ 0.3 W. That's acceptable because the bucks run down to 2.5 V in.
+- Current budget at +5V: ≈ 0.55 A (3V3 ≈ 0.7 A, 1V1 ≈ 0.4 A, 2V5 ≈ 0.1 A, at ~85 % efficiency). That's above a USB 2.0 port's guaranteed 500 mA. A powered hub, a USB-C charger or the robot supply is fine. ⏳ Re-check once the gateware power estimate exists.
+
+**Three TLV62569P bucks, all fed from +5V.**
+- **Why the "P" (SOT-563) version:** it has a **power-good (PG) open-drain output**. The SOT-23 version doesn't. KiCad's library symbol for the SOT-563 is the non-P part (pin 6 = NC), so I made a project symbol with pin 6 = PG (`ecp5-cam.kicad_sym`, pinout from TI SLVSDG1C, Pin Functions table).
+- **Output voltages** (VFB = 0.6 V ±2 %, 1 % resistors; worst cases computed with both tolerances at their limits):
+  | Rail | R_top / R_bottom | Nominal | Worst case | Spec | Margin |
+  |---|---|---:|---|---|---|
+  | +3V3 | 15k / 3.3k | 3.327 V | 3.208–3.450 V | 3.135–3.465 (LVCMOS33 VCCIO) | ✅ 15 mV at the top |
+  | +1V1 | 15k / 18k | 1.100 V | 1.068–1.132 V | 1.045–1.155 (ECP5 VCC) | ✅ 23 mV each side, the ripple budget in §4 |
+  | +2V5 | 15k / 4.7k | 2.515 V | 2.427–2.605 V | 2.375–2.625 (VCCAUX) | ✅ |
+  *Why 15k on top everywhere:* it's the same value used three times, so one feeder. A 3.3k–18k bottom resistor puts 0.03–0.18 mA through the divider, which is well under TI's 200 kΩ maximum for R2 (it keeps FB immune to noise).
+- **Feed-forward caps C4/C7/C10 are DNP footprints (100 pF).** TI recommends 6.8 pF for R2 = 100k. Our divider is ~10× lower impedance, so the equivalent is ~10× more C. *Why DNP:* the loop is stable without it. It's a knob for speeding up the transient response if the bench test shows sag.
+- **Inductor and output caps:** 2.2 µH per TI Table 4. The 3V3 and 2V5 rails get 22 µF (a checked combination). **1V1 gets 10 µF, the only checked combination below 1.2 V.**
+  - ⚠ **Trap to know about:** the FPGA block will add 3 × 10 µF + ~10 × 100 nF to +1V1, far from the buck. That's outside TI's tested matrix ("further combinations should be checked"). ULX3S and OrangeCrab both run this exact situation and work. The distance and trace inductance partly decouple those caps from the loop.
+  - Plan: a load-step test at bring-up, and C7 is there to tune if it rings.
+- **Inductor choice:** 1008 molded, 2.7 A saturation / 84 mΩ. *Why:* worst-case peak current is ~1 A on 3V3 plus ½ ripple ≈ 1.3 A, so 2.7 A sat is 2× margin. "Molded" means the winding is shielded, so less magnetic field sprays from the noisiest node on the board.
+
+**Power-up order (R8, R9), done in hardware:**
+1. +5V arrives → U1 (3V3) enabled directly (EN tied to VIN; TI: "do not leave floating").
+2. U1's PG releases (Hi-Z) at 95 % of 3.3 V → R5 pulls PG_3V3 high → **enables U2 (1V1) and U3 (2V5)**. This meets the datasheet rule that VCCIO8 (the flash bank) is valid before VCC/VCCAUX reach POR.
+3. U2's and U3's PG pins are **wired together onto PROGRAMN** (pulled up by R10, 4.7k to 3V3, the checklist value). Until *both* core rails are at 95 %, PROGRAMN is held low. This is the datasheet's own fallback ("keep PROGRAMN or INITN low during power-up"), so the sequencing has two independent mechanisms.
+4. **VCCAUX ramp ≤ 30 mV/µs:** the TLV62569 soft-start is 900 µs (DRL package), so 2.5 V / 900 µs ≈ **2.8 mV/µs**, 10× inside the limit. That's the reason 2V5 became a buck. A typical small LDO with 10 µF out reaches 2.5 V in tens of µs, i.e. faster than the limit, and its datasheet usually doesn't guarantee the start-up time.
+5. PG on a brown-out: if 3V3 sags below 90 %, PG_3V3 pulls low, U2/U3 shut down, and PROGRAMN goes low. The FPGA resets cleanly instead of running on corrupt supplies.
+
+**Other parts on the sheet:**
+- **U4, XC6206P282MR (2V8):** same part as cam-adapter U1, for the camera buffers and SCCB pull-ups (a few mA). 1 µF in/out per its datasheet.
+- **FB1:** 120 Ω @ 100 MHz, 2 A, 50 mΩ ferrite from +2V5 to **+2V5A** (VCCAUX), per Lattice TN-02038 Table 3.1. *Why this bead:* the checklist asks for 120–240 Ω beads with ESR 25–100 mΩ on non-PLL rails, and ESR × current must stay < 1 % of the rail (50 mΩ × 0.1 A = 5 mV = 0.2 % ✅). **Layout: FB1 sits at the FPGA**, with the 10 µF + 100 nF on the VCCAUX side in Block 2.
+- **Power LED** D4 on +3V3 via 1k (≈ 1.3 mA). **Test points** TP1 +5V, TP2 +3V3, TP3 +1V1, TP4 +2V5A, TP5 +2V8, TP6 GND, TP7 PROGRAMN (the "why won't it boot" probe).
+
+**ERC:** 0 errors, 1 warning: `+5V_EXT` dangling, because its header is in Block 6. Netlist checked pin by pin (D3 cathode on VBUS_F, PG chain U1.6 → U2.5/U3.5, U2.6/U3.6 → PROGRAMN).
+
+**Block 1 decisions (2026-12-06, ✅ approved):**
+- **B1-1: SS34 Schottky diodes kept** for the USB / +5V_EXT OR.
+- **B1-2: USB shield → R12 1 MΩ ∥ C13 4.7 nF 50 V to GND** (net USB_SHIELD).
+  *Why:* the 1 MΩ bleeds static charge off the cable shield. The 4.7 nF gives fast ESD and RF a low-impedance path to GND. Together they stop a DC ground-loop current from flowing through the shield when the robot and the PC are at different ground potentials.
+- **B1-3: feedback resistors confirmed 1 %.** R3/R6/R8 15k (C25756), R4 3.3k (C25890), R7 18k (C25762), R9 4.7k (C25900) are all UNI-ROYAL 0402WGF, **±1 %, ±100 ppm/°C**.
+  - The 15 mV worst-case margin on 3.3 V assumes every tolerance at its extreme in the same direction. A root-sum-square stack (VFB 2 %, resistor ratio ≈ 1.2 %) gives ≈ 3.40 V, i.e. ~60 mV of margin.
+  - **One honest caveat:** TI specifies VFB = 0.588–0.612 V **at TJ = 25 °C only**. The over-temperature limit isn't in the electrical table. The 100 ppm/°C resistors track each other because they're the same type, so the ratio drifts much less than 0.6 %.
+  - **Bring-up check:** measure TP_3V3. If it reads above 3.40 V, change R4 to 3.32k (an E96 value, extended part), which centres the rail at 3.31 V.
+
+### Block 2: FPGA power + config (✅ approved)
+
+Sheet `fpga_cfg.kicad_sch`: U5 units A (power) and B (config + bank 8), flash, JTAG, oscillator, DONE LED, PROGRAMN button.
+
+**FPGA symbol and footprint (new project library parts):**
+- `ecp5-cam:LFE5U-25F-6BG256C` is **generated** by `scripts/gen_ecp5_symbol.py` from Lattice's ECP5U-25 pinout CSV (doc 50485, rev 2.0).
+  - The script asserts 256 unique balls, finds 197 I/O, and **diffs the ball names against the footprint (match: A1–T16, skipping I/O/Q/S)**.
+  - *Why generate it:* KiCad has no ECP5-25 BG256 symbol, and typing 256 pins by hand is how a board ends up with one swapped ball you never find.
+  - Units: A power, B config + bank 8, C–H banks 0, 1, 2, 3, 6, 7.
+  - Every supply ball is a visible pin, so the "one 100 nF per ball" rule can be checked on the sheet.
+- `ecp5-cam:Lattice_caBGA-256_14x14mm_P0.8mm_NSMD0.36`: the KiCad 0.8 mm BGA-256 footprint with the land changed **0.32 → 0.36 mm**, which is Lattice's recommendation (FPGA-TN-02024 v5.7, Table 3.2: 0.8 mm caBGA-256 NSMD land 0.360 mm).
+  - Lattice actually prefers SMD pads that match the package's own SMD pads (0.400 mm mask opening). I chose NSMD because a mask-defined pad needs copper bigger than 0.4 mm, which leaves too little room for a trace between balls at JLC's 0.09–0.10 mm minimum.
+  - With 0.36 mm lands: dog-bone via 0.2/0.45 to land = **0.16 mm**, and gap between lands 0.44 mm = one 0.10 trace + 0.17 mm each side. Both comfortably above JLC's limits.
+  - Mask margin 0.05 mm (a footprint-level exception to the house "0 expansion" rule). *Why:* NSMD means the mask opening must be *larger* than the copper, or the pad becomes mask-defined. The web between openings is still 0.34 mm.
+  - Recorded per teaching rule 3.
+
+**Ball counts (from the CSV):** VCC ×6, VCCAUX ×2, VCCIO0/1/2/3/6/7 ×2 each, VCCIO8 ×1, GND ×27. **The BG256 package has no bank 4/5 balls.**
+
+**Decoupling** (TN-02038 Table 3.1; capacitor rules from §3.5: X5R/X7R, voltage rating ≥ 1.8 × rail, 0402 for 100 nF, 0603 for 10 µF):
+
+| Rail | Per ball | Bulk | Parts |
+|---|---|---|---|
+| +1V1 VCC | 6 × 100 nF | 3 × 10 µF | C50–C58 |
+| +2V5A VCCAUX (after FB1) | 2 × 100 nF | 1 × 10 µF | C59–C61 |
+| +3V3 VCCIO banks 0/1/2/3/8 | 9 × 100 nF | 5 × 10 µF (one per bank) | C62–C79 |
+| +3V3 VCCIO banks 6/7 (SDRAM) | 4 × 100 nF | **2 × 22 µF** | C80, C81 |
+
+**Why 22 µF on banks 6/7:** the checklist says "banks with lots of outputs" get 22 µF, and the SDRAM bus is exactly that. **Why 0603 10 µF (10 V) and not 0402 (6.3 V):** a 0402 10 µF at 3.3 V keeps well under half its rated capacitance (DC-bias derating), and the checklist itself lists 0603 as preferred for 10 µF. The top-side placement conditions from D-SIDE (§4) apply to all of these.
+
+**Configuration (TN-02039 §6.1, TN-02038 Tables 6.1–6.3):**
+- **Boot mode MSPI, CFG[2:0] = 010.** CFG_1 has a 10k pull-up (R21). CFG_0 and CFG_2 have **1k pull-downs** (R20, R22).
+  *Why 1k:* the CFG pins have internal weak pull-ups, so a "0" has to win against them with margin.
+- **Flash U6 W25Q128JVSIQ** (SOIC-8, basic C97521) wired for quad read: MOSI/IO0 = T8, MISO/IO1 = T7, IO2 = M7, IO3 = N7, CSSPIN = N8.
+  - IO0–IO3 have 10k pull-ups and CS has a 4.7k pull-up, as the sysCONFIG table notes specify.
+  - *Why pull IO2/IO3 up:* they're /WP and /HOLD on the flash. In single-SPI boot the FPGA doesn't drive them, and if one floats low the flash ignores commands or write-protects itself.
+- **MCLK:** R26 33 Ω series at the FPGA (TX side, within the checklist's 22–80 Ω range) and R25 1k pull-up (checklist 510 Ω–1 kΩ).
+  - The pull-up holds the line in a known state while the pin is an input during power-up. 1k is the weaker end of the range (3.3 mA when low).
+- **INITN** R23 4.7k up + TP8. **DONE** R24 4.7k up + TP9. PROGRAMN pull-up R10 is in Block 1.
+- **DONE LED:** D5 is driven through **Q1 2N7002**, not straight from the DONE pin.
+  *Why:* DONE is an open-drain status pin that other devices (and the FPGA itself) read. An LED + resistor hanging off it would clamp it near the LED's forward voltage (~2 V). That's right at LVCMOS33's VIH of 2.0 V, so the FPGA might never see its own DONE go high. The MOSFET gate loads it with only µA leakage.
+  - LED is yellow (C89811, preferred part). There's no basic green 0603 in the JLC snapshot.
+- **SW1 PROGRAMN button** (TS-1187A, basic C318884) to GND. It shares the net with the PG pins from Block 1. That's safe because they're all open-drain.
+- **Unused bank-8 pins** (T6, R6, R7, P7, R8, P8, M8, M9) are marked no-connect. They're usable as user I/O later.
+  - M9 is WRITEN: per the sysCONFIG guide, pulling it low makes MSPI send a 0xFF reset to the flash first. Leaving it unconnected keeps the default.
+
+**JTAG:**
+- J2 is a 1 × 6 header, 2.54 mm: 3V3, GND, TCK, TDI, TDO, TMS (ULX3S order).
+- Pull-ups: TCK **pull-down** 4.7k (R33). TMS/TDI/TDO pull-ups 4.7k (R34–R36), per Table 6.1.
+  *Why TCK down:* a floating TCK picks up noise. Each edge would clock the JTAG state machine at random, and a pull-down holds it still.
+- The FT2232H in Block 3 drives the same nets. Its series resistors go at the FTDI end, and its pins sit high-impedance until MPSSE is opened, so an external probe on J2 doesn't fight it. ⏳ To confirm in Block 3 against the FT2232H datasheet.
+
+**Clock:**
+- **X1: 25 MHz 3.3 V CMOS oscillator** OT322525MJBA4SL (3225, C669088). It's filtered per checklist Figure 10.1: **FB2 600 Ω ferrite + C41 1 µF + C42 100 nF** at its supply.
+- R37 33 Ω series at the oscillator output (the driver end).
+- Net `CLK_25M` goes to ~~M1 = PCLKT6_0 (bank 6)~~ **C8 = PCLKT1_0 (bank 1)**, changed at approval (B2-1) so banks 6/7 stay SDRAM-only.
+  - *Why a PCLKT pin:* the checklist says "for single-ended I/Os, use only PCLKT pins as primary CLK pads". The GPLL_IN pins are for differential/PLL-direct use.
+  - *Why the ferrite:* oscillator jitter tracks its supply noise, and this is the reference every PLL output inherits.
+- ✅ X1 pin 1 is tri-state control, active high (high or floating = enabled). Verified, see B2-4.
+
+**Bank plan** (decided here so the next blocks have fixed targets; all VCCIO = 3.3 V per D-CAM):
+
+| Bank | Side | I/O | Use | Why |
+|---|---|---|---|---|
+| 0 | top | 24 | **Camera** (16 signals), PCLK on **A7 = PCLKT0_0** | Top banks tolerate inputs above VCCIO before power-up (R24). It has a PCLKT pin |
+| 1 | top | 32 | FT2232H UART, **25 MHz clock in on C8 (PCLKT1_0)**, 4 user LEDs, user button, spare | Near the USB corner. Keeps the clock off the SDRAM banks |
+| 2, 3 | right | 64 | Pmod ×2 (16), robot link SPI + UART (6), spare | Edge connectors |
+| 6, 7 | left | 64 | **SDRAM only** (39 signals) | The lower-left PLL (LLC GPLL) sits next to the SDRAM, so its clock output is short |
+| 8 | bottom | 13 | Config flash only | Dedicated |
+
+**ERC (whole project):** 0 errors. The warnings are all expected for now:
+- `+5V_EXT` and `CLK_25M` are dangling (their other ends are in Blocks 6 and 4).
+- U5 units C–H aren't placed yet (Blocks 3–6).
+- Netlist checked pin by pin: all 6 VCC, 2 VCCAUX, 13 VCCIO and 27 GND balls are on their rails, and every config/flash/JTAG net matches the tables above.
+
+**Tool note:** the KiCad MCP tool ignored `unit = 2` and placed a second copy of the power unit. I removed the copy's stray stubs (they touched no other net) and rebuilt unit B with `scripts/fix_u5_unit2.py`, which computes pin positions from the generator. The same method will place units C–H.
+
+**Block 2 decisions (2026-12-06, ✅ approved):**
+- **B2-1: bank plan accepted, with your four conditions checked:**
+  - Camera bank at 3.3 V: VCCIO0 (F6, F7) is on +3V3 ✅.
+  - PCLK on a dedicated clock input: A7 = PCLKT0_0, the true side of the pair ✅.
+  - SDRAM on its own banks: banks 6 and 7 carry **only** SDRAM. *This is the one change:* the 25 MHz oscillator moved from M1 (bank 6) to **C8 = PCLKT1_0** (bank 1, true side). With the clock on bank 6, the SDRAM banks wouldn't have been SDRAM-only. Any PCLKT pin reaches both PLLs over the primary clock network, so nothing is lost.
+  - Oscillator on a clock input: C8 is a PCLKT pin ✅.
+- **B2-2: yellow DONE LED** kept.
+- **B2-3: JTAG header is 1 × 6 0.1″.**
+- **B2-4: oscillator enable verified.** X1 (YXC OT322525MJBA4SL, YSO110TR family datasheet, p. 1–2): pin 1 = "Tri-state". Enable = high or floating (≥ 70 % VDD), disable = low (≤ 30 % VDD). Tied to +3V3_OSC, so it's always enabled ✅.
+
+### Block 3: USB, FT2232H (✅ approved)
+
+Sheet `usb.kicad_sch`: U7 FT2232HL, 12 MHz crystal, 93LC56B EEPROM, USB ESD, U5 unit D (bank 1). It follows FTDI's bus-powered reference, DS_FT2232H v2.3 (FT_000061) Figure 6.1, and Tables 3.2–3.4.
+
+**Part choice:** FT2232HL (LQFP-64, C27882, extended part).
+- *Why LQFP and not QFN:* the leads are visible, so you can inspect, rework and probe them without X-ray.
+- Stock was 446 in the DB snapshot. Enough for 3 boards, but check before ordering. C1521564 (TRAY) is the same die.
+
+**Channel use:**
+
+| FT2232H | Mode | Pins → net | Why |
+|---|---|---|---|
+| Channel A | MPSSE JTAG | ADBUS0 TCK, 1 TDI, 2 TDO, 3 TMS → JTAG_* | MPSSE puts JTAG on exactly these pins. openFPGALoader works with the chip's default VID/PID 0403:6010 |
+| Channel B | UART (VCP) | BDBUS0 TXD → FTDI_TXD, 1 RXD ← FTDI_RXD, 2 RTS#, 3 CTS# | Console to the FPGA. RTS/CTS cost two spare bank-1 pins and allow flow control later |
+| BCBUS7 | PWRSAV# | VBUS_F → 4.7k → pin → 10k → GND | See self-powered note |
+| all others | — | no-connect | — |
+
+**Clock:** Y1 12 MHz 3225 crystal (C9002, basic, CL 20 pF) with C90/C91 ~~27 pF~~ **30 pF** (changed in B3-3).
+- *Why 30 pF* (was 27 pF, see B3-3): load caps ≈ 2 × (CL − Cstray) = 2 × (20 − ~5) ≈ 30 pF. FTDI shows 27 pF but says to follow the crystal maker's CL. 30 pF is a preferred part (C1570).
+
+**Power** (per Table 3.2 and Figure 6.1):
+- VCCIO ×4 and VREGIN are on +3V3, with 100 nF each (C100–C104) plus 4.7 µF bulk (C105).
+- **VREGOUT (pin 49) → VCORE ×3 is a local net `+1V8_FT`.** It has the required ≥ 3.3 µF (C96 4.7 µF; ~3.5 µF left at 1.8 V bias) plus 100 nF per VCORE pin.
+  - *Why the internal regulator:* it saves an LDO. The datasheet's alternative (an external 1.8 V LDO) only matters when you need lower power.
+- **VPHY and VPLL each have their own LC filter:** FB3/FB4 600 Ω ferrite plus 4.7 µF + 100 nF, with a PWR_FLAG on each.
+  - *Why:* the datasheet recommends it for both pins. The PHY and its 480 MHz PLL are the most noise-sensitive parts of the chip. Separate filters keep PLL jitter out of the PHY and the reverse.
+- REF: R43 **12k 1 %** to GND. It sets the PHY's current reference, which sets the HS signal amplitude, so it has to be 1 %.
+- TEST to GND. RESET# pulled up to +3V3 with R44 1k (FTDI's figure value; no external reset is needed).
+
+**EEPROM U8 93LC56BT-I/OT** (SOT-23-6, C190271):
+- *Why 93LC56**B**:* FTDI requires a 16-bit-wide part. The B suffix is fixed ×16, so it has no ORG pin to strap.
+- Wiring per Table 3.4: EECS→CS, EECLK→CLK, EEDATA→DI directly and →DO through R45 2.2k. 10k pull-ups on CS, CLK and DO (R46–R48).
+  - *Why the 2.2k:* DI and DO share one FTDI pin. The resistor stops the EEPROM's DO from fighting the FTDI when both drive at once.
+- Without the EEPROM the chip still works (dual UART, MPSSE available). With it, you can set product strings, make channel B a VCP, and enable PWRSAV#. A blank part is programmed over USB with FT_PROG.
+
+**JTAG sharing with J2:** R40–R42 33 Ω are placed at the FTDI end of TCK/TDI/TMS. TDO goes straight in, because it's an FTDI input.
+- Datasheet note: pins "default to tri-stated inputs with an internal 75 kΩ pull-up" until a host opens MPSSE. An external probe on J2 therefore sees only 75 kΩ loads, and nothing fights it.
+- The 75k pull-up on TCK against R33 4.7k pull-down still gives 0.19 V, a solid low.
+- **Rule:** don't run openFPGALoader over USB while an external probe is driving J2. If both drive, the 33 Ω only slows the fight. It doesn't prevent it.
+
+**USB ESD:** U9 USBLC6-2SC6 (C7519) on USB_DP/USB_DN, with its VBUS reference on VBUS_F.
+- *Why:* the FT2232H's PHY pins are the only pins the datasheet says are **not** 5 V tolerant. They face the cable, so they get the clamp.
+- Layout: place U9 between J1 and U7 within ~5 mm of J1. Route D+/D− as a 90 Ω differential pair *through* U9's pads (flow-through pinout), with no stubs.
+
+**Self-powered case (robot):** when the board runs from +5V_EXT with the USB cable plugged into a powered-off PC, the FT2232H would still pull up D+ and back-feed the host.
+- **PWRSAV#** (BCBUS7) senses VBUS through R49 4.7k / R50 10k: 5 V → 3.4 V. That's safe, because the FT2232H I/O are 5 V tolerant (datasheet §5).
+- With VBUS gone, the pin reads low and the chip holds itself in suspend.
+- It's an EEPROM option, and FTDI's text suggests the same 4.7k/10k values. Without the option enabled it's just an unused input.
+
+**FPGA side, U5 unit D (bank 1),** placed with `scripts/place_u5_unit.py` (new; computes pin positions from the symbol generator):
+
+| Ball | Net | Ball | Net |
+|---|---|---|---|
+| C8 (PCLKT1_0) | CLK_25M | A13 | FTDI_TXD (into FPGA) |
+| B13 | FTDI_RXD (out of FPGA) | A14 | FTDI_RTS_N |
+| B14 | FTDI_CTS_N | A9 | BTN_USER (Block 6) |
+| A10, B10, A11, B11 | LED0–LED3 (Block 6) | others (22) | no-connect, free for later |
+
+- B8 (PCLKC1_0, the complement of the clock pin) is left unconnected, so no fast signal runs next to the clock ball.
+- Net names are from the FTDI's point of view (FTDI_TXD = FTDI transmits), because that's how the datasheet names them and the PC tools report them.
+
+**ERC (whole project):** 0 errors, 8 warnings, all expected:
+- `+5V_EXT`, `LED0–3` and `BTN_USER` are dangling until Block 6.
+- U5 units C, E, F, G, H (banks 0, 2, 3, 6, 7) aren't placed yet.
+- Netlist checked: all JTAG nets have 4 nodes (U5, J2, pull resistor, FTDI series R); USB_DP/DN are on J1 ×2, U7 and U9 ×2; and CLK_25M runs R37 → U5.C8.
+
+**Block 3 decisions (2026-12-06, ✅ approved):**
+- **B3-1: EEPROM U8 fitted.**
+- **B3-2: RTS/CTS to the FPGA kept.**
+- **B3-3: rechecked against DS_FT2232H v2.6** (FT_000061, 2019-05-27; copy hosted by UCM, since ftdichip.com refuses automated fetches). Block 3 was drawn from v2.3.
+  - **Revision history, v2.3 → v2.6:**
+    - 2.4 added the "Default EEPROM Configuration" table (7.1).
+    - 2.5 clarified that the default applies with no EEPROM or a blank one.
+    - 2.6 redrew the package figures 8.1–8.3 and removed table 8.1.
+  - **Checked text-for-text, identical in both versions:**
+    - the 64-pin pin list;
+    - the MPSSE mapping (ADBUS0–3 = TCK/TDI/TDO/TMS) and channel-B UART pins 38–41;
+    - Table 3.2 power notes: VREGOUT 3.3 µF, LC filter recommended on VPLL and VPHY;
+    - REF 12k 1 %, TEST to GND, RESET# tie to VCCIO;
+    - PWRSAV# text and the 4.7k/10k divider;
+    - EEPROM wiring (2.2k, 10k) and the 16-bit requirement;
+    - "I/O pins are +5 V tolerant except the USB PHY pins";
+    - Figure 6.1 values (re-read from the v2.6 page).
+  - **Differences that matter for us:**
+    1. **Fig 8.2, LQFP-64:** redrawn. It now gives body 10.00, tips 12.00, pitch 0.50 BSC, lead width 0.17–0.27, JEDEC MS-026 BCD. Our footprint `LQFP-64_10x10mm_P0.5mm` is built to MS-026, so it matches. No change.
+    2. **Table 7.1, blank-EEPROM defaults:** VID/PID 0403:6010, "Dual RS232-HS", **both channels UART with the VCP driver loaded**, bus-powered, 500 mA.
+       - **Consequence:** on Windows, channel A comes up as a COM port, and openFPGALoader needs the D2XX/WinUSB driver on it. On Linux, libftdi detaches the kernel driver itself.
+       - **Bring-up EEPROM settings (FT_PROG):** channel A = 245 FIFO/D2XX with no VCP, so MPSSE tools see it directly; channel B = UART + VCP; self-powered = yes; "suspend on DBUS7 low" = yes (that's PWRSAV#, §6.2 notes); max bus current = 500 mA.
+    3. **§6.2 note (wording only):** MPROG → FT_PROG. The note also states that PWRSAV# on BCBUS7 "assumes MPSSE mode is not selected" **on channel B**. We use channel B as a UART, so this is satisfied. ~~**Rule for later:** if channel B is ever switched to MPSSE or FIFO, PWRSAV# must be disabled in the EEPROM first.~~ *Corrected in rev B:* the datasheet only excludes **MPSSE** on channel B (BCBUS7 is a GPIO there). 245 FIFO on channel B doesn't use BCBUS7, so PWRSAV# stays enabled. See Block 3 rev B.
+  - **Found while re-reading (in both versions, missed in Block 3), now fixed:**
+    - §6.3 specifies the crystal as **12 MHz ± 0.003 % (±30 ppm)** and says to choose the load caps from the crystal maker's CL.
+    - Y1 (C9002) is CL = 20 pF, ±10 ppm tolerance, ±20 ppm over temperature: ±30 ppm in total, exactly FTDI's limit. That leaves no room for pulling.
+    - With 27 pF and ~5 pF stray, the crystal sees ≈ 18.5 pF. That pulls it fast by several ppm.
+    - **C90/C91 changed 27 pF → 30 pF (C1570, preferred part, no fee):** 30/2 + 5 ≈ 20 pF, right on CL.
+    - Bring-up check: if the USB link is marginal, measure the 12 MHz with a counter (a high-impedance probe on OSCO only).
+
+### Block 3 rev B: synchronous FIFO + gated TCK (⏳ awaiting approval, 2026-12-07)
+
+**Why:** sustained USB throughput is a primary thesis metric. Channel B's UART tops out at about 1–1.5 MB/s, and FT245 async FIFO at about 8 MB/s. The worst-case camera stream, VGA RGB565 at 30 fps, is 640 × 480 × 2 × 30 = **18.4 MB/s**. FT245 **synchronous** FIFO is rated "up to 40 Mbytes/Sec" (DS_FT2232H v2.6, features list), so it covers that with about 2× margin.
+
+**Datasheet facts this design rests on** (DS_FT2232H v2.6):
+- §3.1.4.2: sync FIFO is on **channel A only**. "In this mode the 'B' channel is not available as all resources have been switched onto channel A." Data moves on the rising edge of the 60 MHz CLKOUT.
+- §4.4 notes: "Asynchronous FIFO mode must be selected on **both** channels before selecting the Synchronous FIFO mode" (that means the EEPROM), then `FT_SetBitMode(0x40)`. **Consequence:** in the FIFO EEPROM profile, channel B isn't a UART, so there is no FTDI console.
+- Table 3.6: pin map, ADBUS0–7 = D0–D7, ACBUS0 RXF#, 1 TXE#, 2 RD#, 3 WR#, 4 SIWU (tie to VCCIO if unused), 5 CLKOUT, 6 OE#. OE# must go low ≥ 1 clock before RD#.
+- Table 4.1 timing: t1 = 16.67 ns; read data valid ≤ 7.15 ns after CLKOUT (t5); write data, RD#, OE# setup ≥ 8 ns (t7, t9, t12); hold 0 ns.
+- Table 3.7 (async FIFO) has **no CLKOUT**. CLKOUT exists only in sync-FIFO mode, so "CLKOUT is toggling" means "sync FIFO is active". The gate logic below relies on that. ⏳ Bench-confirm that ACBUS5 is quiet in MPSSE and async modes.
+
+**Pins.** ADBUS0–3 are both FIFO D0–D3 and the MPSSE JTAG lines (TCK, TDI, TDO, TMS), so one USB cable still programs the board.
+
+| Net | FT2232H pin | FPGA ball | Why this ball |
+|---|---|---|---|
+| FIFO_CLK (via R94 33 Ω) | 32 CLKOUT | **P11 = LRC_GPLL0T_IN** | Dedicated PLL input, true side. Feeds **only** the PLL (see exception E-B3-1). It sits at the left of the bank-3 group, the same end as pin 32 on U7, so the clock doesn't cross the bus |
+| — | — | **P12 = LRC_GPLL0C_IN: unused** | Complement of the PLL input pair. Left unused: tri-stated with pull-down after configuration (FPGA-DS-02012 pin description), so it's static |
+| OE#, SIWU, WR#, RD#, TXE#, RXF# | 33, 30, 29, 28, 27, 26 | N11, M12, R12, N12, P13, R13 | Bottom-exiting balls, ordered left→right like the pins on U7's top edge (OE# and CLK at the left end) |
+| D7…D0 | 24…21, 19…16 | N14, M14, M13, L14, L13, L12, K13, K12 | Right-exiting balls, bottom→top, matching D7→D0 along U7's top edge and round its right corner |
+| FT_TCK_OFF | — | **M15 = PCLKC3_0** | Static (it changes only when the PLL locks or unlocks). It's the complement of LINK_SCK's PCLKT3_0 pair, so LINK_SCK keeps a static neighbour |
+
+**Swap pass (2026-12-07):** the order is set so that going round U7's FIFO edge and going round the BGA boundary visit the nets in the same sequence. That is the condition for routing them on one layer without crossings. K15/K16 are free again. ⏳ To check in the fan-out:
+- Exact exit positions within a column are chosen by `bga.py`.
+- **Known crossing set:** the Pmod B / robot-link balls in the bottom-right corner (rows N–T, columns 13–16, about 11 nets) sit **between** the two FIFO groups on the BGA boundary. They must leave on L4 under the FIFO fan. They are slow (link at 100 Ω series, Pmod GPIO), so that's acceptable, but it adds vias.
+
+**TCK gate (U13 74LVC1G125, C12518).** In sync-FIFO mode, ADBUS0–3 carry data. Without a gate, data on TCK and TMS would walk the ECP5 TAP at random. The TAP could reach Shift-DR and drive TDO against D2, or load a refresh instruction and reconfigure the FPGA mid-transfer.
+- **What drives the gate:** OE# is active low, on net TCK_OE_N. R93 2.2 kΩ pulls it to GND. FPGA ball M15 (`ft_tck_off`) drives it through R92 470 Ω.
+- **Default at power-up: gate OPEN.** While the FPGA is blank or configuring, M15 is tri-stated with an internal pull-**down** (FPGA-DS-02012: "pins not used in configuration are tri-stated with an internal pull-down"), which agrees with R93 holding OE# low. So USB JTAG always works on a blank or bricked board.
+  - ⏳ Check against the ECP5 sysIO DC table: the weak pull-up current into 2.2 kΩ must stay below the 74LVC VIL of 0.8 V. That needs ≤ 360 µA.
+- **In operation:** the gateware drives M15 high (gate closed) **only while the FIFO PLL is locked**, i.e. while CLKOUT runs (CLKOUT exists only in sync-FIFO mode). FIFO_CLK may feed nothing but the PLL (Table B.1), so the PLL's LOCK output is the detector. When CLKOUT stops, LOCK drops and the gate reopens. When the host leaves FIFO mode and opens MPSSE, CLKOUT stops and the gate reopens by itself. If the gateware is broken, press PROGRAMN, power-cycle or set the jumper.
+- **Closed means U13's output is Hi-Z.** R33's 4.7 kΩ pull-down then holds TCK low and the TAP doesn't move.
+- **Resistor values:**
+  - R92 470 Ω and R93 2.2 kΩ give 2.7 V at OE# when M15 drives high (VIH 2.0 V).
+  - **Pull-up worst case, confirmed:** FPGA-DS-02012 v3.4 Table 3.7 gives I_PU max 150 µA (0 ≤ VIN ≤ 0.7 VCCIO). 150 µA × 2.2 kΩ = 0.33 V < 0.8 V (74LVC VIL at 3.3 V). In practice the pin has a pull-down during configuration, and LPF `PULLMODE=DOWN` in user mode.
+  - A jumper shunt to a rail costs ≤ 7 mA, within DRIVE=8.
+- **JP1 (1×3, C2937625):**
+  - no shunt = AUTO (the FPGA decides);
+  - **1–2 = gate forced OPEN**, i.e. gating disabled (rev-A behaviour, no respin);
+  - **2–3 = gate forced CLOSED**, used with an external probe on **J2**, so U13 can't fight the probe.
+- **R91 0 Ω DNP:** bypasses U13 if the part is left off. Never fit both.
+- **J2** stays as the fallback JTAG header. With JP1 at 2–3, the FT2232H's channel-A pins are inputs (R95/R97 keep RD#/OE# high), so the probe sees only R41/R42 33 Ω and the 75 kΩ internal pull-ups.
+
+**Other parts:**
+- **R99 100 Ω** between FIFO_D2 and JTAG_TDO. It limits current if the TAP were ever left in a shift state during FIFO traffic, and it isolates the TDO trace to J2 (a stub) from the 60 MHz bus.
+- **R95–R98 10 kΩ** pull-ups on RD#, WR#, OE# and SIWU. The datasheet says RD#/WR# "should be pulled high". With them, the FT2232H never drives the data bus while the FPGA is unconfigured.
+- **R94 33 Ω** at the CLKOUT driver (CLAUDE.md: series resistor at the driver end of each clock). FIFO_CLKOUT and FIFO_CLK are in the Clock net class.
+- **C150 100 nF** decouples U13.
+
+**EEPROM profiles (FT_PROG, switchable over USB, no hardware change):**
+1. **FIFO (default):** A = 245 FIFO, B = 245 FIFO, self-powered, suspend on DBUS7 low. Gives sync FIFO plus MPSSE JTAG; no FTDI console. The console runs over the FIFO, or the robot-link UART.
+2. **Console (debug):** A = 245 FIFO, B = UART + VCP. Gives MPSSE JTAG plus the UART on A13/B13/A14/B14; no sync FIFO.
+
+The channel-B UART wiring stays, because profile 2 uses it. In profile 1 those four balls must be inputs in the gateware.
+
+**PWRSAV# (per §6.2, Fig 6.3):** the circuit already matches the datasheet: R49 4.7 kΩ from VBUS_F and R50 10 kΩ to GND into BCBUS7, EEPROM self-powered + "suspend on DBUS7 low". The §6.2 caveat ("assumes MPSSE mode is not selected") applies to **channel B**, which is never MPSSE here. My rev-A rule that also banned FIFO on B was stricter than the datasheet, and is corrected above. The datasheet doesn't say whether PWRSAV# still acts once channel B's resources move to channel A in sync mode.
+- **Fallback, R100 0 Ω DNP:** connects FT_RESET_N to the PWRSAV# divider. With **R44 removed** and R100 fitted, a powered-off host (VBUS = 0) holds the FT2232H in reset, so its D+ pull-up stays off.
+- ⏳ **Bench test:** board on +5V_EXT, USB plugged into a powered-off PC, profile 1 with FIFO open. D+ must stay below 0.3 V. If it doesn't, fit R100 and remove R44.
+
+**Exception E-B3-1: FIFO clock on a GPLL input, not a PCLKT pin.**
+- **Rule:** CLAUDE.md, Camera boards → Clock routing: an incoming clock "must land on a dedicated clock-input pin… Lattice ECP5 PCLKT". Lattice FPGA-TN-02200 Appendix B: "Use only PCLKT pins as primary clock pads for single-ended I/O".
+- **Deviation:** FIFO_CLK (60 MHz, single-ended) lands on **P11 = LRC_GPLL0T_IN** and drives the lower-right PLL's CLKI directly. It doesn't use the primary clock network.
+- **Why:**
+  1. The only free true-side PCLKT outside the SDRAM banks was K16, on the far side of the FIFO group from CLKOUT's pin. Using it would make the clock cross all 14 FIFO lines (about 18–26 mm, with vias).
+  2. Lattice itself recommends a dedicated PLL input when the clock goes to a PLL only (TN-02200 Table B.1: "Clock Input to PLL Only → PLL Input Pin. Uses a Dedicated PLL Input"; §18.2.1: "a dedicated low skew input… These are the recommended inputs for a PLL").
+  3. The I/O timing needs the PLL anyway (tCOPLL 4.1 ns vs tCO 6.8 ns).
+- **Cost:**
+  - The FIFO clock **can't** clock logic directly; everything runs from the PLL output, including the TCK-gate detector (LOCK).
+  - This uses one of the 25F's two PLLs (the lower-right one). The lower-left PLL stays free for the 25 MHz system clock.
+  - The datasheet's I/O timing figures are characterised only for "Dedicated **Primary Clock** Input with PLL" (⏳ below).
+  - The routing rule is still met: CLKOUT is about 8–10 mm long, on L1, series R94 at the driver, and P12 next to it unused.
+- **⏳ Pending:** GPLL_IN-path I/O timing (see the next item). Bench-check: FIFO read/write with a PRBS pattern at 60 MHz.
+
+**sysCLOCK guide check (FPGA-TN-02200 v1.4, September 2025), the three questions:**
+1. *Can a single-ended T-side GPLL_IN drive CLKI directly?* **Yes for the direct path, by the guide's text.** §18.3.1: "The CLKI signal can come from a dedicated PLL input pin or from internal routing. The dedicated dual-purpose I/O pin provides a low skew input path and is the recommended source." Table B.1 lists "Clock Input to PLL Only → PLL Input Pin". The guide does **not** say "single-ended" explicitly for GPLL pins. The pin naming (T = true, C = complement, FPGA-DS-02012) and the PCLKT analogy imply that single-ended uses the T pin. ⏳ Confirm when the PLL is generated (Diamond Clarity, or nextpnr placing EHXPLLL at the LRC site from P11).
+2. *Which feedback mode compensates the input path?* **None fully.** FEEDBK_PATH = CLKOP/CLKOS* (the default is CLKOP) removes the **clock-tree** injection delay (§7.3, §18.3.2). §18.2.1: a primary-clock-routed input "incurs more clock input injection delay, which is not natively compensated for using feedback, than a dedicated PLL input". So the pin-to-PFD delay is *small but uncompensated*. Only **UserClock** feedback (an external feedback pin) aligns to the board. Plan: FEEDBK_PATH = CLKOP, plus a static PLL phase trim if the bench shows a hold or setup problem.
+3. *Do tCOPLL / tSUPLL / tHPLL apply to this path?* **Not as written.** FPGA-DS-02012 v3.4 (p. 67) titles them "General I/O Pin Parameters Using Dedicated **Primary Clock Input** with PLL". The GPLL_IN path has less injection delay than that case. That makes the internal clock slightly **earlier**: clock-to-out a little better, input **hold** a little worse. That's another reason for the input-delay registers below. ⏳ No published figure. Use the margins below and verify on the bench.
+
+**Timing budget (DS_FT2232H Table 4.1 vs FPGA-DS-02012 v3.4 p. 67, speed grade −6; 0.5 ns board/skew allowance each way):**
+
+| Path | Available | ECP5 needs | Margin |
+|---|---|---|---|
+| FPGA → FT, clock-to-out (data, RD#, WR#, OE#, SIWU) | ≤ 16.67 − 8 − 0.5 = **8.17 ns** | tCOPLL 4.1 ns (tCO 6.8 without PLL) | **+4.1 ns** |
+| FT → FPGA setup (data, RXF#, TXE#) | 16.67 − 7.15 − 0.5 = **9.0 ns** | tSU_DELPLL 1.95 ns | +7.0 ns |
+| FT → FPGA hold | 1.0 − 0.5 = **0.5 ns** | tHPLL **0.98 ns** without delay ✗; tH_DELPLL **0 ns** with delay ✓ | −0.48 / +0.5 ns |
+
+**Gateware requirement G-B3-1 (also in the LPF header):**
+- FIFO inputs (fifo_d[7:0], fifo_rxf_n, fifo_txe_n) **must** be captured in the IOLOGIC input register **with the input delay**: `DELAYG` with `DEL_MODE="SCLK_ZEROHOLD"` → `IFS1P3BX`, or an FF tagged `(* syn_useioff *)` behind the DELAYG. The FT2232H holds data only 1.0 ns after CLKOUT; the plain input register needs 0.98 ns (with PLL) or 3.3 ns (without), and the delayed one needs 0.
+- FIFO outputs **must** use IOLOGIC output registers (`(* syn_useioff *)` or OFS1P3BX).
+- **nextpnr support (source: YosysHQ/nextpnr `ecp5/pack.cc`, `arch.cc`, master, last change to `lpf.cc` 2026-09-18):**
+  - DELAYF/DELAYG are packed into IOLOGIC, and `DEL_MODE="SCLK_ZEROHOLD"` maps to a fixed delay value.
+  - FFs with `syn_useioff` are packed into IOLOGIC (an error if that fails).
+  - IOLOGIC features need a LOCATEd pin.
+  - DELAY and DDR need left/right-bank IOLOGIC; top/bottom SIOLOGIC allows only IREG/OREG/IDDRX1/ODDRX1. **Bank 3 is a right bank, so it's OK.** That's another reason not to put FIFO pins on bank 8 (bottom).
+  - **But** nextpnr's IOLOGIC timing is a placeholder (setup 0.1 ns, clk→Q 0.5 ns), pad paths are `TMG_IGNORE`, and the LPF parser silently drops `INPUT_SETUP`/`CLOCK_TO_OUT`. **So nextpnr does not verify this budget.** The LPF carries the constraints in Diamond syntax for documentation (and for Diamond); the check here is the table above, plus the bench.
+
+**Layout impact:** 16 more BGA escapes in the bottom-right corner. The fan-out (`scripts/bga.py`) must be regenerated. CLKOUT is about 11 mm from pin 32 to P11 (see §7, "Placement rev B"). U7 moved 7 mm right, approved 2026-12-07. ⏳ Placement awaiting sign-off.
+
+### Block 4: SDRAM (✅ approved, B4-3 fix applied after approval)
+
+Sheet `sdram.kicad_sch`: U10 W9825G6KH-6 plus U5 units G (bank 6) and H (bank 7).
+
+**Part:** W9825G6KH-6 (Winbond, 256 Mbit = 32 MB, ×16, TSOP-II-54, C62246, extended part, 6508 in stock).
+- It's the same chip ULX3S uses, so its gateware (e.g. LiteX SDRAM settings) applies directly.
+- The "-6" grade is rated 166 MHz CL3. We run ≤ 100 MHz (D-SIDE condition), which leaves plenty of timing margin.
+- It's a commercial-temperature part, 0–70 °C. The industrial "-6I" (C97572) is a drop-in if the robot ever has to work below 0 °C.
+- Symbol: KiCad `MT48LC16M16A2TG`. Its JEDEC pinout was checked pin by pin against the Winbond datasheet (rev A03, §4 Pin Configuration) and is identical, NC on pin 40 included.
+
+**Power:** VDD ×3 and VDDQ ×4 all on +3V3, with **one 100 nF per supply pin (C110–C116) and C117 10 µF 0603**.
+- *Why one cap per pin:* each pin pair (VDD/VSS, VDDQ/VSSQ) is a separate current loop. VDDQ feeds the 16 output drivers, which all switch together on a read.
+- *Why the same rail as VCCIO6/7:* the datasheet says no input may exceed VDD + 0.3 V during power-up. With one rail for both chips, that can't happen.
+
+**Power-up pull-ups:** R52 CS#, R53 CKE, R54 LDQM, R55 UDQM, each ~~10k~~ **4.7k** (B4-3) to +3V3.
+- *Why:* datasheet §7.1 says "it is required that the DQM and CKE pins be held high during the initial pause", with inputs in the NOP state. For the ~100 ms that the FPGA is still configuring, its pins aren't driving.
+  - CS# high = Command Inhibit: the SDRAM ignores everything.
+  - DQM high keeps its outputs off the bus.
+  - The gateware controller then does the real 200 µs pause, precharge, mode-register and refresh sequence.
+- ~~10k~~ 4.7k: strong enough to win against the FPGA's 150 µA config-time pull-down (B4-3), weak enough that the FPGA overrides it with 0.7 mA.
+
+**Clock:** FPGA ball L2 → **R51 33 Ω (at the FPGA)** → SDRAM_CLK → U10 pin 38.
+- *Why a series R on CLK only:* CLK is the one line where a reflection causes a double edge, and SDRAM samples on every edge.
+- *Why the FPGA end:* the driver's ~15–20 Ω output impedance plus 33 Ω roughly matches a ~50 Ω trace (source termination).
+- The other lines are sampled once per cycle after they settle, so at ≤ 100 MHz with traces < 40 mm they need no termination. That follows the D-SIDE conditions (SLEWRATE=SLOW, ≤ 8 mA).
+- If an eye scope shows ringing, R51 is the knob. It can go to 0 Ω or up to 47 Ω with no other change.
+
+**Pin assignment** (banks 6/7 are SDRAM-only, per B2-1):
+
+| Bank | Signals | Balls |
+|---|---|---|
+| 7 (upper left) | Byte lane 0: DQ0–7 + LDQM | B1 C1 D1 E1 F1 B2 C2 E2 F2 (LDQM) |
+| 7 | Byte lane 1: DQ8–15 + UDQM | C3 D3 E3 F3 G1 G2 G3 H2 H3 (UDQM) |
+| 7 | WE#, CAS#, RAS#, CS# | J2, J3, K2, K3 |
+| 6 (lower left) | CLK (via R51), CKE, BA0, BA1 | L2, L1, M1, M2 |
+| 6 | A0–A12 | P1 P2 R1 R2 T2 T3 R3 P3 N3 M3 N1 (A10) L3 (A11) M4 (A12) |
+
+- *Why this shape:* all 39 signals sit in the outer three ball columns (1–3), plus one ball (M4) in column 4.
+  - Columns 1–2 escape on the top layer between balls.
+  - Column 3 needs one dog-bone via to L4, which the 4-layer rules allow.
+- Each byte lane and its DQM are kept together in one cluster, so the 8 data lines and their mask have similar lengths.
+- Data and command go on bank 7; address and clock on bank 6. That places the SDRAM beside the left edge of the BGA, between the rows of the two banks.
+- **Allowed pin swaps at layout:**
+  - DQ bits may be swapped **within** a byte lane. Data is just bits, so the FPGA's .lpf constraints change and nothing else does.
+  - **Address, BA and command lines may NOT be swapped,** because the mode-register write sends a specific bit pattern on A0–A12.
+- Left free: PCLKT7_0/1 (J1, K1) and PCLKT6_0/1 (M1 is used as BA0; L1 is used as CKE).
+  - J1/K1 stay unused. If the SDRAM read timing ever needs a feedback clock, a trace from SDRAM_CLK back to a PCLKT pin is the standard fix, and these balls are kept for it.
+  - The other 23 balls are no-connect and free.
+
+**Layout notes for Block 4:**
+- U10 goes to the left of U5. ~~with pins 1–27 facing the BGA~~ **Corrected at layout (§7): rotation 0, pins 28–54 facing the BGA** (90 vs 580 ratsnest crossings).
+- Match all SDRAM traces to ± 10 mm of SDRAM_CLK. At 100 MHz that's ±65 ps, against ~1.5 ns of setup/hold margin.
+- Keep the whole bus over the unbroken L2 GND plane.
+- C110–C116 go at the TSOP pins on the top side.
+
+**ERC (whole project):** 0 errors, 8 warnings, all expected:
+- `+5V_EXT`, `LED0–3` and `BTN_USER` are dangling until Block 6.
+- U5 units C, E, F (banks 0, 2, 3) aren't placed yet.
+- Netlist checked: 40 SDRAM nets (39 signals + SDRAM_CLK_FPGA), none with a single node. CS#, CKE and DQM each have FPGA + SDRAM + pull-up.
+
+**Block 4 decisions (2026-12-06, ✅ approved):**
+- **B4-1: commercial W9825G6KH-6 kept.**
+  - JLC DB snapshot (2026-12-05), qty 1: -6 C62246 $5.63, -6I C97572 $9.32. The difference is **$3.69**, above your ~$1 threshold.
+- **B4-2: R56 0 Ω DNP** from SDRAM_CLK (the SDRAM side of R51, pin 38) to new net SDRAM_CLK_FB on **J1 (PCLKT7_1)**. K1 stays free.
+  - *Why from the SDRAM side:* the feedback should show the clock as the SDRAM sees it, after R51 and the trace delay. That's what read-capture timing has to line up with.
+  - Layout: R56 goes right at U10 pin 38, so the unfitted pad leaves a stub < 2 mm on the clock net. Fitting it adds a second load on SDRAM_CLK, so re-check ringing at TP if you do.
+- **B4-3 (found while researching Block 5): SDRAM pull-ups R52–R55 changed 10k → 4.7k (C25900).**
+  - ECP5 datasheet (DS-02012, Pin Information): "During configuration the user-programmable I/O are tri-stated with an **internal pull-down** resistor enabled". Checklist Table 9.1 gives the pull-down as **30–150 µA** (a current source).
+  - Against 150 µA, a 10k pull-up only reaches 3.3 − 1.5 = **1.8 V**. That's below the SDRAM's VIH of 2.0 V, so CKE/DQM would *not* be guaranteed high, which is what §7.1 requires.
+  - 4.7k gives 3.3 − 0.71 = 2.6 V (2.43 V at VCCIO −5 %), ≥ 0.4 V above VIH. Cost to the FPGA when it drives low: 0.7 mA per pin.
+  - **Lesson for the remaining blocks:** every pull-up on an ECP5 user I/O must hold against 150 µA. In Block 5 this changed R64 (below).
+
+### Block 5: camera (✅ approved, with B5-1)
+
+Sheet `camera.kicad_sch`: J3 OV7670 module socket, U11/U12 2.8 V buffers, U5 unit C (bank 0). It's a copy of cam-adapter rev A.2 (D4, D7–D10, D19) with the Pmod connectors replaced by direct FPGA balls. Net names: `CAM_x` = sensor side, `CAM_x_F` = FPGA side.
+
+**Your four conditions (B2-1) on the final pinout:** camera bank 0 VCCIO = +3V3 ✅; PCLK on **A7 = PCLKT0_0** (true side) ✅. The SDRAM and oscillator conditions were met in Blocks 3/4.
+
+**Circuit, same as rev A.2:**
+
+| Function | Parts | Rev A.2 ref | Why (short; full reasoning in cam-adapter D-list) |
+|---|---|---|---|
+| Module socket | J3 2 × 9 2.54 mm female, THT (C22373914, extended) | J3 | Same 18-pin breakout (D1/D6). Pinout: 1 3V3, 2 GND, 3 SIOC, 4 SIOD, 5 VSYNC, 6 HREF, 7 PCLK, 8 XCLK, 9–16 D7…D0, 17 RESET#, 18 PWDN |
+| Module 3.3 V | FB5 600 Ω + C120 10 µF 0805 + C121 100 nF → `+3V3_CAM` | FB1, C3, C4 | Keeps the module's analog supply out of the FPGA's switching noise (D5) |
+| FPGA→camera at 2.8 V | U11 74LVC1G34 (XCLK), U12 74LVC2G34 (A: PWDN, B: RESET#) on +2V8, C122/C123 100 nF | U3, U2 | Camera I/O is 2.8 V. A 3.3 V push-pull output into it would exceed DOVDD (D4, option C) |
+| Clock series R | R60 68 Ω after U11 (XCLK), R61 68 Ω at J3 (PCLK) | R11, R12 | At the *driver* end of each clock (D7). Tune after scoping |
+| XCLK idle | R62 100k pull-down on CAM_XCLK_F | R10 | Defined buffer input while the FPGA isn't driving |
+| Camera held off during config (D10) | R63 2.2k pull-down on RESET#_F, **R64 2.2k** pull-up on PWDN_F to **+3V3** (B5-1) | R30, R31 | See R64 note below |
+| SCCB | R65/R66 2.2k to +2V8 on SIOC/SIOD, direct to FPGA | R20, R21 | Open-drain bus. The FPGA only pulls low, so the bus never sees 3.3 V (D9). The 2.8 V high level reads as "1" on the 3.3 V bank (VIH 2.0 V) |
+| Data/sync | R70–R79 0 Ω on D0–D7, HREF, VSYNC | R40–R49 | Bench knob against SSN/crosstalk (D8). Camera→FPGA is direct (2.8 V ≥ VIH) |
+| Test points | TP10 CAM_XCLK (sensor side, per R28), TP11 PCLK, TP12 SIOC, TP13 SIOD, TP14 VSYNC, TP15 GND | TP3–TP9 | R28 |
+
+**Two changes from rev A.2, both found by re-deriving its numbers for ECP5:**
+1. **R64 PWDN pull-up 10k → 2.2k.**
+   - On the Basys 3, the FPGA side didn't fight this pull-up. On ECP5 the 30–150 µA config-time pull-down does: 2.8 V − 150 µA × 10k = **1.3 V**, below the 74LVC2G34's VIH of 2.0 V (2.7–3.6 V supply row). The camera would have powered up during configuration, which breaks D10.
+   - With 2.2k: 2.8 − 0.33 = **2.47 V** ✅.
+   - R63 (RESET# pull-down) now agrees with the FPGA's own pull-down, so it stays 2.2k. The D10 worst case is still met.
+2. ~~**New R67 4.7k bleeder on +2V8.**~~ **Superseded by B5-1:** R64 goes to +3V3 instead, so there's no back-feed and R67 is removed.
+   - When the FPGA drives PWDN_F high (3.3 V), (3.3 − 2.8) / 2.2k ≈ **0.23 mA flows backwards into +2V8** through R64.
+   - U4 (XC6206) can only source current. At rest nothing else draws from +2V8: the buffers draw µA, and the SCCB pull-ups only draw while the bus is low. So the rail would creep up toward 3 V and over-drive the camera's 2.8 V SCCB pins.
+   - On cam-adapter this was hidden by its 2.8 V power LED (~0.5 mA). 4.7k draws 0.6 mA (1.7 mW), more than 2× the worst back-feed.
+
+**Bank 0 pin map** (24 balls; the grid is rows A–E × columns 2–8):
+
+| Ball | Net | Ball | Net | Ball | Net |
+|---|---|---|---|---|---|
+| **A7** (PCLKT0_0) | PCLK | A2 | **XCLK** | A3 | RESET# |
+| A6 | VSYNC | B3 | PWDN | A4 | SIOC |
+| B6 | HREF | B4 | SIOD | A5, B5, C5, C6 | D0, D1, D2, D3 |
+| A8 (PCLKC0_0), B7 | no-connect | C7, D5, D6, D7 | D4, D5, D6, D7 | C4, D4, E4–E7 | no-connect (spare) |
+
+- **XCLK and PCLK are 5 ball pitches (4 mm) apart** (A2 ↔ A7), the BGA form of D19's "never neighbours". RESET# (A3) and PWDN/SIOC (B3/A4) sit between XCLK and the data.
+- **PCLK's neighbours** (A6, A8, B6, B7, B8):
+  - A8 is its own complement (PCLKC0_0) and B7 is unused. Both stay unconnected, so nothing toggles next to the clock ball.
+  - A6/B6 carry VSYNC/HREF, which change once per frame/line, not per pixel.
+  - B8 is in bank 1 and also unconnected (Block 3).
+- All 16 signals are in rows A–D. Rows A/B escape on L1 between balls; C/D need one via each.
+- **Allowed swaps at layout:** D0–D7 may be swapped freely, like D11 on rev A.2. The pixel byte is reassembled in gateware via the .lpf. PCLK/XCLK must not move.
+
+**Layout notes for Block 5:**
+- J3 on the top edge, above bank 0, with the camera facing away from the board's connectors and the module supported (R25, lesson D24).
+- XCLK and PCLK on L1 over unbroken L2 GND, with a GND guard between them and +2V8 (D25).
+- D0–D7, HREF and VSYNC matched to PCLK ± 10 mm.
+
+**ERC (whole project):** 0 errors, 8 warnings, all expected:
+- `+5V_EXT`, `LED0–3` and `BTN_USER` are dangling until Block 6.
+- U5 units E, F (banks 2, 3) aren't placed yet.
+- Netlist checked net by net:
+  - every CAM_x has J3 + its series part;
+  - every CAM_x_F has its series part + its U5 ball;
+  - RESET# and PWDN go through separate U12 units;
+  - +2V8 = U4, U11, U12, R64–R67, TP5, C12, C122, C123.
+
+**Tool note:** U12 (74LVC2G34) is a 3-unit symbol, and the MCP tool wired all its pins against unit A. That shorted RESET# with PWDN, and ERC caught it. I deleted those stubs and placed units B/C with the new `scripts/wire_unit.py`, which computes pin positions from the symbol embedded in the sheet.
+
+**Block 5 decisions (2026-12-07, ✅ approved with your change):**
+- **B5-1: PWDN pull-up R64 2.2k now goes to +3V3 (not +2V8), and R67 is removed.**
+  - The FPGA side of R64 never exceeds 3.3 V, so no current can flow back into +2V8. With no back-feed there's nothing for a bleeder to absorb.
+  - Datasheet check, Nexperia **74LVC2G34 rev 13 (2023-08-22)** and **74LVC1G34 rev 10 (2023-08-18)**:
+    - Features list: "Overvoltage tolerant inputs to 5.5 V", "IOFF provides partial Power-down mode operation".
+    - Table 6 (recommended operating conditions): **VI = 0 to 5.5 V**, specified independently of VCC. Only VO is limited to VCC.
+    - Table 5 (limiting values): VI −0.5 to +6.5 V.
+    - Table 7: at VCC = 2.7–3.6 V, **VIH min 2.0 V, VIL max 0.8 V**. U4 (XC6206P282) gives 2.8 V ± 2 % = 2.74–2.86 V, so this row applies.
+  - **PWDN during configuration:** the FPGA pin sinks up to 150 µA (config-time pull-down). +3V3 worst-case low is 3.21 V (B1-3), and 3.21 − 150 µA × 2.2k = **2.88 V ≥ 2.0 V** ✅ with 0.88 V of margin. So the camera stays powered down while the FPGA configures (D10).
+  - **PWDN in use:** the FPGA drives 3.3 V or 0 V into an input specified to 5.5 V ✅. Driving low costs 3.3 V / 2.2k = 1.5 mA, from +3V3.
+  - **RESET#, same check:** R63 2.2k pull-down and the FPGA's own config-time pull-down agree, so the input sits at 0 V ≤ 0.8 V ✅ and the camera is held in reset. When the FPGA drives RESET# high (3.3 V) into an input specified to 5.5 V ✅, it costs 1.5 mA into R63.
+  - **Power-up order:** +2V8 comes from +3V3 through U4, so for a moment the buffer inputs can be at 3.3 V while their VCC is still 0 V. Table 6 allows VI up to 5.5 V at any VCC. IOFF disables the outputs while VCC = 0, so the camera pins aren't back-driven ✅.
+  - XCLK input (U11): R62 100k pull-down, the same direction as the FPGA pull-down. The FPGA drives 3.3 V into it ✅.
+  - +2V8 now only feeds U11/U12 VCC and the SCCB pull-ups. The XC6206 is stable at zero load, so no minimum load is needed.
+- **B5-2: J3 stays a THT socket** (C22373914).
+
+### Block 6: I/O (✅ approved)
+
+Sheet `io.kicad_sch`: J4/J5 Pmods, J6 robot link, user LEDs and button, mounting holes, fiducials, remaining test points. U5 units E (bank 2) and F (bank 3).
+
+**Pmod connectors J4 (Pmod A, bank 2) and J5 (Pmod B, bank 3):**
+- 2 × 6 right-angle female socket, 8.5 mm (C2897426), the standard host part per the Pmod spec. Pmod pins 6/12 = +3V3, 5/11 = GND. One 100 nF per connector (C130/C131).
+- **New footprint `ecp5-cam:Pmod_Host_2x06_P2.54mm_Horizontal`, pad n = Pmod pin n.**
+  - *Why:* KiCad's stock socket numbers its pads odd/even across the rows, but the Pmod spec numbers 1–6 along one row and 7–12 along the other. It also mirrors host and peripheral. Rev A of cam-adapter got this wrong (D14: 3.3 V on an I/O pin).
+  - Derivation, from Digilent Pmod Interface Spec doc 510-002, Fig. 2: on the host, pins 1–6 form the row **farther** from the board edge. Seen from the top with the edge to the right, pin 1 is at the top.
+  - The stock footprint's mating face points to −X, its far row is x = 0, and stock pad 1 is at y = 0. Rotating the spec drawing 180° to match gives **Pmod k = stock pad 13 − 2k, Pmod 6 + k = stock pad 14 − 2k**, so Pmod 1 = stock pad 11 and Pmod 6 (VCC) = stock pad 1. That's the same mapping that cam-adapter D14 verified for the mating peripheral.
+  - Pin 1 is the square pad. ⏳ At layout, check the 3D view: pad 1 must sit in the upper row, at the end that is on the left when you look into the socket.
+- **Pin assignment: each Pmod column pair (k, k + 6) is a true/complement pair (PIO A/B)**, which the datasheet says supports true LVDS output on left/right banks.
+  - *Why:* it costs nothing now, and a differential Pmod (e.g. an HDMI/LVDS adapter) would work without a respin.
+  - Pmod pin 1 on both connectors is a **PCLKT** ball (J16 = PCLKT2_1, L16 = PCLKT3_1), so an external clock can enter from either Pmod.
+
+| Pmod A (bank 2) | 1/7 | 2/8 | 3/9 | 4/10 |
+|---|---|---|---|---|
+| Balls (true/comp) | J16/J15 (PR23A/B) | F16/G15 (PR14A/B) | D16/E15 (PR8A/B) | C16/C15 (PR5A/B) |
+| **Pmod B (bank 3)** | L16/L15 (PR26A/B) | N16/P15 (PR32A/B) | P16/R16 (PR35A/B) | N13/P14 (PR38A/B) |
+
+- No series resistors on the Pmod I/O (default). The Pmod spec puts protection on the peripheral side, and a resistor would slow SPI/LVDS Pmods. See open point 2.
+
+**Robot link J6** (2 × 5 2.54 mm pin header, C492422; R26/D-LINK):
+
+| Pin | Net | Pin | Net |
+|---|---|---|---|
+| 1 | +5V_EXT (in) | 2 | GND |
+| 3 | SCK | 4 | GND |
+| 5 | MOSI | 6 | MISO |
+| 7 | CS# | 8 | GND |
+| 9 | TX (FPGA out) | 10 | RX (FPGA in) |
+
+- *Why 2 × 5 with GND at 2/4/8:* SCK sits between two GNDs. On a ribbon cable that gives the clock its own return path and shields it from MOSI/MISO.
+- **R80–R85 100 Ω in series on all six signals,** at the connector.
+  - *Why:* this is the only connector that goes to a different board, on a cable, often plugged in while powered.
+  - The resistors limit current into the ECP5's clamp diodes. Right banks clamp to VCCIO, per R24. If the robot side is ever 5 V logic, that's (5 − 3.3 − 0.6) / 100 ≈ 11 mA instead of an unlimited current.
+  - They also damp cable ringing. With ~50 pF of cable, RC = 5 ns, which is fine for SPI up to ~10 MHz.
+  - ✅ **The robot MCU is a Raspberry Pi 5, 3.3 V logic** (B6-1). 100 Ω is a fuse against a mistake, not a level shifter.
+- SCK goes to **G16 = GR_PCLK2_1** (a clock-routing-capable ball). If the FPGA is the SPI *slave*, SCK is an incoming clock and should go into the clock network.
+- **D6 SMF5.0A TVS on +5V_EXT** (C19077497, the same as D3 on VBUS). External 5 V from the robot's supply can carry motor transients. D2 in Block 1 blocks reverse polarity, and D6 clamps spikes. Plus TP20 and a PWR_FLAG.
+
+**LEDs and button** (bank 1 balls from Block 3):
+- LED0–3 (A10, B10, A11, B11) → R86–R89 1k → D7–D10 red 0603 (C2286, basic) → GND. Active high: (3.3 − 2.0) / 1k ≈ **1.3 mA** (R27 ≤ 2 mA).
+  - During configuration, the FPGA's internal pull-down keeps them dark.
+- SW2 (TS-1187A, C318884) from +3V3 to BTN_USER (A9), with R90 10k pull-down. Active high, debounced in gateware.
+  - *Why an external pull-down when the FPGA has one:* the internal "resistor" is a 30–150 µA current source that's only on by default. The 10k makes the idle level independent of the bitstream's PULLMODE.
+
+**Mechanical:** H1–H4 M3 plated holes on GND, FID1–3 1 mm fiducials (R29).
+
+**Test points:** this block adds TP16 GND (BGA), TP17 SDRAM_CLK, TP18 UART TXD, TP19 UART RXD and TP20 +5V_EXT. Everything R28 asks for is now on the schematic:
+- power: TP1–TP5;
+- GND ×3: TP6, TP15, TP16;
+- camera: TP10–TP14;
+- SDRAM CLK, UART, DONE/INITN: TP17–TP19, TP8, TP9.
+
+**Whole schematic (Blocks 1–6):**
+- **ERC: 0 errors, 0 warnings.** Every global label now has its partner, and all 8 U5 units are placed.
+- Netlist checked for Block 6: every PMOD/LINK net has 2 nodes (U5 ball + connector or series R); LEDs, button, +5V_EXT and TPs as listed.
+- 223 components. **Every fitted part has an LCSC number.** I added C492405 to J2, which was missing it since Block 2. C4/C7/C10 are DNP by design.
+- **Extended parts: 18** (the §3 quote assumed ~16): +2 × $3.07 ≈ **+$6 per order**. The THT parts (J2–J6) are covered by the hand-solder line already in the quote.
+
+**Block 6 decisions (2026-12-07, ✅ approved):**
+- **B6-1: robot MCU = Raspberry Pi 5, 3.3 V logic** (closes the ⏳). R80–R85 100 Ω stay as mistake protection. **Silk at J6: "3.3 V logic only".**
+- **B6-2: no series resistors on the Pmod I/O.** **Silk at J4/J5: "power off before plugging Pmods".**
+  - *What that costs (teaching rule 3):* a Pmod hot-plugged with its pins misaligned, or charged by ESD, hits the FPGA balls directly. The silk note shifts that protection to procedure.
+- Both silk notes are on the schematic (io sheet) as text, and listed in the layout requirements below.
+- Review fix: **D6 footprint D_SMF → D_SOD-123F.** The LCSC part (SMF5.0A, C19077497) is SOD-123FL, the same as D3. Found by the footprint-vs-LCSC-package check.
+
+## 6. Schematic review (pre-export checklist, schematic part; 2026-12-07)
+
+The layout, electrical, mechanical, silkscreen and output items run at Gerber export, after layout.
+
+| Item | Result |
+|---|---|
+| ERC clean | ✅ **0 errors, 0 warnings** (kicad-cli 9, whole hierarchy, 7 sheets) |
+| Decoupling per pin + bulk per rail | ✅ Each IC was checked in its block: U5 21 supply balls / 21 × 100 nF + bulk on each rail; U7 4 VCCIO + 3 VCORE + VREGIN + LC-filtered VPHY/VPLL; U10 7/7; U6, U8, X1, U11/U12, U4 (C11/C12), bucks per TI matrix; module +3V3_CAM |
+| Net names / single-pin nets | ✅ 307 nets, **none with a single node** apart from KiCad's explicit no-connects. One PWR_FLAG per externally fed or filtered rail |
+| Footprint matches package, LCSC number | ✅ Every footprint resolves (stock libs + `ecp5-cam.pretty`). Footprint vs LCSC package compared part by part: **1 mismatch (D6) fixed**. Every fitted part has an LCSC number; C4/C7/C10 are DNP by design |
+| ⏳ to check at layout | X1 uses KiCad's Abracon ASE 3225 footprint (same pin order: 1 OE, 2 GND, 3 OUT, 4 VDD). Compare its pads with YXC's 3225 land pattern. Check the Pmod footprint orientation in 3D. Re-check Pmod spec Fig. 2 against v1.3.1 |
+
+**Layout requirements gathered from the blocks** (the input for Phase 2):
+- **Stackup and placement:**
+  - stackup and BGA rules per `pcb/CLAUDE.md` 4-layer section;
+  - top-side BGA decoupling under the D-SIDE conditions;
+  - SDRAM to the left of U5 (orientation corrected in §7: pins 28–54 face it);
+  - J3 on the top edge above bank 0 (Block 5);
+  - J4/J5 on the right edge, 22.86 mm (0.9″) apart (Pmod spec). **Rev B: 21.50 mm, see §7 "Placement rev B"**;
+  - J1 USB with U9 ESD ≤ 5 mm away (Block 3).
+- **Clocks:**
+  - R51 at the FPGA end, with R56 (DNP) and TP17 right at U10 pin 38;
+  - XCLK/PCLK on L1 over solid GND with guards (D19/D25);
+  - USB D+/D− as a 90 Ω differential pair through U9.
+- **Length matching:** SDRAM bus to CLK ± 10 mm; camera data to PCLK ± 10 mm.
+- **Silk:** "3.3 V logic only" at J6; "power off before plugging Pmods" at J4/J5; pin labels on every connector; board name/rev/date.
+
+
+## 7. Phase 2: layout
+
+**Setup done (2026-12-07):**
+- **Board:** `ecp5-cam.kicad_pcb` created from the schematic. 223 footprints, 307 nets, every pad assigned. The empty 2-layer placeholder from `create_project` was overwritten; it held no footprints and no copper.
+- **Copper:** 4 layers. In1 = **L2.GND**, In2 = **L3.PWR**, both typed as planes.
+- **Stackup:** JLC standard 1.6 mm 4-layer (JLC04161H-7628), ENIG:
+  - 35 µm outer copper / 0.2104 mm 7628 prepreg (εr 4.4) / 15.2 µm inner copper / 1.065 mm core / mirror image.
+  - ⏳ Read the exact thicknesses from the JLC order page before any impedance number is relied on (CLAUDE.md).
+- **Net classes:**
+
+  | Class | Track / clearance | Nets | Why |
+  |---|---|---|---|
+  | Default | 0.2 / 0.2 mm, via 0.3/0.6 | everything else | House rule |
+  | **Power** | 0.5 / 0.2 mm | VBUS, VBUS_F, +5V, +5V_EXT, +3V3, +1V1, +2V5(A), +2V8, +3V3_CAM/OSC/PHY/PLL, +1V8_FT, GND, USB_SHIELD | The 5 V path is fused at 1.1 A, and the house table gives ≥ 0.4 mm at 1 A. 0.5 mm leaves margin. Inside the BGA and at fine-pitch pins the track necks down only where it enters the pad. L3 carries the rails as planes, not traces |
+  | **Clock** | 0.2 / **0.3** mm | CLK_25M, SDRAM_CLK(_FPGA/_FB), CAM_XCLK(_F/_BUF), CAM_PCLK(_F), FT_OSCI/O, CCLK/FLASH_CLK | Clock spacing rule, plus GND guards at routing |
+  | **USB** | diff pair 0.2 / gap 0.15 mm (placeholder) | USB_DP, USB_DN | ⏳ To be computed for 90 Ω once the JLC stackup is confirmed. The run J1 → U9 → U7 is short (< 20 mm), so geometry matters less than keeping the pair together over L2 |
+- **BGA rule area:** board minimums are set to the BGA-field values (0.10 track/space, 0.2/0.45 via). `ecp5-cam.kicad_dru` enforces the general 0.2 mm and 0.3/0.6 via rules everywhere **outside** a rule area named `BGA_FIELD`, which gets drawn round U5 at placement.
+  - *Why it's built this way:* KiCad's board minimums are global. The only way to allow 0.10 mm in one region alone is to set the floor low and raise it everywhere else with custom rules.
+- DRC loads the rules without errors. The current violations are just the unplaced footprints stacked at the origin.
+
+**Floorplan proposal (for your review, before any part is placed):**
+
+*Fit check against R3 (≤ 60 × 60 mm):* the courtyard areas of all 223 footprints add up to **≈ 2800 mm²**. The big ones: U10 310, U5 259, J4/J5 244 each, U7 182, J3 148, 4 holes 49 each.
+- Single-sided assembly (D-SIDE) puts everything on one face. A BGA board that still has to route cleanly is realistic at ~55–60 % courtyard density.
+- **60 × 60 mm = 3600 mm² would be 78 %.** That's too dense to keep decoupling within 3 mm of the BGA and leave room for clock guards.
+- **80 × 60 mm = 4800 mm² → 58 %** ✅ (proposed). 75 × 60 = 62 % is the tightest option I'd attempt.
+- Cost: the bare-PCB price is still unconfirmed (§3, $15–45 for 5 pieces), and the step from 60 × 60 to 80 × 60 should sit inside that range.
+
+```
+        top edge = camera side (sensor faces away from the board, R25)
+  0 ┌─H1──────────────────[ J3 OV7670 socket ]──────────────────H2─┐
+    │ [J2 JTAG]            bank 0 ↓ (U11/U12, R60–R79)      X1 25M │
+    │ ┌──────┐          ┌───────────────────┐   LED0–3 SW2         │ ┌─────┐
+    │ │ U10  │  ←6/7→   │   U5 ECP5 BGA     │ ←1 (UART,clk)        │ │ J4  │ Pmod A (bank 2)
+    │ │SDRAM │  (left)  │  caps at the      │   2/3 →              │ └─────┘
+    │ │ vert.│          │  perimeter, top   │                      │ ┌─────┐
+    │ └──────┘          └───────────────────┘                      │ │ J5  │ Pmod B (bank 3)
+    │ U1–U3 bucks, U4    bank 8 ↓ U6 flash     U7 FT2232H  Y1 U8   │ └─────┘
+    │ F1 D1–D3           (JTAG/config)         (JTAG = bank 8!)    │
+ 60 └─H3──[J1 USB-C]─U9───────────────────────────────[J6 link]──H4─┘
+    0                                                              80 mm
+```
+
+**Why each part goes where it does:**
+- **J3 on top, above bank 0:** the camera bus is 16 short lines with no crossings. The sensor faces away from the other connectors (R25). ⏳ The module mounting/support (D24) needs the module's pin-1 row and lens direction.
+- **U10 left of U5, vertical (orientation corrected below: pins 28–54 face the BGA):** banks 6/7 are on the BGA's left side, so all 39 SDRAM lines are < 25 mm and only cross to L4 where the far pin row demands it (Block 4).
+- **J4/J5 on the right edge, centres 22.86 mm apart** (Pmod spec 0.9″; **21.50 mm since rev B**, see below), A above B: banks 2 (upper right) and 3 (lower right) face them directly.
+- **USB, power and FTDI along the bottom edge:**
+  - 5 V enters at J1, so the bucks sit beside it and their hot loops stay short and away from the BGA.
+  - U7 sits below the BGA because its JTAG pins go to **bank 8's dedicated JTAG balls, which are on the BGA's bottom rows** (T10/T11/R11/M10).
+  - UART runs up to bank 1 over ~25 mm, which is fine for a slow signal.
+  - U9 sits ≤ 5 mm from J1.
+- **X1 at the top right, near C8 (bank 1, PCLKT1_0):** keeps the 25 MHz trace short.
+- **Mounting holes:** 4 × M3 at the corners, centres 4 mm from each edge, with 7 mm keepouts. `cad/` has no chassis yet, so these are placeholders. Once the chassis exists, it must match them (or vice versa).
+
+**Proposed small schematic change (L-1):** move the **robot-link pins from bank 2 to bank 3** so they're next to J6 at the bottom-right corner:
+- LINK_SCK → **M16 (PCLKT3_0**, clock-capable, keeps the slave-clock option);
+- MOSI/MISO/CS#/TX/RX → T15, T14, R15, R14, T13, all outer-ring balls.
+- *Why:* otherwise six lines cross the whole right half of the board, past both Pmods. Bank 3 has 24 free balls.
+
+**Floorplan decisions (your answers, 2026-12-07):**
+- **Size 80 × 60 mm** ✅ (R3 updated from ≤ 60 × 60: the density argument is above).
+- **L-1 applied:** the robot link moved to bank 3. LINK_SCK is on **M16 (PCLKT3_0)**; MOSI/MISO/CS#/TX/RX are on T15/T14/R15/R14/T13. Bank-2 balls G16/H15/B16/B15/E16/F15 went back to NC. ERC 0/0.
+- **Corner M3 holes** ✅ as placeholders: (4,4), (76,4), (4,56), (76,56), 7 mm keepouts, locked.
+- **D24 (camera mechanics):** J3 sits at the top edge with the lens facing outward.
+  - J3 changed to a **right-angle** 2×9 socket: `PinSocket_2x09_P2.54mm_Horizontal`, LCSC **C2897429** (PM254-2-09-W-8.5, extended; the vertical C22373914 was extended too, so the count doesn't change).
+  - *Why right-angle:* the module's pins leave its back face, perpendicular to its PCB. In a vertical socket the module lies flat and the lens points up. In a right-angle socket whose opening faces the edge, the module stands upright just beyond the edge and the lens looks outward, like a forward eye.
+  - **H5** (M3, plated, GND) added at (20, 5) for an L-bracket or standoff that supports the module's upper mounting hole. Without it, the 18 pins carry every bump and cable tug.
+  - ⏳ **Before ordering, check against the real module:**
+    1. that its header is straight, not already right-angle;
+    2. which socket row pin 1 lands in, which decides whether the module stands up or hangs down;
+    3. its hole position, to put H5 exactly under it.
+
+**Placement (2026-12-07), done by `scripts/place.py`; view in `review/placement_revA.png`:**
+- **Order:** holes, fiducials, then anchors, then the BGA decoupling ring, then the camera and clock parts, then every other passive at the free spot nearest the pad it serves.
+- **Result:** 234/234 placed, 0 courtyard overlaps. Copper DRC is clean: 0 clearance errors. What remains is 499 unrouted connections (expected) and silkscreen overlaps, which get cleaned up before export.
+- **U5 at the centre (40, 28)** with a top-side decoupling ring (D-SIDE):
+  - 21 × 100 nF in radial slots 2.3 mm outside the body edge. That's within 3 mm (condition 2), and each cap has room for its own via pair (condition 1).
+  - 6 × 1V1 caps sit on the bottom and top rows nearest the core balls.
+  - Bulk caps: one 10 µF per VCCIO bank on that bank's side, 22 µF × 2 at the SDRAM-bank corners, and 1V1/2V5A bulk below.
+- **C140–C149 (new, DNP, back side under U5):** this is D-SIDE condition 5, which the schematic review missed. It's 10 × 0402 100 nF (6 on 1V1, 4 on 3V3) on the bottom side, **not fitted**, so they cost nothing. Their exact spots get set at fan-out, where they have to land between the dog-bone vias.
+- **SDRAM orientation corrected:** U10 sits at rotation 0, with **pins 28–54 facing the BGA**, not pins 1–27 as Block 4 said.
+  - *Why:* bank 7 (DQ) is above bank 6 (address) on the BGA's left side. Only rotation 0 keeps both pin columns in the same top-to-bottom order.
+  - Crossing count of the straight-line ratsnest: **90 at rotation 0 vs 580 at 180**.
+  - The far column (pins 1–27, DQ0–7, command) wraps to the BGA on L4. That's the cost either way.
+- **Camera band (y 15–20):**
+  - The 0R placeholders R70–R79 sit under J3 in pin order, two per J3 column.
+  - R61 (PCLK) sits under pin 7, so it's at the sensor end (the driver).
+  - R60 (XCLK) sits under pin 8 at U11's output; U11 is the next part right. U12 (RESET/PWDN) is at J3's left end.
+  - U4 (2.8 V LDO) is beside the band, because the camera is its only load.
+- **Clocks:**
+  - X1 is at (54, 19), with R37 at its output.
+  - R51 (SDRAM CLK, 33R) is 2.5 mm outside ball L2. The DNP R56 sits by ball J1, and TP17 is next to R51.
+  - R26 (CCLK) is at the FPGA end.
+- **USB:**
+  - J1 is at the bottom edge with U9 above it, ≤ 5 mm from its data pins.
+  - U7 is at rotation 180: its USB pins face J1, and its JTAG corner faces bank 8's JTAG balls 6 mm above.
+  - Y1 sits at U7's crystal pins; U8 sits below U7 at its EEPROM pins.
+- **Power:**
+  - Three buck cells in a row at the bottom-left. Each has the IC, the inductor at SW, Cin at VIN/GND and Cout after the inductor, so each hot loop is < 5 mm.
+  - D1, C1 and the rail TPs sit along the bottom edge.
+  - F1/D3 are by J1, so the TVS is at the connector.
+- **Top-right:** the LED row is on the top edge (D4 PWR, D5 DONE, D7–D10 user) with each resistor under its LED. SW2 (user) and SW1 (PROGRAMN) are below, and the INITN/DONE TPs are beside them.
+- **Right edge:** J4/J5, with the area between U5 and the Pmods left open for the bank-2/3 escape routing.
+
+#### Placement rev B (2026-12-07): sync FIFO. ⏳ Awaiting sign-off
+
+Approved: U7 7 mm right, J1 right, J6 to the right edge, Pmods up. `scripts/place.py` re-run: 247/247 footprints placed, 0 courtyard overlaps.
+
+**Moves and the reason for each:**
+
+| Part | Rev A → rev B | Why |
+|---|---|---|
+| U7 FT2232H | (38.5, 47) → **(45.5, 48)**, rot 180 | Its 15 FIFO pins now sit under the bank-3 exits. At 38.5 they were about 6 mm left of their balls, with only 1.7 mm of height to fan across (impossible at 0.2/0.2). The extra 1 mm down makes a 1.45 mm strip for R94 |
+| J1 USB-C | x 53 → **59**, bottom edge | Clears U7. Leaves a 1.4 mm gap for OSCI/OSCO to run down to Y1 |
+| J6 robot link | (60.5, 45.5) → **(67.85, 47.5)**, right edge | Freed by J1's move. 3.8 mm from H4, so outside its keepout. The cable still leaves vertically |
+| J5 Pmod B | y 46.21 → **43.65** | Makes room for J6 below it |
+| J4 Pmod A | y 23.35 → **22.15** | As far up as H2's courtyard allows |
+| J2 JTAG 1×6 | left edge (2.5, 11.5) → **(32.8, 41.9)**, below-left of the BGA | U7's move freed this column. The JTAG balls are about 25–30 mm from J2 instead of about 50 mm (see below) |
+| U13 TCK gate | — → **(36.7, 43.55)**, between J2 and U7 | Its fast, unterminated output runs only 12 mm to T10 and 9 mm to J2. The long run is TCK_GATE_IN, which is source-terminated by R40 (33 Ω) at the FT2232H |
+| U8 EEPROM | below U7 → bottom-left, about 20 mm away | It was squeezed out by U7's decoupling. Slow lines (EEPROM read at reset), so the length is harmless |
+
+**Exceptions to `pcb/CLAUDE.md` (rule 3: cost recorded):**
+- **Pmod centre spacing 21.50 mm, not 22.86 mm (0.9″).**
+  - Cost: two Pmod modules side by side must each be under about 21.3 mm wide. Digilent's 12-pin modules are about 20.3 mm (0.8″), so they still fit, with about 1 mm between them.
+  - ⏳ Check any wider module before relying on it.
+- **J2 is not on a board edge.**
+  - Why: it's a bench-only debug header, and the probe cable leaves vertically (1×6, 2.54 mm), so no edge access is needed. The JTAG run gets about 20 mm shorter.
+  - Cost: the cable lies across the board while probing.
+- **R80–R85 sit in the 1.4 mm column between J1 and J6** (R85 is on the far side of J6), still at the connector.
+- **FT2232H pins 20 and 31 (VCCIO) have no cap within 2 mm.**
+  - Why: they sit inside the FIFO edge, whose 1.45 mm strip carries the 15 FIFO lines at the 0.5 mm pin pitch.
+  - Fix: each gets a via inward, under the package, straight to the L3 +3V3 plane. The nearest 100 nF caps are C102/C103/C104 on the same plane, so the loop goes through the L2/L3 plane pair.
+  - Every other U7 power pin now has its own 100 nF cap ≤ 2 mm away (C93/C95/C96 right, C98/C102 left, C97/C99/C103/C104 bottom). In rev A most of them were 2–9 mm away.
+
+**Keepouts that `place.py` now reserves (no parts) for the routing:**
+- **FIFO strip:** y 39.8–41.25 between the BGA reserve and U7. Only R94 (CLKOUT 33 Ω) sits in it, with pad 1 directly above pin 32.
+- **FIFO data corridor:** x 51.8–54.1, y 28.6–45.0. D7…D0 run from the BGA's right side down to U7's top-right corner.
+  - ⏳ `bga.py` must respect it on the fan-out rerun. Its bulk-cap targets C76/C79 (x 51) currently fall inside it.
+- **Crystal gap:** x 52.4–53.5, y 50.7–54.95 between U7 and J1. OSCI/OSCO run down it to Y1 (rotated 90°, under U7's bottom-right).
+
+**Branch point: FIFO D0–D3 / JTAG (R40, R41, R42 33 Ω; R99 100 Ω):**
+- **Where:** a column at x 55 (y 40.8–44.4), just right of the D0…D3 corridor at U7's top-right corner.
+- **FIFO-side stubs (tee → resistor pad):**
+  - D0: about 1.1 mm on L1.
+  - D1/D2/D3: about 2–3 mm each, including two vias. Their tees have to pass under D0 (and each other) on L4, because the resistors sit outside the bus.
+  - At 60 MHz with about 2 ns edges, the critical stub length is about 50 mm, so these stubs don't matter.
+- **JTAG side (behind the resistors), Manhattan estimates, daisy-chained resistor → FPGA ball → J2 → pull-up:**
+
+| Net | Resistor → ball | Ball → J2 | Resistor → J2 | Rev A (J2 on the left edge) |
+|---|---|---|---|---|
+| TDI (R41) | 23.8 | 25.5 | 29.3 | 12.9 / 53.6 / 66.5 |
+| TMS (R42) | 21.8 | 29.8 | 35.6 | 13.7 / 49.3 / 63.0 |
+| TDO (R99) | 24.6 | 29.7 | 34.2 | (not placed) |
+| TCK: R40 → U13 input | 25.4 (TCK_GATE_IN) | — | — | — |
+| TCK: U13 output → T10 / J2 | 12.0 / 9.4 | — | — | — |
+
+- The resistors are now further from the balls (≈ 22–25 mm vs 13 mm), because they sit at the branch point instead of at the FT pins. The ball-to-J2 run has halved.
+- The pull-ups R33–R36 ended up just below J2, at the far end of each daisy chain. That's an end-of-line load, not a stub.
+- **Not done:** no other position gave shorter JTAG runs without blocking the FIFO corridor.
+
+**CLKOUT (FIFO_CLKOUT → R94 → FIFO_CLK → P11):** about 11 mm.
+- Pin 32 → R94: 1.8 mm, straight up.
+- R94 → P11: about 9.4 mm, of which about 6 mm is inside the BGA field (P11 is 3 rows in from the bottom edge).
+- Rev A: about 24 mm to K16, crossing all 14 FIFO lines.
+
+**Tooling traps found (and fixed):**
+1. `ecp5-cam.kicad_dru` had numbers without units (`(min 0.2)`). KiCad's rule parser rejects that, and **kicad-cli then ignores the whole file without a warning**. Only `pcbnew.WriteDRCReport` printed the parse error.
+   - Fix: every value now has units (`0.2mm`).
+   - Two rules were added and checked to load:
+     - pad-to-pad gaps inside U1–U3 may be ≥ 0.12 mm, because the SOT-563's 0.15 mm gap comes from the package;
+     - clock spacing doesn't apply pad-to-pad, because the FT2232H's OSCI/OSCO pins are 0.5 mm apart in the package.
+2. Re-creating the board from the schematic (MCP `create_board_from_schematic`) **reset `ecp5-cam.kicad_pro`**: the net classes and minimums were silently lost. They're now reapplied by `scripts/project_rules.py`, and the 4-layer stackup by `scripts/board_setup.py`. Run both after any re-sync.
+
+**Proposed for your review (L-2): re-order the camera balls to match J3's pin order.**
+- **Today:** J3 runs RESET/PWDN … D0–D7 … PCLK/XCLK, VSYNC/HREF, SIOC/SIOD from left to right. The bank-0 balls run nearly the other way (XCLK A2, RESET/PWDN col 3, SIOC/SIOD col 4, then data). The 16 lines would cross each other **52 times** in the 5 mm between J3 and the BGA, which forces vias on a bus CLAUDE.md wants via-free.
+- **Proposal:**
+  - RESET A2, PWDN A3;
+  - D0–D7 on A4 B4 A5 B5 C5 C6 A6 B6;
+  - **PCLK stays on A7 (PCLKT0_0)**, XCLK on B7;
+  - VSYNC A8, HREF B8;
+  - SIOC B9, SIOD C9.
+- **Result:** **6 crossings** instead of 52, and 182 mm of total length instead of 198.
+- A8 is bank 0. B8/B9/C9 are bank 1, also 3.3 V, so the levels don't change. All of these balls are free today.
+- Cost: one schematic edit on two U5 units, then re-place the camera band.
+
+**L-2 applied (2026-12-07), with your change and one correction:**
+
+| Signal | Ball | | Signal | Ball |
+|---|---|---|---|---|
+| RESET | A2 | | **PCLK** | **A7 (PCLKT0_0)** |
+| PWDN | A3 | | SIOD | **B7** (your change) |
+| D0 / D1 / D2 | A4 / B4 / C4 | | VSYNC | A8 |
+| D3 / D4 / D5 | A5 / B5 / C5 | | HREF | B8 (bank 1) |
+| D6 / D7 | C6 / C7 | | SIOC | B9 (bank 1) |
+| | | | **XCLK** | **C10** (bank 1; you asked for C9, see below) |
+
+- **PCLK's neighbours** (A7 has five: A6, A8, B6, B7, B8):
+  - A8 VSYNC (frame rate), B8 HREF (line rate, 31 kHz), B7 SIOD (≤ 400 kHz, idle while streaming);
+  - **A6 and B6 left empty** (static). The data lines that would have sat there moved to row C.
+  - Your C9 variant still had **D6 on A6 and D7 on B6**, which toggle every PCLK cycle, right beside it.
+- **XCLK on C10, not C9:** C9 is directly beside **C8 = CLK_25M**, the board's master-clock input, and a 24 MHz output next to a 25 MHz input couples straight into the PLL reference.
+  - C10's neighbours: B9 SIOC, B10/B11 LEDs, and C9/C11/D9–D11 unused. No clocks.
+- **Ratsnest:**
+
+  | Map | Crossings | Length |
+  |---|---:|---:|
+  | old | 52 | 198 mm |
+  | L-2 as proposed | 6 | 182 mm |
+  | your C9 variant | 11 | 183 mm |
+  | **final** | **15** | **185 mm** |
+
+  The extra crossings over L-2 come from SIOD sitting left of VSYNC/HREF, which is the price of a slow neighbour for PCLK.
+- `scripts/place_u5_unit.py` bug fixed along the way: it couldn't find stubs at whole-number coordinates (`127` vs `127.0`). It failed loudly with an assert, and nothing had been written.
+- **LPF:** `ecp5-cam.lpf` is generated by `scripts/gen_lpf.py` from the schematic netlist (93 user I/O; dedicated JTAG/config pins left out).
+  - SDRAM gets `SLEWRATE=SLOW DRIVE=8` (D-SIDE condition 4). There are `FREQUENCY` constraints for clk25 and cam_pclk.
+  - Re-run the script after any pin change.
+  - ⏳ Not yet checked by nextpnr (no ECP5 toolchain installed); yosys alone can't check pin constraints.
+
+
+#### Routing stage 1, power (2026-12-08, ✅ done, locked)
+
+Scripts, run in this order on the fan-out board (`bga.py` via `bga_retry.sh`): `pdn.py` (L2 GND, L3 3V3 + 1V1 planes, power corridors, stitching vias) → `pdn3.py` (L4 pours) → `refill.py` → `pdn2.py` (rails that stay tracks) → `refill.py` → `pdn3.py --stitch` (GND vias along the pour edges) → `refill.py` → `pdn4.py` (last stranded pads, J1 tab ends, lock all power copper) → `refill.py`. Before `pdn.py`, `fix_c13_c149.py` applies the two placement changes below. Checks after each run: kicad-cli DRC and `viapad_check.py`.
+
+**Approved plan (your call, 2026-12-08):** planes and pours wherever they can reach, tracks only where they can't. L3 stays one +3V3 plane plus a +1V1 comb under the core. L4 carries pours for +5V, VBUS_F and +1V8_FT. Tracks are used only for VBUS, +5V_EXT, +2V5, +2V5A, +2V8, +3V3_OSC / _CAM / _PHY / _PLL and USB_SHIELD.
+
+**Exceptions to `pcb/CLAUDE.md` (rule 3: cost recorded):**
+- **E-PDN-1: the +1V1 region on L3 is a comb, not a solid region.**
+  - Why: the caBGA256 interleaves VCC (1V1) and VCCIO (3V3) balls, and the perimeter caps alternate too. Every 3V3 via inside a 1V1 region would cut a hole in it, so 1V1 runs as a spine with bars to its six balls and fingers to each cap.
+  - Cost: more inductance than a solid region. Mitigated by the six back-side 1V1 caps (C140–C145, DNP option) sitting on the comb itself.
+- **E-PDN-2: L4 power pours (+5V, VBUS_F, +1V8_FT) where the guide wants a GND pour.**
+  - Why: as 0.8 mm tracks, +5V and VBUS_F had to detour 134–146 mm round the board. As pours they take the direct path along the bottom edge.
+  - They stay clear of the BGA field, the FIFO strip and corridor, and the SDRAM side (`corridors.NO_POUR`). They don't cross an L3 split, and GND vias every ~2.5 mm along every pour edge tie the later L1/L4 GND pours to L2.
+  - Cost: less L4 GND. Each pour's guaranteed width is set by a router-found corridor: +5V 1.0 mm, VBUS_F 0.8 mm (≥ 0.4 mm needed at the 1.1 A fuse rating). Elsewhere the pours are wider.
+  - VBUS_F's pour ends east of JP1, because the passage past J2/JP1 only fits one pour. Its last stretch to D1.2 is a 0.8 mm L1 track.
+- **E-PDN-3: VCCAUX (+2V5A) escapes G11 and L7 on L4 at 0.10 mm, inside the BGA field.**
+  - Why: both balls are boxed in by 1V1/3V3 vias, so no plane region can reach them.
+  - Cost: about 4 mm of 0.10 mm track per ball, carrying tens of mA, within the BGA-field rule.
+  - C59 sits 1.4 mm from G11's exit and C60 0.6 mm from L7's exit, so each escape is decoupled at its end. C61 sits beside FB1.2.
+- ~~E-PDN-4: narrow pocket rails~~ **withdrawn 2026-12-08.** After C13 moved (below), +3V3_PLL, +3V3_PHY and USB_SHIELD all route at the full 0.5 mm Power width.
+- **E-PDN-5: 0.45/0.2 mm vias allowed round the FT2232H (rule area `FT_DECAP`, dru rule "FT2232H decoupling vias").**
+  - Used only for a decoupling cap that fits neither a 0.6 mm via nor a share of a neighbour's via: C95.2, C96.2, C103.1, C105.2.
+  - Cost: none in price (0.2 mm drill + 0.45 mm pad is standard at JLC). The annular ring is 0.125 mm, which carries far more than a 100 nF cap needs.
+
+**Cap moves made in `pdn.py` (VCCAUX decoupling at the escapes, as you asked):** C56 → (46.5, 17.5), C57 → (61.25, 27.0) rot 90, C59 → (43.2, 17.2), C60 → (37.8, 38.8) rot 90, C61 → (56.67, 31.45) rot 90, TP4 → (61.83, 24.1). Each move deletes only that part's own copper.
+
+**dru changes:**
+- Zone-to-item clearance inside the BGA field is 0.10 mm, so the planes keep their webs between fan-out vias.
+- The clock 3×-spacing rule no longer applies to decoupled power rails, except the buck switch nodes `SW_*`. Why: a rail tied to the planes through its caps is AC ground, like GND. Needed because U7's pin 31 VCCIO sits 0.5 mm from pin 32 CLKOUT.
+
+**Defect found and fixed: vias in their own SMD pads.**
+- What: 122 vias had their drill inside their own pad (e.g. C3.1, U10's GND/3V3 pins). The fan-out (`bga.py`) also had 22 cap vias touching their pad, 14 with < 0.1 mm web, and one back cap sitting on a ball via.
+- Why it matters: an open via in or against an SMD pad has no solder-mask dam, so at reflow the solder runs down the barrel. The result is a starved joint, or a tombstoned 0402.
+- Cause: the via searches measured 0.5 mm from the pad *centre*, not its edge, and only checked other nets' copper.
+- Fix: every via placer now keeps the via ring ≥ 0.1 mm from every SMD pad, own net included (0.1 mm = JLC's minimum mask bridge for green). `scripts/viapad_check.py` checks it; now 0 in-pad / 0 touching / 0 under 0.1 mm.
+- Consequences:
+  - bga.py nudged 10 caps by 0.1–0.3 mm.
+  - Seven caps share a neighbour's via through a short track: R36.1, C13.2, FB4.1, C102.2, C90.2, C106.2, C98.2.
+  - Four caps had no via: C99.2, C104.1, C59.2, C60.2. All four are now connected (`pdn4.py`, see the end of this section).
+  - Back cap C149 (+3V3, DNP) no longer fits under the BGA. Dropped (your call, below).
+
+**Your decisions (2026-12-08) and what they did:**
+- **C13 moved beside R12 / J1's left shield tab, 0603 → 0402** (`fix_c13_c149.py`; schematic: footprint `C_0402_1005Metric`, LCSC C1538, JLC Basic, same 4.7 nF 50 V X7R).
+  - Why 0402: there is no 0603 spot near J1. The only free gap next to R12 (between R12 and U9) is 1.03 mm wide, and an 0402 fits it vertically.
+  - Why there: C13 is the shield's HF bypass. Its loop is now about 2 mm (R12 → C13 → J1 tab) instead of 7 mm across the pocket.
+- **+3V3_PHY at full width:** 0.5 mm. So is everything else that leaves the pocket, so E-PDN-4 is withdrawn.
+- **C149 dropped** from fpga_cfg.kicad_sch and from the board. The other eight back caps (C140–C148, all DNP) stay. ERC: 0 errors.
+
+**How the pocket now routes.** Order matters, and `pdn2.py` fixes it:
+1. VBUS goes first (J1 → fuse, 7 mm).
+2. +3V3_PLL takes the outer L4 lane along the board edge.
+3. +3V3_PHY takes the inner one.
+4. USB_SHIELD goes last. Its lane is held free while 2 and 3 route: a via beside C13, L4 west between the +5V corridor and the VBUS_F arm, then straight into J1's left tab.
+5. L1 under J1's metal shell is kept for the shield's own tab-to-tab link.
+- `pdn.py` keeps stitching vias out of that lane (`NO_STITCH`). C93.2 now uses a 0.45 mm FT_DECAP via (E-PDN-5) instead.
+- Every other order strands one of the four. I tried all six orders of PLL / PHY / USB_SHIELD.
+
+**Review item, not changed (placement is approved, so it's your call):** +3V3_PLL is **61 mm** long. FB4 sits in the pocket at the bottom-left of U7, but its loads (U7 pin 9, C95) are on U7's right side. The only path left goes round J1 and back over the top.
+- Electrically harmless: VPLL draws a few mA, 61 mm of 0.5 mm copper is about 60 mΩ (< 1 mV), and C95 at the pin does the filtering after the ferrite.
+- But it takes routing space east of J1 and passes close to the shield.
+- **Moving FB4 next to C95 (its +3V3 input can drop to the L3 plane anywhere) would shrink this to about 3 mm.** Worth doing if you agree. It doesn't block the next stages.
+
+**Closing the last opens (`pdn4.py`):** for each plane / pour pad with no via on its copper, A* to the nearest same-net copper that has one, at 0.4 mm.
+- Joined this way: R12.2, U12.2, U9.2, C13.2, U7.51, C99.2 (GND); R47.1, C104.1 (+3V3); R49.1 (VBUS_F). Each takes 0.1–1.3 mm of track and no new via.
+- Placed by hand where A* is fenced in:
+  - **U7.12 + C96.1 (+1V8_FT):** via just above C96. It sits 0.35 mm inside the tail of the FIFO corridor's L1 reserve, which is past U7's last FIFO pin (y 44.25), so the bus never uses that spot. Then L4 diagonally to the pour's corner below U7's GND vias.
+  - **C59.2 (GND):** 0.2 mm between the FTDI_TXD / FTDI_RTS_N fan-out stubs to a 0.45/0.2 via just inside BGA_FIELD.
+  - **C60.2 (GND), weak, recorded per rule 3:** no via fits within 2 mm, so it runs 0.15 mm, 4.2 mm, up the free lane to the GND via of ball T5. That's about 4 nH, so C60 misses the "≤ 2 mm to its GND via" target. VCCAUX is still decoupled by C59, C61 and its bulk cap. C60 mainly covers L7's escape.
+- J1's four shield tabs are plated slots. A track ending in the corner of the slot's box missed the oval copper, so 5 such ends were extended onto the slot's centre line. (KiCad 9 can't mark duplicate pad numbers as internally connected; that needs KiCad 10.)
+- All 1283 power tracks / vias are **locked**.
+
+**State now (power stage done):** DRC **0 errors**, `viapad_check` 0 / 0 / 0, **no power or GND net unconnected**. The 248 unconnected items left are 171 signal nets, for the clock, SDRAM and Freerouting stages.
+
+---|---|---|
+| +3V3_PHY | FB3.2 → U7.4 | Pocket under U7's bottom row (see below) |
+| USB_SHIELD | R12.1, and J1 tab pieces | R12.1 is boxed in beside J1; C13 sits 7 mm away in the pocket |
+| +1V8_FT | U7.12 | No via spot into the L4 pour, and L1 round pin 12 is full |
+| VBUS_F | R49.1 | Its pad via no longer fits under the web rule |
+| GND / +3V3 | C99.2, C104.1, C59.2, C60.2, U7.51, U12.2, R47.1 | Stage 5 L1 pours |
+
+**⏳ Decision for you: the pocket under U7's bottom row.**
+- FB3 (+3V3_PHY), FB4 (+3V3_PLL) and C13 (USB shield cap) sit between U7's bottom caps, the +5V corridor and the VBUS_F edge strip. All three must leave east through one gap, which fits two tracks.
+- Options:
+  - (a) Move C13 beside R12 / J1's left shield tab. It is the shield's HF bypass, and 7 mm of track defeats its purpose anyway.
+  - (b) Keep the placement and take +3V3_PHY down to 0.3 mm (below the guide's 0.4 mm floor).
+
+---
+
+## Sources
+
+- OrangeCrab hardware repo, README, LICENCE-CERN-OHL, r0.2.1 POWER.sch / FPGA.sch: https://github.com/orangecrab-fpga/orangecrab-hardware · docs: https://orangecrab-fpga.github.io/orangecrab-hardware/docs/r0.2.1/
+- ULX3S repo, README, LICENSE.md, doc/MANUAL.md, power.sch, 1-click-bom.tsv: https://github.com/emard/ulx3s
+- Lattice ECP5 product page (packages, pitch, I/O counts): https://www.latticesemi.com/Products/FPGAandCPLD/ECP5
+- ECP5 Family Data Sheet FPGA-DS-02012 v3.4: https://www.latticesemi.com/view_document?document_id=50461
+- ECP5 Hardware Checklist FPGA-TN-02038 v2.1: https://www.latticesemi.com/view_document?document_id=50482
+- ECP5 sysCONFIG User Guide FPGA-TN-02039: https://www.latticesemi.com/view_document?document_id=50462
+- JLCPCB PCB capabilities: https://jlcpcb.com/capabilities/pcb-capabilities
+- JLCPCB PCBA capabilities: https://jlcpcb.com/capabilities/pcb-assembly-capabilities
+- JLCPCB PCBA price (updated Oct 22 2026): https://jlcpcb.com/help/article/pcb-assembly-price
+- JLCPCB BGA design guidelines (updated Sep 09 2026): https://jlcpcb.com/help/article/BGA-Design-Guidelines---PCB-Layout-Recommendations-for-BGA-packages
+- JLCPCB FR-4 price adjustment (Aug 2026, no per-board prices given): https://jlcpcb.com/news/jlcpcb-fr4-pcb-price-adjustment-august2026
+- DigiKey LFE5U-25F-6BG256C pricing: https://www.digikey.com/en/products/detail/lattice-semiconductor-corporation/LFE5U-25F-6BG256C/9553918
+- Camera interface: `pcb/cam-adapter/requirements.md` decisions D1–D27 (rev A.2).
+- FTDI DS_FT2232H **v2.6** (FT_000061, 2019-05-27), copy hosted by UCM: https://www.fdi.ucm.es/profesor/mendias/das/docs/DS_FT2232H-1621240.pdf. Block 3 was first drawn from v2.3 (Farnell: https://www.farnell.com/datasheets/2066050.pdf). ftdichip.com returns 403 to automated fetches.
+- YXC YSO110TR oscillator datasheet (X1 OT322525MJBA4SL, LCSC C669088, pin 1 tri-state): JLC/LCSC datasheet link for C669088.
+- Winbond W9825G6KH datasheet rev A03 (2016-06-01), LCSC C62246 datasheet link: §4 pin configuration, §7.1 power-up.
+- Nexperia 74LVC2G34 product data sheet rev 13 (2023-08-22) and 74LVC1G34 rev 10 (2023-08-18), LCSC C426709 / C455045 datasheet links: input tolerance and VIH/VIL (B5-1).
+- Digilent Pmod Interface Specification, doc 510-002 (rev. 2011-11-20), Fig. 2, copy at https://cdn.hackaday.io/files/21333912711072/Digilent-Pmod_%20Interface_Specification.pdf. The current version is 1.3.1 (2020), which the Digilent site refuses to automated fetches. ⏳ Re-check Fig. 2 against 1.3.1.
+- ECP5 config-time I/O state: DS-02012 v3.4 Pin Information ("tri-stated with an internal pull-down resistor enabled") and TN-02038 Table 9.1 (30–150 µA).
