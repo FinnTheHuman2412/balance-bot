@@ -26,10 +26,10 @@ def cls(name, tw, cl, prio, **kw):
 ns['classes'] = [base,
                  cls('Power', 0.5, 0.2, 0),            # 5 V path fused at 1.1 A: >= 0.4 mm at 1 A (house table)
                  cls('Clock', 0.2, 0.3, 1),            # 3x-width spacing / GND guard
-                 cls('USB', 0.2, 0.2, 2, diff_pair_width=0.2, diff_pair_gap=0.15)]   # ⏳ 90 ohm once stackup confirmed
+                 cls('USB', 0.3, 0.2, 2, diff_pair_width=0.3, diff_pair_gap=0.2)]    # 90 ohm diff on L1 over L2 (scripts/zdiff.py, stage 2a)
 POWER = ['VBUS', 'VBUS_F', '+5V', '+5V_EXT', '+3V3', '+1V1', '+2V5', '+2V5A', '+2V8', '+3V3_CAM', '+3V3_OSC',
          '+3V3_PHY', '+3V3_PLL', '+1V8_FT', 'GND', 'USB_SHIELD', 'SW_3V3', 'SW_1V1', 'SW_2V5']
-CLOCK = ['CLK_25M', 'OSC_OUT', 'SDRAM_CLK', 'SDRAM_CLK_FPGA', 'SDRAM_CLK_FB', 'CAM_XCLK', 'CAM_XCLK_F',
+CLOCK = ['CLK_25M', 'OSC_OUT', 'SDRAM_CLK', 'SDRAM_CLK_FPGA', 'SDRAM_CLK_FB', 'CAM_XCLK', 'CAM_XCLK_F', 'CAM_XCLK_IN',
          'CAM_XCLK_BUF', 'CAM_PCLK', 'CAM_PCLK_F', 'FT_OSCI', 'FT_OSCO', 'CCLK', 'FLASH_CLK',
          'FIFO_CLKOUT', 'FIFO_CLK']                       # FT2232H sync-FIFO 60 MHz clock (Block 3 rev B)
 ns['netclass_patterns'] = ([{'netclass': 'Power', 'pattern': n} for n in POWER] +

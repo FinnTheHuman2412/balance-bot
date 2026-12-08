@@ -1246,13 +1246,45 @@ Why L4 at all: the router charges 3× per mm on L4 and 4 mm per via, so a clock 
 - A 1–2 ns LVC edge "sees" a line as a transmission line beyond roughly 25–50 mm, so this is near the limit. With R60 at the far end the source isn't damped, and any ringing reaches R60 before R60 can do anything about it.
 - **Options:**
   - (a) move R60 next to U11.4;
-  - (b) move U11 to the header, so its input (CAM_XCLK_F) becomes the long line, driven by the FPGA, whose own series resistor is R62 at the ball;
+  - (b) move U11 to the header, so its input (CAM_XCLK_F) becomes the long line, driven by the FPGA. ⚠ Correction: this assumed a series resistor at the ball, but R62 is the 100 kΩ input pull-down; CAM_XCLK_F has no series resistor;
   - (c) leave it, and add a scope check of XCLK at the camera to bring-up.
-- (b) is electrically the cleanest: the FPGA output is slew-controllable, and U11 then drives only ~4 mm. Needs your call: it's a placement move.
+- (b) is electrically the cleanest: the FPGA output is slew-controllable, and U11 then drives only ~4 mm. Needs your call: it's a placement move. **Outcome: see "Status after the clock stage" below.**
 
 **State (power + USB + clocks):** DRC **0 errors**, schematic parity **0**, `viapad_check` 0 / 0 / 0. No clock track is under 0.2 mm outside the BGA field: the only 0.1 mm clock segments are field escapes, ending at most 0.2 mm past the field edge.
 - 220 unconnected items left, all of them signal nets for the SDRAM and Freerouting stages.
 - Locked: 1227 power + 336 clock tracks / vias. The USB pair is unchanged (`usb_check.py`: skew 0.000 mm, the same ≤ 0.007 mm² L2 slivers as stage 2a).
+
+#### Status after the clock stage (2026-12-08)
+
+**Done and committed (942b0a9):** power (stage 1), USB pair (2a), all 16 clock nets (2b), all locked. DRC 0 errors, schematic parity 0, ERC 0, `viapad_check` 0 / 0 / 0, USB skew 0.000 mm.
+
+**Left:**
+1. ~~XCLK source termination~~ **decided 2026-12-08: keep the committed layout**, with slow FPGA edges and a bring-up check (below).
+2. Stage 3: SDRAM (length-matched to SDRAM_CLK, DRC).
+3. Stage 4: Freerouting for the remaining signals (`-de board.dsn+board.kicad_pro -mt 1`, keepouts for edges and fiducials), then the L1/L4 GND pours, DRC, and the width check.
+4. The pre-export review, with a stop before export.
+5. 220 unconnected items: all signal nets.
+
+**Compromises carried (each recorded above, with its cost):** E-PDN-1…5, E-USB-1, E-CLK-2…4. Also: C13's shield path is ~17 mm (~5 nH); C60's GND path is 4.2 mm; C90 sits in the crystal gap instead of Y1 being rotated; CAM_XCLK_F was re-pinned to A15; CAM_XCLK_BUF is 30 mm with R60 at the receiver end (below).
+
+**The XCLK attempt (2026-12-08, not adopted).**
+- **Option (b), U11 to the header, doesn't fit.** A courtyard + copper scan of the top side found the nearest legal SC-70-5 spot 19 mm from R60. J3's courtyard covers x 27–51, y 0–15 (the camera module overhangs it), and the 0R row, the clock lane and the BGA's top-edge caps fill the rest. The nearest 0402 spot to ball A15 is 6.2 mm away, and it's R60's own spot in the 0R row. No spot within 2 mm of A15 exists on the top side.
+- **Approved fallback, "R101 33R at the nearest spot, U11 stays, R60 next to U11.4" (stashed: `git stash list`, "XCLK option 2 attempt"): it doesn't route.**
+  - Schematic: A15 → CAM_XCLK_F → R101 → CAM_XCLK_IN → U11.2 + R62, ERC 0.
+  - Layout: R101 at R60's old spot, R60 at (60.5, 18.5), the only free 0402 spot near U11.
+  - The trouble: R101's spot is north of CLK_LANE, while A15 and U11 are south of it. CAM_XCLK_IN has to cross the lane and then thread the U11 corner, which R60's new link needs too. I tried 3 routing orders × 2 R101 orientations; none connects all four nets. Where CAM_XCLK_IN does connect, it's 44 mm at 0.2 mm spacing the whole way, worse than today.
+- **Committed with this decision:**
+  - `cam_xclk` SLEWRATE=SLOW DRIVE=4 (`gen_lpf.py` → `ecp5-cam.lpf`). This slows the FPGA's edge into the 25 mm CAM_XCLK_F line, which has no series resistor.
+  - `project_rules.py` now carries the USB class at 0.30 / 0.20 mm. Before, rerunning it would have silently reverted the stage-2a impedance setting.
+- **Electrical picture for the decision.** A line acts as lumped (no reflections worth terminating) while its delay is under about 1/6 of the edge's rise time.
+  - At ~6 ps/mm, a 1 ns edge gives ~28 mm; FPGA SLOW slew (~2–3 ns) gives > 50 mm.
+  - So, with slow slew, CAM_XCLK_F (25 mm) is safely lumped. CAM_XCLK_BUF + CAM_XCLK (~40 mm in all, with LVC1G34 edges of ~1–2 ns) is borderline.
+- **Your decision (2026-12-08):** keep the committed XCLK layout (U11 and R60 where they are, no R101). The stash was dropped.
+- **Bring-up check, XCLK:** scope XCLK **at the camera pin** (J3 pin 8, or TP10 underneath). Use a short ground spring, not the 15 cm ground lead, which rings by itself at ~100 MHz.
+  - Look for overshoot or ringing beyond ~10 % of 2.8 V, or a double edge near the threshold.
+  - If it rings, raise R60. It's 68 Ω now; try 100 Ω next. Both are 0402 swaps on the same pads.
+  - If instead the edges come out slow (rise > ~5 ns, or a rounded, triangular 24 MHz wave), step down to 33 Ω.
+  - Why raising it helps even at the "wrong" end: at the far end, R60 doesn't terminate the line. It forms a low-pass with the camera pin's input capacitance (~5–10 pF), and that softens what the pin sees: 68 Ω × 10 pF ≈ 0.7 ns, 100 Ω ≈ 1 ns. Ringing on the line itself stays, but the camera pin is the one point that matters.
 
 ---
 
