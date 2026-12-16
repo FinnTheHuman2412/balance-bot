@@ -1286,6 +1286,42 @@ Why L4 at all: the router charges 3× per mm on L4 and 4 mm per via, so a clock 
   - If instead the edges come out slow (rise > ~5 ns, or a rounded, triangular 24 MHz wave), step down to 33 Ω.
   - Why raising it helps even at the "wrong" end: at the far end, R60 doesn't terminate the line. It forms a low-pass with the camera pin's input capacitance (~5–10 pF), and that softens what the pin sees: 68 Ω × 10 pF ≈ 0.7 ns, 100 Ω ≈ 1 ns. Ringing on the line itself stays, but the camera pin is the one point that matters.
 
+#### Correction (2026-12-16): six clock joins were open
+
+Found before the SDRAM stage, in the DRC's *unconnected* list, which the clock stage had read as "signal nets only".
+- **What:** six clock joins never touched copper: CAM_PCLK → J3.7, CAM_XCLK → J3.8, CAM_XCLK through TP10, CAM_PCLK_F through TP11, FT_OSCI → Y1.3, SDRAM_CLK through TP17. TP10, TP11 and TP17 sit *in* their clock's path (the track runs through the test-point pad, so there's no stub), which means each of these left the clock itself open, not just a test point.
+- **Cause:** `rast.py` painted every pad as its bounding box. On a round pad (header pins, 1.5 mm test points) the router then ended tracks in the box corner, up to 0.27 mm outside the copper circle. On Y1.3 a track ended exactly tangent to the pad (0 mm overlap), which the raster's 3×3 labelling counts as joined and KiCad doesn't.
+- **Why DRC said "0 errors":** an open join isn't a DRC *error*, it's an *unconnected item*. The stage summaries counted errors and then assumed the unconnected list held only unrouted signal nets. **Gate added:** after each stage, list the unconnected items per net class; anything in Power, Clock or USB is a failure.
+- **Fix:**
+  - `rast.py` paints each pad's real copper polygon;
+  - `route.py` aims at target cells ≥ 0.1 mm inside the copper;
+  - `fix_joins.py` extended the six dangling ends (plus a thin corner overlap at R56.1) into their pads, locked like the tracks they extend.
+  - DRC: 0 errors, parity 0, 214 unconnected (was 220), none in Power / Clock / USB. `viapad_check` 0 / 0 / 0, USB skew 0.000 mm.
+  - Re-running the earlier stage scripts from scratch now behaves slightly differently: round pads block less copper than their bounding boxes did. The board in git is the reference.
+
+#### Stage 3, SDRAM (2026-12-16): ⏳ blocked, needs your decision
+
+**Length budget (`scripts/netlen.py`, path length ball → SDRAM pin, each L1↔L4 via counted as 1.5 mm of barrel):**
+- SDRAM_CLK = 7.32 (ball L2 → R51) + 1.02 (R51) + 16.16 (R51 → U10.38: L1 → L4 → L1 through TP17 → L4 → L1, four vias) = **24.5 mm**. Window for ±10 mm: **14.5–34.5 mm**.
+- That's wide enough: far-column nets (under U10 on L4) come out at about 28–33 mm, near-column nets at about 15–20 mm; the four shortest near ones may need a small meander.
+
+**Why it doesn't route as placed (probe: `review/sdram_escape_stage3.png`, SDRAM fingers in green):**
+- The bank 6/7 fan-out ends 35 SDRAM lines at x 28.85, ~25 on L1 and 10 on L4, at **0.4 mm pitch with no room for a via** between them. The far column's 19 nets have to reach L4 somewhere; at 0.4 pitch they can only do that once the bus has spread out.
+- 0.5–1.5 mm west of the finger ends there's a **wall of parts and locked copper**: C72 (bank-7 100 nF, placed by `bga.py`'s spiral fallback) with its two vias, right in front of 8 fingers; R64, C81 + vias; R25 (CCLK pull-up) and the CCLK via; R56, R51 and the SDRAM_CLK chain's vias; R21; a +3V3 via.
+- Routed **one at a time, alone on the board**, 19 of the 35 nets have no path at all. With the wall parts removed (scratch copy) every net routes alone, but routed together the greedy router still strands 15–18, and Freerouting (SDRAM nets only, other nets cut to one pin, `scripts/fr_subset.py`) strands 33 of 78 connections. It also sees 2602 "violations" before it starts, because it doesn't know the 0.10 mm field rule, and it then runs out of Java heap.
+- Capacity itself is fine: every vertical cut between the field and U10 has room for 40–50 tracks on L4 and 11–34 on L1. The problem is the **escape**: which line changes layer where, in what order.
+- L3 under U10 and the whole corridor is solid +3V3. The only +1V1 split nearby is the arm leaving the BGA's bottom-left corner (x 30–32, y 33–39), clear of the L4 path.
+- The field's ball-free strip (x 29.4–33.6, between the field edge and ball column 1) holds only SDRAM fingers plus a few GND/+3V3 field vias near its corners.
+
+**Options** (each changes locked copper, so none is started):
+- **(1) Re-plan the escape — recommended.**
+  - a) Re-route the SDRAM nets' own fingers in the field's ball-free strip. Far-column nets drop to L4 there (one 0.45/0.2 in-field via each, the field rule). Near-column nets that are on L4 come up to L1. At the field edge, L1 then carries the near column + clock and L4 the far column. This touches only SDRAM nets' own locked copper.
+  - b) Clear an L1 corridor between the field and U10's near pins: move C72, R64, C81, R25, R21, R23, R29, R32, R53, R55; redo their dog-bone vias and the CCLK / INITN / CFG_1 / FLASH_IO0/3 routes.
+  - c) Re-place R51 / TP17 / R56 in line with the clock's lane and re-route SDRAM_CLK as one of the bus's L1 lines.
+  - Result: near column all L1 over solid L2 GND with **no vias** (the guide's rule for SDRAM); far column on L4 over the +3V3 plane with 2 vias each, the cost Block 4 already accepted for that pin row.
+- **(2) All-L4 bus:** only (a), with every SDRAM line dropping to L4 in the strip and coming up beside its pin inside U10's body. Under the wall, L4 has only vias, so almost nothing else moves, and SDRAM_CLK stays as routed. Cost: against the guide ("keep SDRAM on L1 over L2"); every line gets 2 vias and returns through L3 +3V3, so every via needs a GND–3V3 cap nearby for the return current to jump planes.
+- **(3) Only clear the wall (b + c), keep the fingers.** Least change to the fan-out, but unproven: on the cleared copy both routers still failed, because 25 L1 fingers at 0.4 pitch still have to sort themselves out and find via room outside the field.
+
 ---
 
 ## Sources

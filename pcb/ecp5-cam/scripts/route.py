@@ -51,6 +51,14 @@ class NetRouter:
         self.clr_sig = None
         self.relax_extra = set()     # per route: nets the caller exempts from clr_sig too (e.g. the same clock's chain)
         self.waive = None            # per route: cells where the caller waives clr_sig (a documented narrow lane)
+        # per route: nets this route keeps hot_clr (instead of clr) away from, outside the field. The reverse of
+        # clr_sig: a SIGNAL route (SDRAM) keeping the dru's 0.3 mm 'Clock spacing' from Clock-class copper.
+        self.hot, self.hot_clr = set(), None
+        # per route: track raster margin. MARGIN (0.03) keeps off-grid geometry safe, but it also forbids running
+        # at exactly 0.2 mm beside another 0.2 mm track, i.e. the 0.4 mm pitch the BGA fan-out ends at. A bus that
+        # leaves those fingers on the 0.05 grid (sdram.py) passes margin=-0.001: on-grid distances are exact on the
+        # raster, and DRC checks the rest.
+        self.margin = MARGIN
         self.esc = None              # per piece: cells where clr_sig is waived (fallback escape region, see route)
         # the fan-out band just outside the field (finger ends, dog-bone vias): 0.8 mm pitch, no room for 0.3 mm
         self.band = ~self.infield & (ndimage.distance_transform_edt(~self.infield) * G <= ESC_BAND)
@@ -87,12 +95,18 @@ class NetRouter:
                 d = np.where(self.infield, d, np.minimum(d, np.where(waive | pin_esc, ds, ds - extra)))
             else:
                 dvia[L] = d
+            if self.hot and self.hot_clr:
+                hm = np.isin(self.R.occ[L], list(self.hot)) & (self.R.occ[L] != net)
+                if hm.any():
+                    dh = ndimage.distance_transform_edt(~hm) * G - (self.hot_clr - clr)
+                    d = np.where(self.infield, d, np.minimum(d, dh))
+                    dvia[L] = np.where(self.infield, dvia[L], np.minimum(dvia[L], dh))
             if L == L1 and l1_block is not None:
                 d = np.where(l1_block, 0.0, d)
             dist[L] = d
             # full width everywhere; the narrower wmin only within NECK mm of one of the net's own pads
             # ("never neck a power track", pcb/CLAUDE.md: it may only narrow where it enters a pad)
-            u = (d > (wmax or wmin) / 2 + clr + MARGIN) | ((d > wmin / 2 + clr + MARGIN) & near_pad)
+            u = (d > (wmax or wmin) / 2 + clr + self.margin) | ((d > wmin / 2 + clr + self.margin) & near_pad)
             fu = d > 0.05 + 0.10 + MARGIN          # 0.10 / 0.10 in the field
             ok[L] = np.where(self.infield, fu & field_ok.get(L, False), u)
         # via sites: copper room on both layers + 0.5 mm hole-to-hole from every hole (own net too)
@@ -225,7 +239,16 @@ class NetRouter:
                     emitted += self.route(netname, wmax, wmin, clr, via_cost, layer_cost, field_ok, l1_block,
                                           failed, max_iter, log, step, _retry=False)
                 return emitted
-            target = {L: (comp[L] == root)[::S, ::S] for L in LAYERS}
+            # target = the root copper shrunk by 0.1 mm (2 raster cells), so a track ends INSIDE it, overlapping by at
+            # least 0.1 mm plus its own half-width. On the raw raster the 3x3 labelling counts copper that only touches
+            # (0 mm overlap) as joined, and KiCad doesn't: FT_OSCI -> Y1.3 was left open that way. Thin root copper
+            # (0.10 mm field fingers) vanishes under the erosion, so it stays a target as it is.
+            target = {}
+            for L in LAYERS:
+                rm = comp[L] == root
+                er = ndimage.binary_erosion(rm, iterations=2)
+                thin = rm & ~ndimage.binary_dilation(er, iterations=2)
+                target[L] = (er | thin)[::S, ::S]
             # nearest unconnected piece first; start from every cell of that piece (it may already have tracks)
             tcells = np.argwhere(target[L1] | target[L4])
             x, y, c = min(todo, key=lambda t: np.min(np.hypot(tcells[:, 1] * G * S - t[0], tcells[:, 0] * G * S - t[1])))
@@ -316,7 +339,7 @@ class NetRouter:
             for pc in pieces:
                 dmin = min(dist[L][ri, rj] for (_, _, _, ri, rj) in pc)
                 inf = any(self.infield[ri, rj] for (_, _, _, ri, rj) in pc)
-                w = 0.1 if inf else max(wmin, min(wmax, math.floor((dmin - clr - MARGIN) * 2 / 0.05) * 0.05))
+                w = 0.1 if inf else max(wmin, min(wmax, math.floor((dmin - clr - max(self.margin, 0.0)) * 2 / 0.05 + 1e-6) * 0.05))
                 seg = [(pc[0][1], pc[0][2]), (pc[-1][1], pc[-1][2])]
                 self.R.add_track(L, seg, w, net); out.append((L, seg, w))
 

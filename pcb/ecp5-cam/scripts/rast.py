@@ -109,14 +109,33 @@ class Raster:
     def paint_seg(self, layer, x0, y0, x1, y1, r, net):
         self.paint(layer, self.seg_mask(x0, y0, x1, y1, r), net)
 
-    def add_pad(self, p):
+    def pad_mask(self, p, layer):
+        """The pad's real copper (circle, oval, rounded rect...) as a window mask. Until 2026-12-16 every pad was
+        painted as its bounding box: on a round pad the router then ended tracks in the box corner, outside the
+        copper, and five clock joins (J3.7, J3.8, TP10, TP11, Y1.3) were left open without DRC errors."""
+        from PIL import Image, ImageDraw
         bb = p.GetBoundingBox()
         x0, y0, x1, y1 = tomm(bb.GetLeft()) - OX, tomm(bb.GetTop()) - OY, tomm(bb.GetRight()) - OX, tomm(bb.GetBottom()) - OY
+        i0, i1, j0, j1 = self._win(x0, y0, x1, y1)
+        if i1 <= i0 or j1 <= j0:
+            return (i0, i1, j0, j1), np.zeros((0, 0), bool)
+        ps = pcbnew.SHAPE_POLY_SET()
+        p.TransformShapeToPolygon(ps, layer, 0, mm(0.002), pcbnew.ERROR_INSIDE)
+        im = Image.new('1', (j1 - j0, i1 - i0), 0); d = ImageDraw.Draw(im)
+        for k in range(ps.OutlineCount()):
+            o = ps.Outline(k)
+            d.polygon([((tomm(o.CPoint(n).x) - OX) / G - j0, (tomm(o.CPoint(n).y) - OY) / G - i0)
+                       for n in range(o.PointCount())], fill=1, outline=1)
+        return (i0, i1, j0, j1), np.array(im, bool)
+
+    def add_pad(self, p):
         layers = [L for L in (L1, L4) if p.IsOnLayer(L)]
         for L in layers:
-            self.paint(L, self.rect_mask(x0, y0, x1, y1), p.GetNetCode())
+            (i0, i1, j0, j1), m = wm = self.pad_mask(p, L)
+            if m.size == 0:
+                continue
+            self.paint(L, wm, p.GetNetCode())
             if p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD:
-                (i0, i1, j0, j1), m = self.rect_mask(x0, y0, x1, y1)
                 self.smd[L][i0:i1, j0:j1] |= m
         if p.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH):
             q = p.GetPosition(); ds = p.GetDrillSize()
