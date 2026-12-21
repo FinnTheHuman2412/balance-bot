@@ -1,0 +1,4 @@
+.kicad_models/
+__pycache__/
+out/renders/*.png
+.kicad_models.json

@@ -1,0 +1,3631 @@
+{
+ "source": "pcb/ecp5-cam/ecp5-cam.kicad_pcb",
+ "frame": {
+  "origin_kicad_mm": [
+   140.0,
+   130.0
+  ],
+  "X": "x_pcb - 140",
+  "Y": "130 - y_pcb (front = camera edge)",
+  "Z": "0 = board bottom face"
+ },
+ "board": {
+  "polygon": [
+   [
+    -40.0,
+    30.0
+   ],
+   [
+    40.0,
+    30.0
+   ],
+   [
+    40.0,
+    -30.0
+   ],
+   [
+    -40.0,
+    -30.0
+   ]
+  ],
+  "bbox": [
+   -40.0,
+   -30.0,
+   40.0,
+   30.0
+  ],
+  "corner_radius": 0.0,
+  "thickness": 1.6
+ },
+ "holes": [
+  {
+   "ref": "H1",
+   "X": -36.0,
+   "Y": 26.0,
+   "drill": 3.2,
+   "pad_d": 6.4,
+   "keepout_d": 6.987,
+   "value": "M3"
+  },
+  {
+   "ref": "H2",
+   "X": 36.0,
+   "Y": 26.0,
+   "drill": 3.2,
+   "pad_d": 6.4,
+   "keepout_d": 6.987,
+   "value": "M3"
+  },
+  {
+   "ref": "H3",
+   "X": -36.0,
+   "Y": -26.0,
+   "drill": 3.2,
+   "pad_d": 6.4,
+   "keepout_d": 6.987,
+   "value": "M3"
+  },
+  {
+   "ref": "H4",
+   "X": 36.0,
+   "Y": -26.0,
+   "drill": 3.2,
+   "pad_d": 6.4,
+   "keepout_d": 6.987,
+   "value": "M3"
+  },
+  {
+   "ref": "H5",
+   "X": -20.0,
+   "Y": 25.0,
+   "drill": 3.2,
+   "pad_d": 6.4,
+   "keepout_d": 6.987,
+   "value": "M3 camera bracket"
+  }
+ ],
+ "camera": {
+  "socket": {
+   "ref": "J3",
+   "fab_bbox": [
+    -12.14,
+    16.65,
+    10.82,
+    29.32
+   ],
+   "face_Y": 29.32,
+   "pin_x": [
+    -10.82,
+    9.5
+   ],
+   "row_Z": [
+    2.87,
+    5.41
+   ],
+   "pin1": {
+    "num": "1",
+    "X": 9.5,
+    "Y": 16.7,
+    "size": [
+     1.7,
+     1.7
+    ],
+    "drill": [
+     1.0,
+     1.0
+    ],
+    "tht": true
+   }
+  },
+  "module": {
+   "status": "ASSUMED - measure the real module (requirements.md D24)",
+   "stands": "up",
+   "pcb_w": 34.0,
+   "pcb_h": 34.0,
+   "pcb_t": 1.6,
+   "header_spacer": 2.5,
+   "header_row_to_edge": 1.5,
+   "back_parts_h": 1.2,
+   "lens_z_from_bottom": 17.0,
+   "lens_x_offset": 0.0,
+   "holder_base": 14.5,
+   "holder_base_h": 4.0,
+   "holder_tube_od": 14.0,
+   "holder_len": 11.0,
+   "lens_thread_d": 12.0,
+   "lens_body_d": 14.0,
+   "lens_exposed_thread": 2.0,
+   "lens_body_len": 9.0,
+   "focus_travel": 1.0,
+   "x_center": -0.66,
+   "pcb_back_Y": 31.82,
+   "pcb_front_Y": 33.42,
+   "z_bottom": 1.37,
+   "z_top": 35.37
+  },
+  "lens_axis": {
+   "origin": [
+    -0.66,
+    33.42,
+    18.37
+   ],
+   "direction": [
+    0,
+    1,
+    0
+   ],
+   "holder_front_Y": 44.42,
+   "lens_body_rear_Y": 46.42,
+   "lens_front_Y": 55.42
+  }
+ },
+ "usb_c": {
+  "ref": "J1",
+  "fab_bbox": [
+   14.48,
+   -29.7,
+   23.52,
+   -22.3
+  ],
+  "mouth_Y": -29.7,
+  "center_X": 19.0,
+  "shell_w": 9.04,
+  "shell_h": 3.26,
+  "z": [
+   1.6,
+   4.86
+  ],
+  "plug_overmold": [
+   12.4,
+   6.6
+  ],
+  "shield_tabs": [
+   {
+    "num": "S1",
+    "X": 14.68,
+    "Y": -22.87,
+    "size": [
+     1.0,
+     2.1
+    ],
+    "drill": [
+     0.6,
+     1.7
+    ],
+    "tht": true
+   },
+   {
+    "num": "S1",
+    "X": 14.68,
+    "Y": -27.05,
+    "size": [
+     1.0,
+     1.6
+    ],
+    "drill": [
+     0.6,
+     1.2
+    ],
+    "tht": true
+   },
+   {
+    "num": "S1",
+    "X": 23.32,
+    "Y": -22.87,
+    "size": [
+     1.0,
+     2.1
+    ],
+    "drill": [
+     0.6,
+     1.7
+    ],
+    "tht": true
+   },
+   {
+    "num": "S1",
+    "X": 23.32,
+    "Y": -27.05,
+    "size": [
+     1.0,
+     1.6
+    ],
+    "drill": [
+     0.6,
+     1.2
+    ],
+    "tht": true
+   }
+  ]
+ },
+ "jtag": {
+  "ref": "J2",
+  "label": "JTAG 1x6",
+  "value": "JTAG",
+  "outline": [
+   -8.47,
+   -25.87,
+   -5.93,
+   -10.63
+  ],
+  "mating": "+Z",
+  "courtyard": [
+   -9.015,
+   -26.415,
+   -5.385,
+   -10.085
+  ]
+ },
+ "jumpers": [
+  {
+   "ref": "JP1",
+   "label": "TCK_GATE jumper 1x3",
+   "value": "TCK_GATE",
+   "outline": [
+    -4.57,
+    -28.84,
+    -2.03,
+    -21.22
+   ],
+   "mating": "+Z",
+   "courtyard": [
+    -5.115,
+    -29.385,
+    -1.485,
+    -20.675
+   ]
+  }
+ ],
+ "robot_link": {
+  "ref": "J6",
+  "label": "Robot link 2x5",
+  "value": "Robot_link",
+  "outline": [
+   26.58,
+   -28.93,
+   31.66,
+   -16.23
+  ],
+  "mating": "+Z",
+  "courtyard": [
+   26.035,
+   -29.475,
+   32.215,
+   -15.685
+  ]
+ },
+ "pmods": [
+  {
+   "ref": "J4",
+   "label": "Pmod A",
+   "fab_bbox": [
+    26.85,
+    6.53,
+    39.52,
+    21.87
+   ],
+   "face_X": 39.52,
+   "Y": [
+    6.58,
+    21.82
+   ],
+   "Z": [
+    1.6,
+    6.68
+   ],
+   "mating": "+X"
+  },
+  {
+   "ref": "J5",
+   "label": "Pmod B",
+   "fab_bbox": [
+    26.85,
+    -14.97,
+    39.52,
+    0.37
+   ],
+   "face_X": 39.52,
+   "Y": [
+    -14.92,
+    0.32
+   ],
+   "Z": [
+    1.6,
+    6.68
+   ],
+   "mating": "+X"
+  }
+ ],
+ "buttons": [
+  {
+   "ref": "SW1",
+   "label": "PROGRAMN",
+   "X": 21.5,
+   "Y": 19.5,
+   "body": [
+    16.902,
+    16.2,
+    24.1,
+    22.8
+   ],
+   "top_Z": 3.1,
+   "actuator_d": 3.5,
+   "travel": 0.25
+  },
+  {
+   "ref": "SW2",
+   "label": "BTN_USER",
+   "X": 15.0,
+   "Y": 19.5,
+   "body": [
+    10.402,
+    16.2,
+    17.6,
+    22.8
+   ],
+   "top_Z": 3.1,
+   "actuator_d": 3.5,
+   "travel": 0.25
+  }
+ ],
+ "leds": [
+  {
+   "ref": "D10",
+   "value": "RED",
+   "role": "user",
+   "X": 26.0,
+   "Y": 27.8,
+   "top_Z": 2.4
+  },
+  {
+   "ref": "D4",
+   "value": "RED PWR",
+   "role": "power",
+   "X": 15.0,
+   "Y": 27.8,
+   "top_Z": 2.4
+  },
+  {
+   "ref": "D5",
+   "value": "YELLOW DONE",
+   "role": "done",
+   "X": 17.2,
+   "Y": 27.8,
+   "top_Z": 2.4
+  },
+  {
+   "ref": "D7",
+   "value": "RED",
+   "role": "user",
+   "X": 19.4,
+   "Y": 27.8,
+   "top_Z": 2.4
+  },
+  {
+   "ref": "D8",
+   "value": "RED",
+   "role": "user",
+   "X": 21.6,
+   "Y": 27.8,
+   "top_Z": 2.4
+  },
+  {
+   "ref": "D9",
+   "value": "RED",
+   "role": "user",
+   "X": 23.8,
+   "Y": 27.8,
+   "top_Z": 2.4
+  }
+ ],
+ "ecp5": {
+  "ref": "U5",
+  "body": [
+   -7.05,
+   -5.05,
+   7.05,
+   9.05
+  ],
+  "top_Z": 3.3
+ },
+ "parts": [
+  {
+   "ref": "U6",
+   "value": "W25Q128JVSIQ",
+   "fp": "SOIC-8_5.3x5.3mm_P1.27mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -17.945,
+    -12.695,
+    -12.055,
+    -3.305
+   ]
+  },
+  {
+   "ref": "U11",
+   "value": "74LVC1G34GW",
+   "fp": "SOT-353_SC-70-5",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    11.985,
+    5.205,
+    14.575,
+    8.895
+   ]
+  },
+  {
+   "ref": "U10",
+   "value": "W9825G6KH-6",
+   "fp": "TSOP-II-54_22.2x10.16mm_P0.8mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -31.805,
+    -9.905,
+    -18.195,
+    12.905
+   ]
+  },
+  {
+   "ref": "R35",
+   "value": "4.7k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -6.355,
+    -28.705,
+    -5.325,
+    -26.755
+   ]
+  },
+  {
+   "ref": "C114",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -31.885,
+    -11.085,
+    -29.975,
+    -10.075
+   ]
+  },
+  {
+   "ref": "R12",
+   "value": "1M",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    6.344,
+    -27.592,
+    7.374,
+    -25.642
+   ]
+  },
+  {
+   "ref": "J6",
+   "value": "Robot_link",
+   "fp": "PinHeader_2x05_P2.54mm_Vertical",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    26.035,
+    -29.475,
+    32.215,
+    -15.685
+   ]
+  },
+  {
+   "ref": "H3",
+   "value": "M3",
+   "fp": "MountingHole_3.2mm_M3_Pad_Via",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -39.492,
+    -29.498,
+    -32.505,
+    -22.502
+   ]
+  },
+  {
+   "ref": "TP9",
+   "value": "TP_DONE",
+   "fp": "TestPoint_Pad_D1.5mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    20.462,
+    12.154,
+    23.055,
+    14.746
+   ]
+  },
+  {
+   "ref": "U12",
+   "value": "74LVC2G34GW",
+   "fp": "SOT-363_SC-70-6",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -14.785,
+    9.405,
+    -12.195,
+    13.095
+   ]
+  },
+  {
+   "ref": "C76",
+   "value": "10u",
+   "fp": "C_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    18.895,
+    1.585,
+    20.445,
+    4.635
+   ]
+  },
+  {
+   "ref": "R50",
+   "value": "10k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -11.475,
+    -28.72,
+    -9.525,
+    -27.69
+   ]
+  },
+  {
+   "ref": "R43",
+   "value": "12k 1%",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    18.23,
+    -7.325,
+    20.18,
+    -6.295
+   ]
+  },
+  {
+   "ref": "C103",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    2.145,
+    -25.955,
+    4.055,
+    -24.945
+   ]
+  },
+  {
+   "ref": "R48",
+   "value": "10k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -1.235,
+    -27.03,
+    -0.205,
+    -25.08
+   ]
+  },
+  {
+   "ref": "R81",
+   "value": "100R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    24.685,
+    -20.075,
+    25.715,
+    -18.125
+   ]
+  },
+  {
+   "ref": "FID1",
+   "value": "Fiducial",
+   "fp": "Fiducial_1mm_Mask2mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -31.298,
+    26.204,
+    -28.705,
+    28.796
+   ]
+  },
+  {
+   "ref": "J4",
+   "value": "Pmod_A",
+   "fp": "Pmod_Host_2x06_P2.54mm_Horizontal",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    25.055,
+    6.005,
+    39.995,
+    22.345
+   ]
+  },
+  {
+   "ref": "Y1",
+   "value": "12MHz 20pF",
+   "fp": "Crystal_SMD_3225-4Pin_3.2x2.5mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    9.805,
+    -29.445,
+    13.395,
+    -25.155
+   ]
+  },
+  {
+   "ref": "R52",
+   "value": "4.7k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -33.115,
+    -3.475,
+    -32.085,
+    -1.525
+   ]
+  },
+  {
+   "ref": "C8",
+   "value": "10u",
+   "fp": "C_0805_2012Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -18.757,
+    -20.125,
+    -15.267,
+    -18.075
+   ]
+  },
+  {
+   "ref": "TP19",
+   "value": "UART_RXD",
+   "fp": "TestPoint_Pad_D1.5mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    18.132,
+    -5.506,
+    20.725,
+    -2.914
+   ]
+  },
+  {
+   "ref": "R87",
+   "value": "1k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    21.085,
+    23.825,
+    22.115,
+    25.775
+   ]
+  },
+  {
+   "ref": "C72",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -12.235,
+    5.235,
+    -11.225,
+    7.145
+   ]
+  },
+  {
+   "ref": "C10",
+   "value": "100p DNP",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": true,
+   "courtyard": [
+    -19.267,
+    -14.605,
+    -17.358,
+    -13.595
+   ]
+  },
+  {
+   "ref": "R71",
+   "value": "0R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -10.875,
+    13.085,
+    -8.925,
+    14.115
+   ]
+  },
+  {
+   "ref": "TP4",
+   "value": "TP_2V5",
+   "fp": "TestPoint_Pad_D1.5mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    20.532,
+    4.604,
+    23.125,
+    7.196
+   ]
+  },
+  {
+   "ref": "R2",
+   "value": "5.1k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    20.085,
+    -19.975,
+    21.115,
+    -18.025
+   ]
+  },
+  {
+   "ref": "X1",
+   "value": "25MHz OT322525MJBA4SL",
+   "fp": "Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    12.455,
+    9.205,
+    16.745,
+    12.795
+   ]
+  },
+  {
+   "ref": "R40",
+   "value": "33R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    14.275,
+    -14.915,
+    16.225,
+    -13.885
+   ]
+  },
+  {
+   "ref": "R32",
+   "value": "10k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -17.83,
+    -1.007,
+    -16.8,
+    0.942
+   ]
+  },
+  {
+   "ref": "C42",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    16.185,
+    13.32,
+    17.195,
+    15.23
+   ]
+  },
+  {
+   "ref": "R41",
+   "value": "33R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    14.275,
+    -13.715,
+    16.225,
+    -12.685
+   ]
+  },
+  {
+   "ref": "C4",
+   "value": "100p DNP",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": true,
+   "courtyard": [
+    -34.267,
+    -14.605,
+    -32.358,
+    -13.595
+   ]
+  },
+  {
+   "ref": "C73",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -7.755,
+    10.145,
+    -5.845,
+    11.155
+   ]
+  },
+  {
+   "ref": "D9",
+   "value": "RED",
+   "fp": "LED_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    23.025,
+    26.275,
+    24.575,
+    29.325
+   ]
+  },
+  {
+   "ref": "D7",
+   "value": "RED",
+   "fp": "LED_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    18.625,
+    26.275,
+    20.175,
+    29.325
+   ]
+  },
+  {
+   "ref": "C96",
+   "value": "4.7u",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    12.445,
+    -16.255,
+    14.355,
+    -15.245
+   ]
+  },
+  {
+   "ref": "R37",
+   "value": "33R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    13.965,
+    13.15,
+    15.915,
+    14.18
+   ]
+  },
+  {
+   "ref": "U9",
+   "value": "USBLC6-2SC6",
+   "fp": "SOT-23-6",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    15.005,
+    -19.995,
+    19.195,
+    -16.505
+   ]
+  },
+  {
+   "ref": "C113",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -33.005,
+    0.545,
+    -31.995,
+    2.455
+   ]
+  },
+  {
+   "ref": "R82",
+   "value": "100R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    24.685,
+    -22.175,
+    25.715,
+    -20.225
+   ]
+  },
+  {
+   "ref": "C74",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    9.645,
+    11.885,
+    11.555,
+    12.895
+   ]
+  },
+  {
+   "ref": "FB1",
+   "value": "120R@100MHz",
+   "fp": "L_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    14.295,
+    -3.165,
+    15.845,
+    -0.115
+   ]
+  },
+  {
+   "ref": "R22",
+   "value": "1k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    14.455,
+    -4.525,
+    16.405,
+    -3.495
+   ]
+  },
+  {
+   "ref": "D6",
+   "value": "SMF5.0A",
+   "fp": "D_SOD-123F",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    20.645,
+    -10.175,
+    23.035,
+    -5.685
+   ]
+  },
+  {
+   "ref": "C62",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    8.065,
+    -5.915,
+    9.075,
+    -4.005
+   ]
+  },
+  {
+   "ref": "H4",
+   "value": "M3",
+   "fp": "MountingHole_3.2mm_M3_Pad_Via",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    32.508,
+    -29.498,
+    39.495,
+    -22.502
+   ]
+  },
+  {
+   "ref": "C93",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    12.445,
+    -20.505,
+    14.355,
+    -19.495
+   ]
+  },
+  {
+   "ref": "C130",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    25.215,
+    4.835,
+    27.125,
+    5.845
+   ]
+  },
+  {
+   "ref": "H5",
+   "value": "M3 camera bracket",
+   "fp": "MountingHole_3.2mm_M3_Pad_Via",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -23.492,
+    21.502,
+    -16.505,
+    28.498
+   ]
+  },
+  {
+   "ref": "C120",
+   "value": "10u",
+   "fp": "C_0805_2012Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    14.845,
+    5.425,
+    16.895,
+    8.915
+   ]
+  },
+  {
+   "ref": "J5",
+   "value": "Pmod_B",
+   "fp": "Pmod_Host_2x06_P2.54mm_Horizontal",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    25.055,
+    -15.495,
+    39.995,
+    0.845
+   ]
+  },
+  {
+   "ref": "C51",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    6.245,
+    -7.505,
+    8.155,
+    -6.495
+   ]
+  },
+  {
+   "ref": "C12",
+   "value": "1u",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -16.752,
+    11.135,
+    -15.743,
+    13.045
+   ]
+  },
+  {
+   "ref": "FID2",
+   "value": "Fiducial",
+   "fp": "Fiducial_1mm_Mask2mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -38.798,
+    -20.296,
+    -36.205,
+    -17.704
+   ]
+  },
+  {
+   "ref": "R56",
+   "value": "0R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": true,
+   "courtyard": [
+    -13.195,
+    1.405,
+    -12.165,
+    3.355
+   ]
+  },
+  {
+   "ref": "C40",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -17.6,
+    -3.148,
+    -16.59,
+    -1.238
+   ]
+  },
+  {
+   "ref": "R74",
+   "value": "0R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    4.675,
+    13.675,
+    6.625,
+    14.705
+   ]
+  },
+  {
+   "ref": "R97",
+   "value": "10k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -11.57,
+    -14.635,
+    -10.54,
+    -12.685
+   ]
+  },
+  {
+   "ref": "TP3",
+   "value": "TP_1V1",
+   "fp": "TestPoint_Pad_D1.5mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -22.51,
+    -24.396,
+    -19.918,
+    -21.804
+   ]
+  },
+  {
+   "ref": "R10",
+   "value": "4.7k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    23.275,
+    23.555,
+    24.305,
+    25.505
+   ]
+  },
+  {
+   "ref": "R47",
+   "value": "10k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    1.005,
+    -29.02,
+    2.955,
+    -27.99
+   ]
+  },
+  {
+   "ref": "D2",
+   "value": "SS34",
+   "fp": "D_SMA",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    16.825,
+    -14.625,
+    20.415,
+    -7.535
+   ]
+  },
+  {
+   "ref": "D5",
+   "value": "YELLOW DONE",
+   "fp": "LED_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    16.425,
+    26.275,
+    17.975,
+    29.325
+   ]
+  },
+  {
+   "ref": "R80",
+   "value": "100R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    24.685,
+    -17.975,
+    25.715,
+    -16.025
+   ]
+  },
+  {
+   "ref": "R5",
+   "value": "100k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -31.263,
+    -12.515,
+    -29.312,
+    -11.485
+   ]
+  },
+  {
+   "ref": "C91",
+   "value": "30p",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    8.53,
+    -27.89,
+    9.54,
+    -25.98
+   ]
+  },
+  {
+   "ref": "R53",
+   "value": "4.7k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -16.815,
+    1.095,
+    -15.785,
+    3.045
+   ]
+  },
+  {
+   "ref": "R78",
+   "value": "0R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    11.485,
+    13.405,
+    12.515,
+    15.355
+   ]
+  },
+  {
+   "ref": "C13",
+   "value": "4.7n 50V",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    7.379,
+    -28.325,
+    8.389,
+    -26.415
+   ]
+  },
+  {
+   "ref": "R31",
+   "value": "10k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -20.26,
+    -11.243,
+    -18.31,
+    -10.213
+   ]
+  },
+  {
+   "ref": "C101",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    15.545,
+    -9.43,
+    16.555,
+    -7.52
+   ]
+  },
+  {
+   "ref": "C111",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -33.005,
+    10.845,
+    -31.995,
+    12.755
+   ]
+  },
+  {
+   "ref": "R100",
+   "value": "0R DNP",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": true,
+   "courtyard": [
+    23.792,
+    -11.636,
+    24.822,
+    -9.686
+   ]
+  },
+  {
+   "ref": "C50",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -6.265,
+    -8.605,
+    -5.255,
+    -6.695
+   ]
+  },
+  {
+   "ref": "C115",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -18.005,
+    2.145,
+    -16.995,
+    4.055
+   ]
+  },
+  {
+   "ref": "C2",
+   "value": "10u",
+   "fp": "C_0805_2012Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -33.757,
+    -20.125,
+    -30.267,
+    -18.075
+   ]
+  },
+  {
+   "ref": "TP2",
+   "value": "TP_3V3",
+   "fp": "TestPoint_Pad_D1.5mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -30.01,
+    -24.396,
+    -27.418,
+    -21.804
+   ]
+  },
+  {
+   "ref": "R46",
+   "value": "10k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -27.025,
+    -29.492,
+    -25.995,
+    -27.542
+   ]
+  },
+  {
+   "ref": "C11",
+   "value": "1u",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -15.338,
+    16.905,
+    -13.427,
+    17.915
+   ]
+  },
+  {
+   "ref": "R86",
+   "value": "1k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    18.885,
+    23.825,
+    19.915,
+    25.775
+   ]
+  },
+  {
+   "ref": "U1",
+   "value": "TLV62569PDRL 3V3",
+   "fp": "SOT-563",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -32.245,
+    -17.495,
+    -29.755,
+    -15.505
+   ]
+  },
+  {
+   "ref": "FB5",
+   "value": "600R@100MHz",
+   "fp": "L_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    18.295,
+    6.865,
+    19.845,
+    9.915
+   ]
+  },
+  {
+   "ref": "C117",
+   "value": "10u",
+   "fp": "C_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -32.855,
+    14.275,
+    -29.805,
+    15.825
+   ]
+  },
+  {
+   "ref": "R88",
+   "value": "1k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    26.975,
+    26.405,
+    28.005,
+    28.355
+   ]
+  },
+  {
+   "ref": "TP5",
+   "value": "TP_2V8",
+   "fp": "TestPoint_Pad_D1.5mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -17.548,
+    7.704,
+    -14.955,
+    10.296
+   ]
+  },
+  {
+   "ref": "C63",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -8.295,
+    -8.595,
+    -7.285,
+    -6.685
+   ]
+  },
+  {
+   "ref": "R8",
+   "value": "15k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -17.178,
+    -15.075,
+    -16.148,
+    -13.125
+   ]
+  },
+  {
+   "ref": "C64",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    14.215,
+    -6.995,
+    15.225,
+    -5.085
+   ]
+  },
+  {
+   "ref": "TP1",
+   "value": "TP_5V",
+   "fp": "TestPoint_Pad_D1.5mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -17.718,
+    -28.176,
+    -15.125,
+    -25.584
+   ]
+  },
+  {
+   "ref": "R34",
+   "value": "4.7k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -8.555,
+    -27.635,
+    -6.605,
+    -26.605
+   ]
+  },
+  {
+   "ref": "C71",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -10.525,
+    8.215,
+    -9.515,
+    10.125
+   ]
+  },
+  {
+   "ref": "R44",
+   "value": "1k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    23.2,
+    -9.685,
+    24.23,
+    -7.735
+   ]
+  },
+  {
+   "ref": "R36",
+   "value": "4.7k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -9.145,
+    -28.825,
+    -7.195,
+    -27.795
+   ]
+  },
+  {
+   "ref": "L3",
+   "value": "2.2u",
+   "fp": "L_1008_2520Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -14.547,
+    -17.665,
+    -11.757,
+    -13.675
+   ]
+  },
+  {
+   "ref": "C69",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    5.395,
+    10.185,
+    7.305,
+    11.195
+   ]
+  },
+  {
+   "ref": "R55",
+   "value": "4.7k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -15.625,
+    2.015,
+    -14.595,
+    3.965
+   ]
+  },
+  {
+   "ref": "R7",
+   "value": "18k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -23.348,
+    -14.895,
+    -22.318,
+    -12.945
+   ]
+  },
+  {
+   "ref": "R33",
+   "value": "4.7k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -10.225,
+    -27.415,
+    -9.195,
+    -25.465
+   ]
+  },
+  {
+   "ref": "H2",
+   "value": "M3",
+   "fp": "MountingHole_3.2mm_M3_Pad_Via",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    32.508,
+    22.502,
+    39.495,
+    29.498
+   ]
+  },
+  {
+   "ref": "R66",
+   "value": "2.2k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    11.525,
+    26.045,
+    12.555,
+    27.995
+   ]
+  },
+  {
+   "ref": "C1",
+   "value": "22u",
+   "fp": "C_0805_2012Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -14.745,
+    -27.525,
+    -11.255,
+    -25.475
+   ]
+  },
+  {
+   "ref": "R63",
+   "value": "2.2k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -13.995,
+    8.067,
+    -12.045,
+    9.097
+   ]
+  },
+  {
+   "ref": "C95",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    12.445,
+    -17.705,
+    14.355,
+    -16.695
+   ]
+  },
+  {
+   "ref": "C70",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -10.435,
+    -4.655,
+    -8.525,
+    -3.645
+   ]
+  },
+  {
+   "ref": "U3",
+   "value": "TLV62569PDRL 2V5",
+   "fp": "SOT-563",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -17.245,
+    -17.495,
+    -14.755,
+    -15.505
+   ]
+  },
+  {
+   "ref": "C57",
+   "value": "10u",
+   "fp": "C_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    20.475,
+    1.475,
+    22.025,
+    4.525
+   ]
+  },
+  {
+   "ref": "R77",
+   "value": "0R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    9.225,
+    13.675,
+    11.175,
+    14.705
+   ]
+  },
+  {
+   "ref": "J2",
+   "value": "JTAG",
+   "fp": "PinHeader_1x06_P2.54mm_Vertical",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -9.015,
+    -26.415,
+    -5.385,
+    -10.085
+   ]
+  },
+  {
+   "ref": "R95",
+   "value": "10k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -10.415,
+    -16.775,
+    -9.385,
+    -14.825
+   ]
+  },
+  {
+   "ref": "R27",
+   "value": "1k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    16.685,
+    23.825,
+    17.715,
+    25.775
+   ]
+  },
+  {
+   "ref": "TP7",
+   "value": "TP_PROGRAMN",
+   "fp": "TestPoint_Pad_D1.5mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    17.702,
+    12.924,
+    20.295,
+    15.516
+   ]
+  },
+  {
+   "ref": "C66",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -10.525,
+    -8.595,
+    -9.515,
+    -6.685
+   ]
+  },
+  {
+   "ref": "R83",
+   "value": "100R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    24.685,
+    -24.525,
+    25.715,
+    -22.575
+   ]
+  },
+  {
+   "ref": "C112",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -33.005,
+    4.545,
+    -31.995,
+    6.455
+   ]
+  },
+  {
+   "ref": "TP18",
+   "value": "UART_TXD",
+   "fp": "TestPoint_Pad_D1.5mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    15.342,
+    -7.346,
+    17.935,
+    -4.754
+   ]
+  },
+  {
+   "ref": "C41",
+   "value": "1u",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    17.085,
+    7.67,
+    18.095,
+    9.58
+   ]
+  },
+  {
+   "ref": "R84",
+   "value": "100R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    24.685,
+    -26.625,
+    25.715,
+    -24.675
+   ]
+  },
+  {
+   "ref": "C3",
+   "value": "22u",
+   "fp": "C_0805_2012Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -29.737,
+    -21.445,
+    -27.688,
+    -17.955
+   ]
+  },
+  {
+   "ref": "D10",
+   "value": "RED",
+   "fp": "LED_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    25.225,
+    26.275,
+    26.775,
+    29.325
+   ]
+  },
+  {
+   "ref": "FB4",
+   "value": "600R@100MHz",
+   "fp": "L_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    16.575,
+    -16.175,
+    19.625,
+    -14.625
+   ]
+  },
+  {
+   "ref": "D1",
+   "value": "SS34",
+   "fp": "D_SMA",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -16.435,
+    -25.265,
+    -9.345,
+    -21.675
+   ]
+  },
+  {
+   "ref": "C110",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -31.885,
+    13.075,
+    -29.975,
+    14.085
+   ]
+  },
+  {
+   "ref": "TP14",
+   "value": "VSYNC",
+   "fp": "TestPoint_Pad_D1.5mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -29.198,
+    16.354,
+    -26.605,
+    18.946
+   ]
+  },
+  {
+   "ref": "R76",
+   "value": "0R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    6.965,
+    13.675,
+    8.915,
+    14.705
+   ]
+  },
+  {
+   "ref": "R30",
+   "value": "10k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -20.65,
+    -13.963,
+    -19.62,
+    -12.012
+   ]
+  },
+  {
+   "ref": "C68",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -9.505,
+    9.045,
+    -8.495,
+    10.955
+   ]
+  },
+  {
+   "ref": "H1",
+   "value": "M3",
+   "fp": "MountingHole_3.2mm_M3_Pad_Via",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -39.492,
+    22.502,
+    -32.505,
+    29.498
+   ]
+  },
+  {
+   "ref": "C55",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -9.505,
+    -7.955,
+    -8.495,
+    -6.045
+   ]
+  },
+  {
+   "ref": "D3",
+   "value": "SMF5.0A (TVS)",
+   "fp": "D_SOD-123F",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    21.305,
+    -14.845,
+    23.695,
+    -10.355
+   ]
+  },
+  {
+   "ref": "C78",
+   "value": "10u",
+   "fp": "C_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -16.305,
+    19.475,
+    -13.255,
+    21.025
+   ]
+  },
+  {
+   "ref": "R89",
+   "value": "1k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    28.785,
+    24.985,
+    29.815,
+    26.935
+   ]
+  },
+  {
+   "ref": "R25",
+   "value": "1k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -13.945,
+    3.625,
+    -11.995,
+    4.655
+   ]
+  },
+  {
+   "ref": "SW1",
+   "value": "PROGRAMN",
+   "fp": "SW_Push_1P1T_XKB_TS-1187A",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    18.655,
+    15.705,
+    24.345,
+    23.295
+   ]
+  },
+  {
+   "ref": "D4",
+   "value": "RED PWR",
+   "fp": "LED_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    14.225,
+    26.275,
+    15.775,
+    29.325
+   ]
+  },
+  {
+   "ref": "U7",
+   "value": "FT2232HL",
+   "fp": "LQFP-64_10x10mm_P0.5mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -1.245,
+    -24.745,
+    12.245,
+    -11.255
+   ]
+  },
+  {
+   "ref": "R60",
+   "value": "68R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    2.445,
+    13.465,
+    4.395,
+    14.495
+   ]
+  },
+  {
+   "ref": "R65",
+   "value": "2.2k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    12.655,
+    23.815,
+    13.685,
+    25.765
+   ]
+  },
+  {
+   "ref": "C121",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    14.045,
+    14.495,
+    15.955,
+    15.505
+   ]
+  },
+  {
+   "ref": "R79",
+   "value": "0R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    12.755,
+    13.405,
+    13.785,
+    15.355
+   ]
+  },
+  {
+   "ref": "R54",
+   "value": "4.7k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -34.205,
+    -0.695,
+    -32.255,
+    0.335
+   ]
+  },
+  {
+   "ref": "Q1",
+   "value": "2N7002",
+   "fp": "SOT-23",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    24.655,
+    22.635,
+    28.605,
+    26.125
+   ]
+  },
+  {
+   "ref": "R70",
+   "value": "0R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -8.635,
+    13.085,
+    -6.685,
+    14.115
+   ]
+  },
+  {
+   "ref": "JP1",
+   "value": "TCK_GATE",
+   "fp": "PinHeader_1x03_P2.54mm_Vertical",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -5.115,
+    -29.385,
+    -1.485,
+    -20.675
+   ]
+  },
+  {
+   "ref": "C65",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    10.615,
+    8.545,
+    11.625,
+    10.455
+   ]
+  },
+  {
+   "ref": "C75",
+   "value": "10u",
+   "fp": "C_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    19.925,
+    7.475,
+    21.475,
+    10.525
+   ]
+  },
+  {
+   "ref": "R42",
+   "value": "33R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    14.275,
+    -12.515,
+    16.225,
+    -11.485
+   ]
+  },
+  {
+   "ref": "R90",
+   "value": "10k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    11.475,
+    23.485,
+    12.505,
+    25.435
+   ]
+  },
+  {
+   "ref": "R62",
+   "value": "100k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    15.375,
+    1.257,
+    16.405,
+    3.207
+   ]
+  },
+  {
+   "ref": "C61",
+   "value": "10u",
+   "fp": "C_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    15.895,
+    -2.975,
+    17.445,
+    0.075
+   ]
+  },
+  {
+   "ref": "C56",
+   "value": "10u",
+   "fp": "C_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    4.975,
+    11.725,
+    8.025,
+    13.275
+   ]
+  },
+  {
+   "ref": "C116",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -17.955,
+    10.525,
+    -16.945,
+    12.435
+   ]
+  },
+  {
+   "ref": "C99",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -0.055,
+    -25.955,
+    1.855,
+    -24.945
+   ]
+  },
+  {
+   "ref": "C58",
+   "value": "10u",
+   "fp": "C_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    17.325,
+    0.475,
+    18.875,
+    3.525
+   ]
+  },
+  {
+   "ref": "TP15",
+   "value": "GND",
+   "fp": "TestPoint_Pad_D1.5mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -26.418,
+    16.424,
+    -23.825,
+    19.016
+   ]
+  },
+  {
+   "ref": "L2",
+   "value": "2.2u",
+   "fp": "L_1008_2520Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -21.978,
+    -17.695,
+    -17.987,
+    -14.905
+   ]
+  },
+  {
+   "ref": "C122",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    12.065,
+    3.953,
+    13.975,
+    4.963
+   ]
+  },
+  {
+   "ref": "FID3",
+   "value": "Fiducial",
+   "fp": "Fiducial_1mm_Mask2mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    36.202,
+    -21.796,
+    38.795,
+    -19.204
+   ]
+  },
+  {
+   "ref": "R99",
+   "value": "100R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    14.275,
+    -11.315,
+    16.225,
+    -10.285
+   ]
+  },
+  {
+   "ref": "R20",
+   "value": "1k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    12.005,
+    1.685,
+    13.035,
+    3.635
+   ]
+  },
+  {
+   "ref": "SW2",
+   "value": "BTN_USER",
+   "fp": "SW_Push_1P1T_XKB_TS-1187A",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    12.155,
+    15.705,
+    17.845,
+    23.295
+   ]
+  },
+  {
+   "ref": "F1",
+   "value": "1.1A hold",
+   "fp": "Fuse_1206_3216Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    21.325,
+    -19.825,
+    23.675,
+    -15.175
+   ]
+  },
+  {
+   "ref": "U2",
+   "value": "TLV62569PDRL 1V1",
+   "fp": "SOT-563",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -24.745,
+    -17.495,
+    -22.255,
+    -15.505
+   ]
+  },
+  {
+   "ref": "R1",
+   "value": "5.1k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    19.985,
+    -17.175,
+    21.015,
+    -15.225
+   ]
+  },
+  {
+   "ref": "C52",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    8.545,
+    6.865,
+    10.455,
+    7.875
+   ]
+  },
+  {
+   "ref": "U5",
+   "value": "LFE5U-25F-6BG256C",
+   "fp": "Lattice_caBGA-256_14x14mm_P0.8mm_NSMD0.36",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -8.045,
+    -6.045,
+    8.045,
+    10.045
+   ]
+  },
+  {
+   "ref": "R21",
+   "value": "10k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -13.175,
+    -3.015,
+    -12.145,
+    -1.065
+   ]
+  },
+  {
+   "ref": "TP8",
+   "value": "TP_INITN",
+   "fp": "TestPoint_Pad_D1.5mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    16.912,
+    10.164,
+    19.505,
+    12.756
+   ]
+  },
+  {
+   "ref": "R24",
+   "value": "4.7k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    13.235,
+    1.945,
+    15.185,
+    2.975
+   ]
+  },
+  {
+   "ref": "C105",
+   "value": "4.7u",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -3.355,
+    -20.505,
+    -1.445,
+    -19.495
+   ]
+  },
+  {
+   "ref": "J1",
+   "value": "USB-C (HRO TYPE-C-31-M-12)",
+   "fp": "USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    13.635,
+    -30.195,
+    24.365,
+    -20.685
+   ]
+  },
+  {
+   "ref": "C102",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -3.355,
+    -19.255,
+    -1.445,
+    -18.245
+   ]
+  },
+  {
+   "ref": "R28",
+   "value": "4.7k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -19.27,
+    -13.393,
+    -18.24,
+    -11.442
+   ]
+  },
+  {
+   "ref": "C67",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    14.645,
+    0.025,
+    16.555,
+    1.035
+   ]
+  },
+  {
+   "ref": "FB2",
+   "value": "600R@100MHz",
+   "fp": "L_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    14.245,
+    3.47,
+    17.295,
+    5.02
+   ]
+  },
+  {
+   "ref": "R98",
+   "value": "10k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -11.415,
+    -19.575,
+    -10.385,
+    -17.625
+   ]
+  },
+  {
+   "ref": "TP17",
+   "value": "SDRAM_CLK",
+   "fp": "TestPoint_Pad_D1.5mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -16.188,
+    -3.016,
+    -13.595,
+    -0.424
+   ]
+  },
+  {
+   "ref": "C123",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -18.725,
+    13.073,
+    -17.715,
+    14.983
+   ]
+  },
+  {
+   "ref": "C9",
+   "value": "22u",
+   "fp": "C_0805_2012Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -14.737,
+    -21.445,
+    -12.688,
+    -17.955
+   ]
+  },
+  {
+   "ref": "C6",
+   "value": "10u",
+   "fp": "C_0805_2012Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -22.237,
+    -21.445,
+    -20.188,
+    -17.955
+   ]
+  },
+  {
+   "ref": "C104",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    4.295,
+    -25.955,
+    6.205,
+    -24.945
+   ]
+  },
+  {
+   "ref": "R85",
+   "value": "100R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    24.685,
+    -28.725,
+    25.715,
+    -26.775
+   ]
+  },
+  {
+   "ref": "R29",
+   "value": "10k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -16.61,
+    -0.238,
+    -14.66,
+    0.792
+   ]
+  },
+  {
+   "ref": "C80",
+   "value": "22u",
+   "fp": "C_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -12.175,
+    9.575,
+    -10.625,
+    12.625
+   ]
+  },
+  {
+   "ref": "C53",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    9.115,
+    -5.715,
+    10.125,
+    -3.805
+   ]
+  },
+  {
+   "ref": "TP6",
+   "value": "TP_GND",
+   "fp": "TestPoint_Pad_D1.5mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -20.548,
+    -27.796,
+    -17.955,
+    -25.204
+   ]
+  },
+  {
+   "ref": "C94",
+   "value": "4.7u",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    14.645,
+    -16.505,
+    16.555,
+    -15.495
+   ]
+  },
+  {
+   "ref": "R92",
+   "value": "470",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -10.215,
+    -19.875,
+    -9.185,
+    -17.925
+   ]
+  },
+  {
+   "ref": "R64",
+   "value": "2.2k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -14.725,
+    6.797,
+    -12.775,
+    7.828
+   ]
+  },
+  {
+   "ref": "C59",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    2.245,
+    12.195,
+    4.155,
+    13.205
+   ]
+  },
+  {
+   "ref": "U8",
+   "value": "93LC56BT-I/OT",
+   "fp": "SOT-23-6",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -24.205,
+    -28.845,
+    -20.715,
+    -24.655
+   ]
+  },
+  {
+   "ref": "R51",
+   "value": "33R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -13.215,
+    -0.775,
+    -12.185,
+    1.175
+   ]
+  },
+  {
+   "ref": "R6",
+   "value": "15k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -24.678,
+    -15.075,
+    -23.648,
+    -13.125
+   ]
+  },
+  {
+   "ref": "R75",
+   "value": "0R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -13.045,
+    13.285,
+    -11.095,
+    14.315
+   ]
+  },
+  {
+   "ref": "C150",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -5.055,
+    -17.805,
+    -4.045,
+    -15.895
+   ]
+  },
+  {
+   "ref": "R49",
+   "value": "4.7k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -1.265,
+    -29.03,
+    0.685,
+    -28.0
+   ]
+  },
+  {
+   "ref": "C90",
+   "value": "30p",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    12.545,
+    -24.655,
+    13.555,
+    -22.745
+   ]
+  },
+  {
+   "ref": "C92",
+   "value": "4.7u",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    3.045,
+    -27.305,
+    4.955,
+    -26.295
+   ]
+  },
+  {
+   "ref": "C81",
+   "value": "22u",
+   "fp": "C_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -15.815,
+    4.665,
+    -12.765,
+    6.215
+   ]
+  },
+  {
+   "ref": "U4",
+   "value": "XC6206P282MR",
+   "fp": "SOT-23",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -17.475,
+    13.255,
+    -13.525,
+    16.745
+   ]
+  },
+  {
+   "ref": "R11",
+   "value": "1k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    14.485,
+    23.825,
+    15.515,
+    25.775
+   ]
+  },
+  {
+   "ref": "R45",
+   "value": "2.2k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -25.585,
+    -29.352,
+    -24.555,
+    -27.403
+   ]
+  },
+  {
+   "ref": "R93",
+   "value": "2.2k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -11.175,
+    -21.115,
+    -9.225,
+    -20.085
+   ]
+  },
+  {
+   "ref": "R96",
+   "value": "10k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -11.605,
+    -17.295,
+    -10.575,
+    -15.345
+   ]
+  },
+  {
+   "ref": "R73",
+   "value": "0R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -3.885,
+    13.675,
+    -1.935,
+    14.705
+   ]
+  },
+  {
+   "ref": "R26",
+   "value": "33R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -10.275,
+    -13.425,
+    -9.245,
+    -11.475
+   ]
+  },
+  {
+   "ref": "R91",
+   "value": "0R DNP",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": true,
+   "courtyard": [
+    -5.105,
+    -19.965,
+    -4.075,
+    -18.015
+   ]
+  },
+  {
+   "ref": "C54",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    8.495,
+    9.045,
+    9.505,
+    10.955
+   ]
+  },
+  {
+   "ref": "R4",
+   "value": "3.3k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -30.848,
+    -14.895,
+    -29.818,
+    -12.945
+   ]
+  },
+  {
+   "ref": "C106",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -3.54,
+    -18.065,
+    -1.63,
+    -17.055
+   ]
+  },
+  {
+   "ref": "C79",
+   "value": "10u",
+   "fp": "C_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -20.275,
+    18.905,
+    -17.225,
+    20.455
+   ]
+  },
+  {
+   "ref": "R23",
+   "value": "4.7k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -14.475,
+    -0.095,
+    -13.445,
+    1.855
+   ]
+  },
+  {
+   "ref": "C7",
+   "value": "100p DNP",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": true,
+   "courtyard": [
+    -26.767,
+    -14.605,
+    -24.858,
+    -13.595
+   ]
+  },
+  {
+   "ref": "C97",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    7.645,
+    -25.955,
+    9.555,
+    -24.945
+   ]
+  },
+  {
+   "ref": "C131",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    23.895,
+    -14.965,
+    24.905,
+    -13.055
+   ]
+  },
+  {
+   "ref": "C60",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -2.705,
+    -9.755,
+    -1.695,
+    -7.845
+   ]
+  },
+  {
+   "ref": "R9",
+   "value": "4.7k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -15.848,
+    -14.895,
+    -14.818,
+    -12.945
+   ]
+  },
+  {
+   "ref": "FB3",
+   "value": "600R@100MHz",
+   "fp": "L_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    3.2,
+    -28.975,
+    6.25,
+    -27.425
+   ]
+  },
+  {
+   "ref": "C100",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    14.285,
+    -10.03,
+    15.295,
+    -8.12
+   ]
+  },
+  {
+   "ref": "TP12",
+   "value": "SIOC",
+   "fp": "TestPoint_Pad_D1.5mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -26.248,
+    19.554,
+    -23.655,
+    22.146
+   ]
+  },
+  {
+   "ref": "R72",
+   "value": "0R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -6.095,
+    13.085,
+    -4.145,
+    14.115
+   ]
+  },
+  {
+   "ref": "C77",
+   "value": "10u",
+   "fp": "C_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -20.745,
+    13.415,
+    -19.195,
+    16.465
+   ]
+  },
+  {
+   "ref": "R3",
+   "value": "15k",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -32.178,
+    -15.075,
+    -31.148,
+    -13.125
+   ]
+  },
+  {
+   "ref": "J3",
+   "value": "OV7670_module",
+   "fp": "PinSocket_2x09_P2.54mm_Horizontal",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -12.695,
+    14.855,
+    11.295,
+    29.795
+   ]
+  },
+  {
+   "ref": "C5",
+   "value": "10u",
+   "fp": "C_0805_2012Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -26.257,
+    -20.125,
+    -22.767,
+    -18.075
+   ]
+  },
+  {
+   "ref": "R61",
+   "value": "68R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    0.285,
+    13.485,
+    2.235,
+    14.515
+   ]
+  },
+  {
+   "ref": "L1",
+   "value": "2.2u",
+   "fp": "L_1008_2520Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -29.478,
+    -17.695,
+    -25.487,
+    -14.905
+   ]
+  },
+  {
+   "ref": "U13",
+   "value": "74LVC1G125",
+   "fp": "SOT-23-5",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -5.045,
+    -15.645,
+    -1.555,
+    -11.455
+   ]
+  },
+  {
+   "ref": "R94",
+   "value": "33R",
+   "fp": "R_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    0.275,
+    -11.065,
+    2.225,
+    -10.035
+   ]
+  },
+  {
+   "ref": "TP20",
+   "value": "+5V_EXT",
+   "fp": "TestPoint_Pad_D1.5mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    20.922,
+    -5.326,
+    23.515,
+    -2.734
+   ]
+  },
+  {
+   "ref": "TP16",
+   "value": "GND",
+   "fp": "TestPoint_Pad_D1.5mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    19.202,
+    -2.296,
+    21.795,
+    0.296
+   ]
+  },
+  {
+   "ref": "C98",
+   "value": "100n",
+   "fp": "C_0402_1005Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -3.355,
+    -16.905,
+    -1.445,
+    -15.895
+   ]
+  },
+  {
+   "ref": "TP13",
+   "value": "SIOD",
+   "fp": "TestPoint_Pad_D1.5mm",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    -31.978,
+    16.424,
+    -29.385,
+    19.016
+   ]
+  },
+  {
+   "ref": "D8",
+   "value": "RED",
+   "fp": "LED_0603_1608Metric",
+   "side": "F",
+   "dnp": false,
+   "courtyard": [
+    20.825,
+    26.275,
+    22.375,
+    29.325
+   ]
+  },
+  {
+   "ref": "C147",
+   "value": "100n DNP",
+   "fp": "C_0402_1005Metric",
+   "side": "B",
+   "dnp": true,
+   "courtyard": [
+    4.245,
+    7.095,
+    6.155,
+    8.105
+   ]
+  },
+  {
+   "ref": "C148",
+   "value": "100n DNP",
+   "fp": "C_0402_1005Metric",
+   "side": "B",
+   "dnp": true,
+   "courtyard": [
+    -2.905,
+    -6.955,
+    -1.895,
+    -5.045
+   ]
+  },
+  {
+   "ref": "C140",
+   "value": "100n DNP",
+   "fp": "C_0402_1005Metric",
+   "side": "B",
+   "dnp": true,
+   "courtyard": [
+    1.045,
+    1.495,
+    2.955,
+    2.505
+   ]
+  },
+  {
+   "ref": "C141",
+   "value": "100n DNP",
+   "fp": "C_0402_1005Metric",
+   "side": "B",
+   "dnp": true,
+   "courtyard": [
+    -0.505,
+    3.845,
+    0.505,
+    5.755
+   ]
+  },
+  {
+   "ref": "C143",
+   "value": "100n DNP",
+   "fp": "C_0402_1005Metric",
+   "side": "B",
+   "dnp": true,
+   "courtyard": [
+    -2.905,
+    -3.355,
+    -1.895,
+    -1.445
+   ]
+  },
+  {
+   "ref": "TP11",
+   "value": "PCLK",
+   "fp": "TestPoint_Pad_D1.5mm",
+   "side": "B",
+   "dnp": false,
+   "courtyard": [
+    -0.761,
+    12.935,
+    1.832,
+    15.527
+   ]
+  },
+  {
+   "ref": "C144",
+   "value": "100n DNP",
+   "fp": "C_0402_1005Metric",
+   "side": "B",
+   "dnp": true,
+   "courtyard": [
+    2.695,
+    3.845,
+    3.705,
+    5.755
+   ]
+  },
+  {
+   "ref": "C146",
+   "value": "100n DNP",
+   "fp": "C_0402_1005Metric",
+   "side": "B",
+   "dnp": true,
+   "courtyard": [
+    -4.505,
+    -4.955,
+    -3.495,
+    -3.045
+   ]
+  },
+  {
+   "ref": "C145",
+   "value": "100n DNP",
+   "fp": "C_0402_1005Metric",
+   "side": "B",
+   "dnp": true,
+   "courtyard": [
+    4.295,
+    2.245,
+    5.305,
+    4.155
+   ]
+  },
+  {
+   "ref": "TP10",
+   "value": "XCLK",
+   "fp": "TestPoint_Pad_D1.5mm",
+   "side": "B",
+   "dnp": false,
+   "courtyard": [
+    3.588,
+    13.408,
+    6.181,
+    16.0
+   ]
+  },
+  {
+   "ref": "C142",
+   "value": "100n DNP",
+   "fp": "C_0402_1005Metric",
+   "side": "B",
+   "dnp": true,
+   "courtyard": [
+    -3.705,
+    3.045,
+    -2.695,
+    4.955
+   ]
+  }
+ ]
+}
