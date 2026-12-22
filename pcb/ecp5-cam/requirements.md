@@ -1376,6 +1376,29 @@ Found before the SDRAM stage, in the DRC's *unconnected* list, which the clock s
 
 **Not done yet (steps 3–6 of the plan):** +2V5 / +1V8_FT into L4 islands (step 3), USB re-route at 0.17 / 0.20 + GND vias at clock layer changes (step 4), the ball reassignment and fan-out redo with the floorplan PNG (step 5, then a stop for your review), then routing.
 
+#### 6-layer migration, step 3 (2026-12-22): power trunks into L4
+
+You were away (14:00–19:00), with standing instructions: pick the option that best follows pcb/CLAUDE.md, record it with the alternatives, and continue. Decisions below are made on that basis.
+
+**Done (`scripts/power_l4.py`; render with `scripts/render_l4.py` → `review/l4_power_6layer.png`, local only: `*.png` is git-ignored):** the **+2V5 trunk east of x 39.2** (13.9 mm of 0.5 mm L6 track, including the NE diagonal across the FIFO D0–D3 path and the run under the field's south-east corner) is now an **L4 island**.
+- The island is 1.0 mm wide along y 40.4 and 1.6 mm wide up x 52.5, ending at the FB1 via. +2V5 is VCCAUX (~50 mA), well within 1 mm of 0.5 oz inner copper.
+- L6 keeps the short west run (regulator corner → x 39.2, beside J2/U13). A new locked 0.6/0.3 via at (39.2, 41.8) drops it to L4.
+- *Why an island instead of a track:* nothing references L4 for its return (L3 sees L2 GND at 0.1 mm and L4 at 1.12 mm), so cutting L4 costs no signal its return path. A zone also flows round any via placed later, while a track blocks the site.
+
+**Decision D-6L-3a: how the +2V5 island runs.** Tried, in order:
+1. **Buffer the old track path into a 2 mm strip.** It sealed a +3V3 pocket between the strip and the +1V1 comb (1 Power open) and wrapped round J2.1 (starved thermal).
+2. **A path of its own from the regulator via.** This still crossed the mouth of the +3V3 tongue between the comb arms at x 31–34. The middle arm's tip leaves ~0.15 mm, under the 0.25 mm minimum fill width.
+3. **(chosen) Split the trunk at x 39.2, east of the comb arms.** The cost is 11 mm of +2V5 track left on L6 west of x 39.2, where only J2/U13 and the config pull-ups sit.
+
+Both rejected versions also showed DRC's clock-to-plane clearance mismatch for islands touching the field. The island now stays ≥ 0.3 mm outside BGA_FIELD.
+
+**Decision D-6L-3b: rails left on L6, with why.**
+- **+2V8 and +3V3_CAM (north, camera corner):** tried as L4 islands. They enclosed +3V3 vias between them, cutting those off the +3V3 plane (4 Power opens), and the two islands split +3V3_CAM. They stay as L6 tracks. The camera bus escapes north on L1/L3, so on L6 they cost only via sites. *Alternative not taken:* re-path them as islands with planned +3V3 channels; possible, but no routing need justifies it yet.
+- **+2V5A (FB1 → balls G11/L7, C59–C61, TP4):** its trunk joins 0.1 mm stubs inside the BGA field, where L4 is the +1V1 comb. An island there would cut the core supply. It stays on L6.
+- **+1V8_FT, +5V, VBUS_F pours and +3V3_PHY / +5V_EXT tracks:** these are in the south power strip, under U7 and at J5/J6. They're clear of the BGA escape, so they stay on L6 (least change).
+
+**Gates:** DRC 0 errors, parity 0, 214 unconnected (all Default, none Power/Clock/USB), `viapad_check` 0/0/0, `usb_check` unchanged (skew 0.000 mm).
+
 ---
 
 ## Sources
