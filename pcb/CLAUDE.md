@@ -55,6 +55,12 @@ Use this section instead of the 2-layer table for any 4-layer board. Everything 
 
 **The 2-layer rule "bottom layer = solid GND" becomes "L2 = solid GND".** No traces on L2, ever. L4 may carry routing, but on a 4-layer board each signal's reference is the plane next to it, so keep fast nets (clocks, SDRAM, USB) on L1 over L2.
 
+**SDRAM pin swaps (FPGA ↔ SDR/DDR memory):**
+- **SDRAM-side address/command pins never swap.** A0–A12, BA, RAS/CAS/WE, CS, CKE, DQM and CLK stay on their own SDRAM pins.
+  *Why:* the memory decodes those bits itself. The mode-register write puts burst length and CAS latency on specific address pins, and the bank and row decoders use the address bits by position, so a swapped address/command line silently breaks the memory.
+- **DQ bits may swap within their byte lane only.** *Why:* a data bit is stored and read back on the same pin, so its position doesn't matter. Its byte-lane DQM still has to mask it, which is why a bit can't leave its lane.
+- **FPGA-side balls may be reassigned within the same bank and I/O standard.** This is an FPGA-side + LPF change only, and the SDRAM side is unchanged. *Why:* any user I/O in the bank drives the same LVCMOS33 signal. Re-check the bus's length/skew budget against SDRAM_CLK afterwards, and keep clock-capable or dedicated balls (PCLK, DQS, config pins) where they are.
+
 **Net classes on 4-layer boards:** `Default` 0.2 mm, `BGA` 0.10 mm (rule area only), `Power` sized as below. Internal layers carry less current than outer layers for the same width (IPC-2221 internal ≈ 2× the width for the same rise), so power on L3 goes in **planes or pours, never thin traces**.
 
 **Decoupling under a BGA:** caps on the same side as the BGA, at its perimeter, are acceptable only if each cap has its own via pair at its pads straight down to L2/L3, and the board-level loop is checked (see the board's requirements for the numbers). Back-side caps directly under the balls are electrically better, but they make the board double-sided assembly. That's a cost trade, not a rule, so decide it per board.

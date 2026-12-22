@@ -60,6 +60,7 @@ class NetRouter:
         # raster, and DRC checks the rest.
         self.margin = MARGIN
         self.esc = None              # per piece: cells where clr_sig is waived (fallback escape region, see route)
+        self.field_via = None        # per route: field cells where a 0.45 / 0.2 via may go (default: none in the field)
         # the fan-out band just outside the field (finger ends, dog-bone vias): 0.8 mm pitch, no room for 0.3 mm
         self.band = ~self.infield & (ndimage.distance_transform_edt(~self.infield) * G <= ESC_BAND)
 
@@ -122,6 +123,14 @@ class NetRouter:
         for L in LAYERS:                         # ring >= WEB from every SMD pad, the net's own too (rast.Raster.smd)
             via_out &= ndimage.distance_transform_edt(~self.R.smd[L]) * G > 0.3 + WEB + VMARGIN
         via = np.where(self.infield, False, via_out)   # no new vias inside the fanned-out field
+        if self.field_via is not None:
+            # opt-in: 0.45 / 0.2 field vias (house rule) in the cells the caller allows, e.g. the BGA's ball-free strip
+            # (sdram.py). Copper room for the 0.225 ring + 0.10 field clearance on both layers; hole edge >= 0.5 mm
+            # from every hole (hd is measured from discs of radius rd_other + 0.5, so the own 0.1 drill radius + margin)
+            fv = (dist[L1] > 0.225 + 0.10 + VMARGIN) & (dist[L4] > 0.225 + 0.10 + VMARGIN) & (hd > 0.10 + VMARGIN)
+            for L in LAYERS:
+                fv &= ndimage.distance_transform_edt(~self.R.smd[L]) * G > 0.225 + WEB + VMARGIN
+            via = via | (self.field_via & self.infield & fv)
         if l1_block is not None:
             via &= ~l1_block
         return dist, ok, via
