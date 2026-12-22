@@ -13,7 +13,12 @@ Search: rings 0.8 .. 1.6 mm round each clock via, 24 angles per ring, nearest fi
   - the BGA field and the router reserves (CLK_LANE, TOP_DROP, ESC_BAND, FIFO strip / corridor, crystal gap).
 Vias are locked, like the clocks they serve. A clock via that is already within 1.2 mm of a GND via or GND PTH pad is
 skipped. The script prints every clock via it couldn't serve; those are recorded in requirements.md.
-usage: <python with pcbnew + shapely, e.g. the pvenv> scripts/clk_gnd_vias.py ecp5-cam.kicad_pcb
+usage: <python with pcbnew + shapely, e.g. the pvenv> scripts/clk_gnd_vias.py ecp5-cam.kicad_pcb [--fifo]
+
+--fifo (FIFO stage, D-6L-6b): serve the FIFO bus instead of the clocks (FIFO_* data / control and FT_TCK_OFF: the
+  FT2232H's 245 sync FIFO clocks them at 60 MHz). Only vias that join L6 to L1 or L3 are served: an L1 <-> L3 via keeps
+  its return in L2 and needs no GND via. The FIFO strip / corridor reserves are released (the FIFO is routed).
+The L4 +2V5 island trunk (power_l4.PATHS) is a no-go area in both modes: a GND via there is a hole in a 1.8 mm neck.
 """
 import math
 import sys
@@ -24,6 +29,7 @@ from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
 b = pcbnew.LoadBoard(sys.argv[1])
+FIFO_MODE = '--fifo' in sys.argv[2:]
 T = pcbnew.ToMM
 mm = pcbnew.FromMM
 OX = OY = 100.0
@@ -37,6 +43,10 @@ RESERVES = [box(39.6, 16.36, 54.0, 17.0), box(39.0, 17.0, 47.0, 18.4), box(39.0,
 # may move the SDRAM_CLK chain (R51 / TP17 / R56); GND vias for SDRAM_CLK and CCLK are placed with that route.
 SDRAM_CORRIDOR = box(18.5, 17.0, 29.4, 39.0)
 RESERVES.append(SDRAM_CORRIDOR)
+if FIFO_MODE:
+    RESERVES = [r for r in RESERVES if r.bounds not in {(28.2, 39.8, 54.0, 41.25), (51.8, 28.6, 54.1, 45.0)}]
+ISL = [(39.2, 41.8, 0.9), (40.2, 40.4, 0.9), (52.5, 40.4, 0.9), (52.5, 34.6, 0.9), (54.3, 33.2, 0.9)]   # power_l4.PATHS
+RESERVES.append(unary_union([LineString([a[:2], c[:2]]).buffer(min(a[2], c[2])) for a, c in zip(ISL, ISL[1:])]))
 BLOCK = unary_union([FIELD] + RESERVES)
 
 
@@ -111,7 +121,21 @@ def ok(x, y):
 
 gnd = b.GetNetsByName()['GND'].GetNetCode()
 placed, missed = 0, []
-for v in [t for t in b.GetTracks() if t.Type() == pcbnew.PCB_VIA_T and t.GetNetClassName() == 'Clock']:
+def is_fifo(n): return (n.startswith('FIFO_') and n != 'FIFO_CLK') or n == 'FT_TCK_OFF'
+
+
+def joins_l6(v):
+    p = v.GetPosition()
+    ls = {t.GetLayer() for t in b.GetTracks() if t.Type() != pcbnew.PCB_VIA_T and t.GetNetCode() == v.GetNetCode()
+          and p in (t.GetStart(), t.GetEnd())}
+    return pcbnew.B_Cu in ls and len(ls) > 1
+
+
+if FIFO_MODE:
+    targets = [t for t in b.GetTracks() if t.Type() == pcbnew.PCB_VIA_T and is_fifo(t.GetNetname()) and joins_l6(t)]
+else:
+    targets = [t for t in b.GetTracks() if t.Type() == pcbnew.PCB_VIA_T and t.GetNetClassName() == 'Clock']
+for v in targets:
     x, y = rel(v.GetPosition())
     if SDRAM_CORRIDOR.contains(Point(x, y)):
         missed.append((v.GetNetname(), round(x, 2), round(y, 2), 'in the SDRAM corridor: deferred to the SDRAM stage'))
@@ -119,10 +143,10 @@ for v in [t for t in b.GetTracks() if t.Type() == pcbnew.PCB_VIA_T and t.GetNetC
     if FIELD.contains(Point(x, y)):
         missed.append((v.GetNetname(), round(x, 2), round(y, 2), 'in BGA field: GND ball vias carry the return'))
         continue
-    if min(Point(x, y).distance(g) for g in gnd_pts) <= NEAR:
+    if min(Point(x, y).distance(g) for g in gnd_pts) <= (2.0 if FIFO_MODE else NEAR):
         continue
     spot = None
-    for r10 in range(8, 17):
+    for r10 in range(8, 21 if FIFO_MODE else 17):   # FIFO: fall back to 2.0 mm (still shorter than the 2-4 mm detour)
         r = r10 / 10
         for k in range(24):
             a = 2 * math.pi * k / 24
@@ -132,7 +156,7 @@ for v in [t for t in b.GetTracks() if t.Type() == pcbnew.PCB_VIA_T and t.GetNetC
         if spot:
             break
     if not spot:
-        missed.append((v.GetNetname(), round(x, 2), round(y, 2), 'no legal spot within 1.6 mm'))
+        missed.append((v.GetNetname(), round(x, 2), round(y, 2), 'no legal spot within %.1f mm' % (2.0 if FIFO_MODE else 1.6)))
         continue
     nv = pcbnew.PCB_VIA(b)
     nv.SetPosition(pcbnew.VECTOR2I(mm(OX + spot[0]), mm(OY + spot[1]))); nv.SetWidth(mm(2 * VR)); nv.SetDrill(mm(2 * DR))

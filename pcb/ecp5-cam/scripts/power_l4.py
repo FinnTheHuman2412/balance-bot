@@ -42,7 +42,7 @@ def mm(v): return pcbnew.FromMM(v)
 #     +3V3 plane north of there.
 SPLIT = {'+2V5': (39.2, 41.8)}
 PATHS = {
-    '+2V5': [(39.2, 41.8, 0.9), (40.2, 40.4, 0.5), (52.5, 40.4, 0.8), (52.5, 34.6, 0.8), (54.3, 33.2, 0.8)],
+    '+2V5': [(39.2, 41.8, 0.9), (40.2, 40.4, 0.9), (52.5, 40.4, 0.9), (52.5, 34.6, 0.9), (54.3, 33.2, 0.9)],   # widened at the FIFO stage (widen_l4.py)
 }
 FIELD = (29.4, 18.4, 50.6, 38.6)   # BGA_FIELD; islands stay 0.3 mm outside it so filler and DRC resolve the same clearance
 

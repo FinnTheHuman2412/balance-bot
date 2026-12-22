@@ -74,6 +74,9 @@ class NetRouter:
         # direction is read from the search tree, so it's a tie-breaker, not an exact turn-aware search.)
         self.turn_cost = 0.0
         self.esc = None              # per piece: cells where clr_sig is waived (fallback escape region, see route)
+        # per route: cells where no via may go, e.g. an L4 power island's trunk (power_l4.PATHS). A plane flows round
+        # a via, but a 1.0 mm via + clearance hole in a 1.6 mm neck splits the island.
+        self.via_block = None
         self.field_via = None        # per route: field cells where a 0.45 / 0.2 via may go (default: none in the field)
         # the fan-out band just outside the field (finger ends, dog-bone vias): 0.8 mm pitch, no room for 0.3 mm
         self.band = ~self.infield & (ndimage.distance_transform_edt(~self.infield) * G <= ESC_BAND)
@@ -160,6 +163,8 @@ class NetRouter:
             via = via | (self.field_via & self.infield & fv)
         if l1_block is not None:
             via &= ~l1_block
+        if self.via_block is not None:
+            via &= ~self.via_block
         return dist, ok, via
 
     def _disc(self, m, x, y, r):

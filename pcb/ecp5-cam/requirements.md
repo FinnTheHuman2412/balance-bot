@@ -1445,6 +1445,43 @@ Both rejected versions also showed DRC's clock-to-plane clearance mismatch for i
 
 **Fan-out:** no copper changed for bank 3. The existing fingers carry the new nets, and the L3 freedom beyond the tips does the rest.
 
+#### 6-layer routing, FIFO stage (2026-12-22)
+
+**Result.** 15 of 15 FIFO nets are routed (U5 → U7, plus the pull-up / series branches), using `scripts/route_fifo6.py` (command in its docstring).
+- Layers: L1 for the bus (7 south tips straight into U7's top pins; D0–D3 down the east side), with L3 and L6 for branches.
+- Gates: DRC 0 errors, parity 0; 191 unconnected, all Default; `viapad_check` 0/0/0; USB unchanged (skew 0.000 mm).
+- **Lengths** D0–D7: 9–25 mm. Skew ≈ 16 mm ≈ 0.1 ns against a 16.7 ns period (60 MHz 245 sync FIFO), so no length matching. *Why not:* matching costs serpentine area in the tightest corridor on the board, to buy ~0.1 ns of a 16 ns budget.
+
+**Decision D-6L-6a: widen the L4 +2V5 trunk to 1.8 mm, and keep FIFO vias on its south edge only.**
+- **Problem.** The first FIFO route split the +2V5 island: a gate FAIL, with (39.2, 41.8) cut off from (54.5, 33.0).
+  - The trunk's east run (y 40.4) was 1.0 mm wide, and a through via's 1.0 mm antipad on L4 severs it.
+  - A plane flows round a via, but not round one sitting in its neck.
+- **Fix.**
+  - `scripts/widen_l4.py` widens the run to half-width 0.9 (`power_l4.PATHS` updated to match). Island area 29.7 → 41.9 mm².
+  - The router gained `NetRouter.via_block`: via centres may not sit in the trunk, except in a 0.35 mm strip along its south (U7) edge.
+- **Cost.** Vias then come from one side only, leaving ≥ 0.9 + 0.55 − 0.5 = **0.95 mm** of copper everywhere along the neck: "never necked" held at about half the trunk width.
+  - The south strip is the only via site between the trunk and U7's pads: centre y ≤ 41.55 − 0.3 − 0.1 = 41.15. FIFO_SIWU needs it to climb from its L6 tip to U7 pin 30.
+- **Alternatives.**
+  - Block the whole trunk + 0.5 mm: 13/15 routed, because it walls U7 off from L6.
+  - Block the trunk only (both edges open): two opposite vias could leave 0.2 mm.
+  - Move the trunk north: it's already 0.6 mm from the field's +0.3 mm keep-out.
+
+**Decision D-6L-6b: GND return vias for the FIFO (`clk_gnd_vias.py --fifo`).**
+- The FT2232H clocks the bus at 60 MHz, so the 6-layer rule applies: an L1/L3 ↔ L6 via gets a GND via within ~1 mm.
+- 14 FIFO vias join L6:
+  - **5 served**, centre-to-centre 0.8–1.7 mm: D1, D3, D4 (46.2, 38.85), WR_N (43.15, 43.5), FT_TCK_OFF (34.2, 44.55).
+  - **4 are BGA dog-bones** inside the field, where the GND ball vias carry the return.
+  - **5 not served** (no legal spot within 2.0 mm). The return detours to the nearest GND via, 1.6–3.6 mm away:
+    - OE_N (40.85, 41.5) and SIWU (42.6, 41.05) are in the trunk / U7 strip;
+    - FT_TCK_OFF (34.45, 42.6) and (40.25, 42.1);
+    - WR_N (28.15, 45.6) among the J2 / U13 parts.
+  - *Accepted because:* OE_N, SIWU and FT_TCK_OFF are static or slow control lines (output-enable, send-immediate, a JTAG-off strap), not edges that toggle every cycle. WR_N's unserved via is on its pull-up branch, not the U5 → U7 path. Re-check after the remaining stages, when copper may move.
+
+**Router changes** (`route.py`):
+- `via_block`.
+- `turn_cost` 0.05 mm per change of direction. Without it the 0.05 mm-grid staircases came within 0.17–0.19 mm of a neighbour at 0.4 mm-pitch finger tips (DRC 34–114 errors in the trials).
+- `band_margin`.
+
 ---
 
 ## Sources
