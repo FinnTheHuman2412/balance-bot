@@ -99,6 +99,13 @@
 	(condition "A.Type != 'Zone' && B.Type != 'Zone' && A.intersectsArea('USB_FAN') && B.intersectsArea('USB_FAN')")
 	(constraint clearance (min 0.15mm)))
 
+# Exception E-6L-1 (requirements.md, 6-layer step 4): 90 ohm on the 6-layer stackup's 0.0994 mm prepreg. The pair's
+# centrelines sit at J1's / U7's 0.50 mm pitch, where 0.18 mm tracks (0.32 mm gap) give 89.9 ohm (scripts/zsolve.py).
+# Only the USB pair may go under the general 0.2 mm, and only to 0.18.
+(rule "USB pair width"
+	(condition "A.NetClass == 'USB' && !A.intersectsArea('BGA_FIELD')")
+	(constraint track_width (min 0.18mm)))
+
 # Inside the BGA field the 0.10 mm house rule applies to EVERY net class (net-class clearances such as Power
 # 0.2 / Clock 0.3 would otherwise still apply between the balls). Last in the file so it takes precedence.
 # Zones are the exception: a plane that crosses the field "intersects" it everywhere, so for a zone the 0.10

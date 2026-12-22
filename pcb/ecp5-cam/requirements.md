@@ -1350,7 +1350,7 @@ Found before the SDRAM stage, in the DRC's *unconnected* list, which the clock s
 | 50 Ω single-ended | — | 0.167 mm | 0.122 mm |
 | 90 Ω diff | 0.30 / 0.20 (stage 2a) | **0.166 / 0.20** | 0.119 / 0.20 |
 
-**Exception E-6L-1: USB 0.17 mm, under the 0.2 mm house width.** For 90 Ω on a 0.0994 mm prepreg, that's the width physics gives; the 0.20 mm gap keeps the house spacing. Cost: ±20 % etch tolerance matters more on a thinner trace (±0.034 mm ≈ ±4 Ω); within JLC's ±10 % impedance tolerance. **The routed USB pair is still the 4-layer 0.30 / 0.20 geometry (≈ 63 Ω differential now): it's re-routed in step 4.**
+**Exception E-6L-1: USB under the 0.2 mm house width** (as first set: 0.17 mm; the final geometry is in step 4). For 90 Ω on a 0.0994 mm prepreg, that's the width physics gives; the 0.20 mm gap keeps the house spacing. Cost: ±20 % etch tolerance matters more on a thinner trace (±0.034 mm ≈ ±4 Ω); within JLC's ±10 % impedance tolerance. **The routed USB pair is still the 4-layer 0.30 / 0.20 geometry (≈ 63 Ω differential now): it's re-routed in step 4.**
 
 **Series terminations re-derived (your addition).** Rule (CLAUDE.md, 6-layer section): the smallest standard value with **R_s ≥ Z0 − R_driver,min**, so the line is never under-damped at the driver's strongest corner. Z0 = 46 Ω (0.2 mm on L1/L6). Driver impedances are bounded from the datasheet output spec (R ≤ ΔV / I at the VOL/VOH test point), with the strong corner taken as about half the bound. ⏳ Each estimate should be confirmed against the part's IBIS model; every value below is an 0402 swap on the same pads.
 
@@ -1398,6 +1398,33 @@ Both rejected versions also showed DRC's clock-to-plane clearance mismatch for i
 - **+1V8_FT, +5V, VBUS_F pours and +3V3_PHY / +5V_EXT tracks:** these are in the south power strip, under U7 and at J5/J6. They're clear of the BGA escape, so they stay on L6 (least change).
 
 **Gates:** DRC 0 errors, parity 0, 214 unconnected (all Default, none Power/Clock/USB), `viapad_check` 0/0/0, `usb_check` unchanged (skew 0.000 mm).
+
+#### 6-layer migration, step 4 (2026-12-22): USB pair at 90 Ω; clock return vias
+
+**Solver refinement first.** `scripts/zsolve.py` (now in the repo) puts its open boundaries ≥ 1 mm from the copper. The scratch version used a 1.2 mm-wide domain, which read ~1 Ω high. The table in step 2 moves slightly: L1 0.2 mm 45.0 Ω, 0.1 mm 61.7 Ω; 50 Ω / 90 Ω (0.2 gap) at 0.162 mm on L1 and 0.117 mm on L3; L3 0.2 mm 39.0 Ω. Validation: 50.1 / 89.4 Ω against IndieRF's 50.0 / 90.0. pcb/CLAUDE.md carries the new table. The step-2 termination values don't change (Z0 45 vs 46 Ω).
+
+**USB pair (`scripts/usb6.py`), decision D-6L-4a: re-size, don't re-route.**
+- The 4-layer pair (0.30 / 0.20) reads **65 Ω** differential on this stackup.
+- Its centrelines are fixed by two 0.50 mm pitches, J1's contacts and U7's pins. Through U9's flow-through rows the lines are 1.9 mm apart, so they're uncoupled there.
+- So, with every centreline unchanged:
+  - coupled runs at 0.5 mm pitch (U7 → x 54.2; J1 → y 49.55): **0.18 mm, 0.32 gap = 89.9 Ω**;
+  - uncoupled runs: **0.20 mm = 45 Ω** each, so 2 × 45 = 90 Ω;
+  - J1's other-orientation stubs and the 1.6 mm L6 crossing stay 0.20 mm.
+- Lengths are unchanged: `usb_check` skew 0.000 mm (through path), 0.890 mm (other orientation, ~5 ps), as before.
+- *Alternative not taken:* a re-route at 0.162 / 0.20. That needs a 0.36 mm pitch, so the pair would have to neck and jog at J1 and at U7's pins anyway, and it gains < 1 Ω.
+- **E-6L-1 (updated):** 0.18 mm, under the 0.2 mm house width, only on the coupled USB runs. `.kicad_dru` rule "USB pair width" allows it for the USB class only. Net class USB: track 0.20, diff pair 0.18 / 0.32. Cost: etch tolerance (±20 % of width ≈ ±4 Ω), inside JLC's ±10 % impedance tolerance.
+
+**Clock return vias (`scripts/clk_gnd_vias.py`), D-6L-4b.** The guide rule is a GND via within ~1 mm of every clock via between L1 and L6, so the return current can hop L2 ↔ L5. Of 19 clock vias, 4 already had one.
+- **Added (5, 0.6 / 0.3, locked, 0.9 mm away):** CAM_PCLK_F ×2, CAM_XCLK at (50.9, 11.6), CAM_XCLK_BUF at (54.55, 21.7), FLASH_CLK at (27.5, 40.3).
+- **Deferred to the SDRAM stage (6): every SDRAM_CLK via and CCLK at (27.9, 34.1) / (25.8, 27.7)**, all in the SDRAM corridor between U10 and the field. Step 5 redoes that fan-out and the SDRAM stage may move the SDRAM_CLK chain (R51/TP17/R56). Locking vias there now would put obstacles exactly where the 4-layer escape failed.
+- **No legal spot within 1.6 mm (5):** CAM_XCLK at (43.74, 15.3), between the 0R row and J3; CAM_XCLK_F at (53.3, 21.1) and (51.9, 22.0), round U11; CCLK at (34.3, 39.7) and FLASH_CLK at (29.2, 41.3), between the field's south-west corner and J2.
+  - Their nearest GND vias are 1.4–3.5 mm away, so the return detours by about that much.
+  - *Cost:* the extra loop is a few mm² on edges of ≥ 1 ns (CAM_XCLK_F has SLOW slew; CCLK and FLASH_CLK run only at configuration).
+  - *Alternative not taken:* moving locked parts (the 0R row, U11, J2) to make room, which the guide ranks above this.
+  - Re-run `clk_gnd_vias.py` after the routing stages: a pour stitch may land closer.
+- **In the BGA field (1):** CCLK at (40.0, 32.0). Its return uses the field's GND ball vias (2.5 mm). Accepted.
+
+**Gates:** DRC 0 errors, parity 0, 214 unconnected (Default only), `viapad_check` 0/0/0, USB skew 0.000 mm.
 
 ---
 
