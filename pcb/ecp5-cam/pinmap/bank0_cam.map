@@ -1,0 +1,14 @@
+# 6-layer camera stage (2026-12-22, D-6L-7c): bank 0 camera balls permuted so the fan-out's exit order north of row A
+# matches the target order: U12 (PWDN, RESET), then the bus 0R row D0..D7, VSYNC, HREF, then SIOD east to J3.
+# Apply: scripts/reassign.py camera.kicad_sch 3 ecp5-cam.kicad_pcb pinmap/bank0_cam.map, then gen_lpf.py, ERC + parity.
+# OLD=NEW: the ball that carries OLD now carries NEW. Bank 0 only: A7 (CAM_PCLK_F, PCLKT0_0) does not move; B8
+# (CAM_HREF_F), B9 (CAM_SIOC) and A15 (CAM_XCLK_F) are bank-1 balls and do not move either.
+CAM_RESET_N_F=CAM_PWDN_F
+CAM_D2_F=CAM_RESET_N_F
+CAM_PWDN_F=CAM_D0_F
+CAM_D0_F=CAM_D2_F
+CAM_D5_F=CAM_D3_F
+CAM_D3_F=CAM_D4_F
+CAM_D4_F=CAM_D5_F
+CAM_SIOD=CAM_VSYNC_F
+CAM_VSYNC_F=CAM_SIOD

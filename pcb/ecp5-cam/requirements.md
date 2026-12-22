@@ -1564,3 +1564,39 @@ The Pmod / LINK side is mostly an ordering problem: most nets route alone and fa
 - Nexperia 74LVC2G34 product data sheet rev 13 (2023-08-22) and 74LVC1G34 rev 10 (2023-08-18), LCSC C426709 / C455045 datasheet links: input tolerance and VIH/VIL (B5-1).
 - Digilent Pmod Interface Specification, doc 510-002 (rev. 2011-11-20), Fig. 2, copy at https://cdn.hackaday.io/files/21333912711072/Digilent-Pmod_%20Interface_Specification.pdf. The current version is 1.3.1 (2020), which the Digilent site refuses to automated fetches. ⏳ Re-check Fig. 2 against 1.3.1.
 - ECP5 config-time I/O state: DS-02012 v3.4 Pin Information ("tri-stated with an internal pull-down resistor enabled") and TN-02038 Table 9.1 (30–150 µA).
+
+#### 6-layer routing, camera stage (2026-12-22, after the fan-out redo was approved)
+**Result:** all 26 camera nets routed (FPGA → 0R row → J3, PWDN / RESET via U12, SCCB to J3 + pull-ups + TPs). Gates: DRC 0 errors, schematic parity 0, 158 unconnected (all Default: SDRAM and the rest), no Power / Clock / USB opens, via-in-pad 0/0/0. ERC: the 2 old `unconnected_wire_endpoint` warnings only. Reproduce: the prep scripts below, then `scripts/stage_cam6.sh <pvenv python> ecp5-cam.kicad_pcb`.
+
+**Method (`scripts/route_stage6.py`, the "fan-out redo"):** a stage strips its own nets' old 4-layer fan-out inside the BGA zone and routes each net from the ball, at 0.10 / 0.10 mm inside BGA_FIELD on L1 / L3 (L6 at a higher cost) and 0.2 / 0.2 outside, with new 0.45 / 0.2 field vias only on the diagonal dog-bone sites (never in a pad). For the camera the old fan-out inside the ball array is kept (it already escaped every camera ball on L1) and cut at y 21.6, just north of ball row A; only the part beyond, which ran into the walls, is redone, plus field vias in the ball-free strip north of row A. Extra router options added for this: search window, field-edge width split (0.10 → 0.20 mm where a run leaves the field), field track / via raster margins, `ONLY` / `LC` / `VBAND` / `MARGIN` / `FVM` / `FTM` per call.
+
+**Decision D-6L-7a: the bus 0R placeholders re-placed in bus order (`scripts/place_cam0r.py`).**
+- Before: R70–R79 sat in schematic order (D5's 0R at x 27.4, D4 / D6 / D7 at x 45–51, HREF / VSYNC beyond the CLK_25M lane at x 52–53). Both the J3 pins and the balls are in bus order, so every scrambled 0R forced a crossing; the first trial routed 13/26.
+- After: one row of vertical 0402s, pad 1 (J3 side) north, y 16.15, pitch 1.04 mm (0402 courtyard 1.03), x 29.30 … 38.66, order D0 … D7, VSYNC, HREF. Bounded by J3's courtyard, C80's GND via and the PCLK_F via.
+- Alternatives: keep the order and route with vias (13/26 and 15/26 in two trials); two rows of horizontal 0402s (no room under J3's courtyard).
+- Cost: none electrical (0R placeholders, same nets). Silk of the row overlaps (reference fields): pre-export silk pass.
+
+**Decision D-6L-7b: CAM_PCLK_F's middle moved from L6 to L3 (`scripts/pclk_l3.py`).**
+- Before: ball A7 → L1 → via (39.5, 16.9) → L6 → via → L1 → R61, with a GND return via at (38.63, 16.67) for the L2 → L5 hop. The via pair sat where the last 0R has to go (0.23 mm < 0.3 mm Clock spacing).
+- After: ball A7 → 0.55 mm L1 stub → field via (38.8, 21.45) → L3 (6.9 mm) → via (41.58, 15.28) → L1 → R61. TP11 keeps its 1.15 mm L6 stub (a stub at 24 MHz is negligible).
+- Why it's better, not just possible: L1 and L3 both reference L2, so the clock's return current never changes plane and no GND via is needed (the old route hopped L2 → L5 → L2). L1 north of the BGA is left to the camera bus, which PCLK would otherwise have crossed (its ball sits between D7 and VSYNC / HREF). L2 shields the L3 clock from the L1 bus above it.
+- Cost: one more field via; a clock route changed after the clock stage (recorded here; CLAUDE.md routing step 2 still holds: short, over unbroken GND, series R at the driver).
+
+**Decision D-6L-7c: bank-0 camera balls permuted (`pinmap/bank0_cam.map`, FPGA side + LPF only).**
+- The old fan-out leaves the ball array in the order RESET, D2, PWDN, D1, D0, D5, D3, D4, …: crossings against the target order (U12 PWDN / RESET, then D0 … D7, VSYNC, HREF, then SIOD east). Nine bank-0 balls now carry new nets so the exit order matches: A2 PWDN_F, C4 RESET_N_F, A3 D0_F, A4 D2_F, C5 D3_F, A5 D4_F, B5 D5_F, B7 VSYNC_F, A8 SIOD.
+- Unchanged: A7 (PCLK_F, PCLKT0_0, clock pin), and the bank-1 balls B8 (HREF_F), B9 (SIOC), A15 (XCLK_F): the guide allows moves within a bank only.
+- All are LVCMOS camera inputs / GPIO in bank 0 (same VCCIO), sampled on PCLK: any user I/O in the bank serves. `gen_lpf.py` diff: 9 LOCATE lines.
+
+**Decision D-6L-7d: R66 (SCCB pull-up) gets its own +2V8 via (`scripts/fix_sccb_pullups.py`).**
+- An L1 +2V8 track wrapped round R65's SIOC pad on two sides, and R90's GND via sat 0.56 mm away on the third (a 0.2 mm track needs 0.6): CAM_SIOC could not reach its pull-up. The wrap is gone; R66.1 → 0.45 mm stub → via → L6 0.5 mm → the existing +2V8 via at R65. Current ~1.3 mA; width kept at 0.5 mm (never necked).
+
+**Decision D-6L-7e: J3-side VSYNC / HREF before the D lines, L6 allowed.**
+- J3 has two pin rows with the clock pair (PCLK / XCLK) in the middle column; each pin gap holds one track per layer, at 0.3 mm Clock spacing from the clock pins. Routing the two lines that cross the clock column first, with L6 nearly as cheap as L1 / L3, routes all ten; the other orders left HREF or VSYNC walled off. In the final route the whole camera bus stays on L1 / L3 (no L6 copper at all), so no camera line needs a GND return via.
+
+**Exception E-6L-2: camera bus length spread 10.1 mm (requirement R23: within 10 mm).**
+- Totals ball → J3 (incl. 1 mm per 0R): D0 15.3, D1 14.1, D2 15.5, D3 12.0, D4 15.6, D5 11.6, D6 16.0, D7 12.9, HREF 21.7, VSYNC 21.1 mm; PCLK 12.8 mm. HREF and VSYNC are long because they go round J3's clock pins.
+- Cost: 0.1 mm ≈ 0.6 ps of extra skew against a ~8 ns hold / 15 ns setup budget; the via-barrel model in `netlen.py` is itself uncertain by more than 0.1 mm. A dogleg on D5 was tried and crosses D4's J3 link; not worth a reroute.
+
+**Process note:** a parallel scratch run once routed without the 0.3 mm Clock spacing. `b.Save()` writes a `.kicad_pro` next to a scratch board, and in that run it was a default one, so every net read as class Default. Every scratch board now gets the real `.kicad_pro` copied next to it, and every result is checked against the real project's DRC before it is applied.
+
+**Deviation from the approved proposal: U12 (camera PWDN / RESET level buffer) stays where it is.** The proposal moved it north-west to clear the SDRAM corridor; the camera routes reach it where it is, and the SDRAM plan now runs the corridor on L3 under it (L3 sees only U12's pads through vias, which the router avoids), so moving it would cost camera re-routing for no SDRAM gain. Revisit only if the SDRAM stage cannot close under it.

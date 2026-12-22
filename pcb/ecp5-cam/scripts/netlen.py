@@ -15,6 +15,7 @@ import sys
 import pcbnew
 
 VIA_MM = 1.5
+VIA_L3 = 0.21                                # L1 -> L3 on JLC06161H-3313E: 0.0994 + 0.1 mm dielectric + copper
 
 
 def _k(v, L):
@@ -32,9 +33,18 @@ def build(b, net):
     for t in tracks:
         L = t.GetLayer()
         edge(_k(t.GetStart(), L), _k(t.GetEnd(), L), t.GetLength() / 1e6)
+    for v in vias:                           # 6 layers: L1 -> L3 is 0.21 mm of barrel, L3 -> L6 the rest
+        edge(_k(v.GetPosition(), pcbnew.F_Cu), _k(v.GetPosition(), pcbnew.In2_Cu), VIA_L3)
+        edge(_k(v.GetPosition(), pcbnew.In2_Cu), _k(v.GetPosition(), pcbnew.B_Cu), VIA_MM - VIA_L3)
+    # a track end inside a via's ring (not at its centre) joins the via, as KiCad joins it
     for v in vias:
-        edge(_k(v.GetPosition(), pcbnew.F_Cu), _k(v.GetPosition(), pcbnew.B_Cu), VIA_MM)
-    # T-junctions: an end lying on another track of the same layer (within half its width)
+        c = v.GetPosition(); r = v.GetWidth(pcbnew.F_Cu) / 2
+        for t in tracks:
+            for e in (t.GetStart(), t.GetEnd()):
+                d = math.hypot(e.x - c.x, e.y - c.y)
+                if 0 < d <= r:
+                    edge(_k(e, t.GetLayer()), _k(c, t.GetLayer()), d / 1e6)
+    # T-junctions: an end lying on another track of the same layer (within half its width, + 1 um)
     for t in tracks:
         for e in (t.GetStart(), t.GetEnd()):
             for u in tracks:
@@ -48,7 +58,7 @@ def build(b, net):
                     continue
                 s = max(0.0, min(1.0, ((e.x - a.x) * dx + (e.y - a.y) * dy) / L2))
                 px, py = a.x + s * dx, a.y + s * dy
-                if math.hypot(e.x - px, e.y - py) <= u.GetWidth() / 2:
+                if math.hypot(e.x - px, e.y - py) <= u.GetWidth() / 2 + 1000:
                     ln = math.sqrt(L2) / 1e6
                     edge(_k(e, t.GetLayer()), _k(a, u.GetLayer()), s * ln)
                     edge(_k(e, t.GetLayer()), _k(c, u.GetLayer()), (1 - s) * ln)
@@ -59,7 +69,7 @@ def build(b, net):
                 continue
             node = ('pad', f.GetReference(), p.GetNumber())
             pads[f'{f.GetReference()}.{p.GetNumber()}'] = node
-            for L in (pcbnew.F_Cu, pcbnew.B_Cu):
+            for L in (pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
                 if not p.IsOnLayer(L):
                     continue
                 sh = p.GetEffectiveShape(L)

@@ -11271,7 +11271,7 @@
 		)
 		(uuid "a4f79549-e8b1-4ed4-9c2d-333774d49f92")
 	)
-	(global_label "CAM_RESET_N_F"
+	(global_label "CAM_PWDN_F"
 		(shape bidirectional)
 		(at 331.47 114.3 180)
 		(effects
@@ -11292,7 +11292,7 @@
 		)
 		(uuid "c54ff87e-c70f-444c-a465-8549d4abaa83")
 	)
-	(global_label "CAM_PWDN_F"
+	(global_label "CAM_D0_F"
 		(shape bidirectional)
 		(at 331.47 119.38 180)
 		(effects
@@ -11313,7 +11313,7 @@
 		)
 		(uuid "3ed5de61-a303-4779-a294-c82e8d837b19")
 	)
-	(global_label "CAM_D0_F"
+	(global_label "CAM_D2_F"
 		(shape bidirectional)
 		(at 331.47 121.92 180)
 		(effects
@@ -11334,7 +11334,7 @@
 		)
 		(uuid "0e10442a-9304-40a5-91bf-46f9d4a8f93d")
 	)
-	(global_label "CAM_D2_F"
+	(global_label "CAM_RESET_N_F"
 		(shape bidirectional)
 		(at 331.47 129.54 180)
 		(effects
@@ -11376,7 +11376,7 @@
 		)
 		(uuid "76956d81-2034-4d22-a381-b1eb1da7ca4c")
 	)
-	(global_label "CAM_D5_F"
+	(global_label "CAM_D3_F"
 		(shape bidirectional)
 		(at 331.47 139.7 180)
 		(effects
@@ -11397,7 +11397,7 @@
 		)
 		(uuid "6a3f8459-9b8f-4390-a7f6-76293d236f28")
 	)
-	(global_label "CAM_D4_F"
+	(global_label "CAM_D5_F"
 		(shape bidirectional)
 		(at 331.47 142.24 180)
 		(effects
@@ -11418,7 +11418,7 @@
 		)
 		(uuid "6096c0c4-039c-422c-9d67-8cc3e778e7ac")
 	)
-	(global_label "CAM_D3_F"
+	(global_label "CAM_D4_F"
 		(shape bidirectional)
 		(at 387.35 114.3 0)
 		(effects
@@ -11481,7 +11481,7 @@
 		)
 		(uuid "26d71f62-294b-4e8a-8ba3-f9f5e6f5cae6")
 	)
-	(global_label "CAM_SIOD"
+	(global_label "CAM_VSYNC_F"
 		(shape bidirectional)
 		(at 387.35 137.16 0)
 		(effects
@@ -11523,7 +11523,7 @@
 		)
 		(uuid "93db7fc0-b0a4-47c7-a64e-9a0100aa6fa9")
 	)
-	(global_label "CAM_VSYNC_F"
+	(global_label "CAM_SIOD"
 		(shape bidirectional)
 		(at 387.35 142.24 0)
 		(effects

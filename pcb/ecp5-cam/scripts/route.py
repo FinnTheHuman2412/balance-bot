@@ -77,6 +77,15 @@ class NetRouter:
         # per route: cells where no via may go, e.g. an L4 power island's trunk (power_l4.PATHS). A plane flows round
         # a via, but a 1.0 mm via + clearance hole in a 1.6 mm neck splits the island.
         self.via_block = None
+        # per route: raster margin for FIELD via sites (default VMARGIN 0.04, for off-grid geometry). Between two 0.10 mm
+        # fingers 0.8 mm apart on the 0.05 grid a 0.45 via clears each by exactly 0.125 mm (rule 0.10): on-grid
+        # distances are exact on the raster, so a caller routing on-grid fan-out may pass 0.01; DRC checks the rest.
+        self.field_vmargin = None
+        # per route: raster margin for 0.10 mm FIELD tracks (default MARGIN 0.03). A thin diagonal track is painted only
+        # where cell centres fall inside it, so it reads up to ~0.035 mm farther away than it is: 6-layer camera stage DRC
+        # found 0.075-0.093 mm gaps (rule 0.10) at 0.03 / 0.02.
+        self.field_margin = None
+        self.window = None           # per route: bool mask; A* stays inside it (None = whole board)
         self.field_via = None        # per route: field cells where a 0.45 / 0.2 via may go (default: none in the field)
         # the fan-out band just outside the field (finger ends, dog-bone vias): 0.8 mm pitch, no room for 0.3 mm
         self.band = ~self.infield & (ndimage.distance_transform_edt(~self.infield) * G <= ESC_BAND)
@@ -130,7 +139,7 @@ class NetRouter:
             # ("never neck a power track", pcb/CLAUDE.md: it may only narrow where it enters a pad)
             mg = self.margin if self.band_margin is None else np.where(self.band, self.band_margin, self.margin)
             u = (d > (wmax or wmin) / 2 + clr + mg) | ((d > wmin / 2 + clr + mg) & near_pad)
-            fu = d > 0.05 + 0.10 + MARGIN          # 0.10 / 0.10 in the field
+            fu = d > 0.05 + 0.10 + (MARGIN if self.field_margin is None else self.field_margin)   # 0.10 / 0.10 in the field
             ok[L] = np.where(self.infield, fu & field_ok.get(L, False), u)
         # via sites: copper room on both layers + 0.5 mm hole-to-hole from every hole (own net too)
         holes = np.zeros_like(self.R.occ[L1], bool)
@@ -155,11 +164,12 @@ class NetRouter:
             # opt-in: 0.45 / 0.2 field vias (house rule) in the cells the caller allows, e.g. the BGA's ball-free strip
             # (sdram.py). Copper room for the 0.225 ring + 0.10 field clearance on both layers; hole edge >= 0.5 mm
             # from every hole (hd is measured from discs of radius rd_other + 0.5, so the own 0.1 drill radius + margin)
-            fv = hd > 0.10 + VMARGIN
+            vm = VMARGIN if self.field_vmargin is None else self.field_vmargin
+            fv = hd > 0.10 + vm
             for L in SIG:
-                fv &= dvia[L] > 0.225 + 0.10 + VMARGIN
+                fv &= dvia[L] > 0.225 + 0.10 + vm
             for L in SIG:
-                fv &= ndimage.distance_transform_edt(~self.R.smd[L]) * G > 0.225 + WEB + VMARGIN
+                fv &= ndimage.distance_transform_edt(~self.R.smd[L]) * G > 0.225 + WEB + vm
             via = via | (self.field_via & self.infield & fv)
         if l1_block is not None:
             via &= ~l1_block
@@ -324,6 +334,9 @@ class NetRouter:
                     break
                 dist, ok, via = self.maps(net, clr, wmin, field_ok, l1_block, wmax, padbox)
                 okg = {L: ok[L][::S, ::S].copy() for L in self.layers}
+                if self.window is not None:          # per route: search only inside this mask (speed; a failed
+                    for L in self.layers:            # search otherwise floods the whole board)
+                        okg[L] &= self.window[::S, ::S]
                 viag = via[::S, ::S]
                 starts = []
                 for L in self.layers:
@@ -385,15 +398,18 @@ class NetRouter:
             L = run[0][0]
             pieces, cur = [], [run[0], run[1]]
             for p in run[2:]:
-                (_, ax, ay, _, _), (_, bx, by, _, _) = cur[-2], cur[-1]
-                if abs((bx - ax) * (p[2] - by) - (by - ay) * (p[1] - bx)) > 1e-9:
+                (_, ax, ay, _, _), (_, bx, by, bi, bj) = cur[-2], cur[-1]
+                # split at a direction change, and where the run crosses the field edge: 0.10 mm is the house rule
+                # inside BGA_FIELD only, so a straight run that leaves the field widens at the edge
+                if abs((bx - ax) * (p[2] - by) - (by - ay) * (p[1] - bx)) > 1e-9 or \
+                        self.infield[bi, bj] != self.infield[p[3], p[4]]:
                     pieces.append(cur); cur = [cur[-1], p]
                 else:
                     cur.append(p)
             pieces.append(cur)
             for pc in pieces:
                 dmin = min(dist[L][ri, rj] for (_, _, _, ri, rj) in pc)
-                inf = any(self.infield[ri, rj] for (_, _, _, ri, rj) in pc)
+                inf = bool(self.infield[pc[1][3], pc[1][4]])   # the 2nd cell: the 1st may be the shared edge cell
                 w = 0.1 if inf else max(wmin, min(wmax, math.floor((dmin - clr - max(self.margin, 0.0)) * 2 / 0.05 + 1e-6) * 0.05))
                 seg = [(pc[0][1], pc[0][2]), (pc[-1][1], pc[-1][2])]
                 self.R.add_track(L, seg, w, net); out.append((L, seg, w))
