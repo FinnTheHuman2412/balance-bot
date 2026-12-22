@@ -7064,7 +7064,7 @@
 				)
 			)
 		)
-		(property "Value" "68R"
+		(property "Value" "33R"
 			(at 67.31 229.87 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7107,7 +7107,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C137848"
+		(property "LCSC" "C25105"
 			(at 64.77 229.87 0)
 			(effects
 				(font

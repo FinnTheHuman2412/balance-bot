@@ -26,7 +26,10 @@ def cls(name, tw, cl, prio, **kw):
 ns['classes'] = [base,
                  cls('Power', 0.5, 0.2, 0),            # 5 V path fused at 1.1 A: >= 0.4 mm at 1 A (house table)
                  cls('Clock', 0.2, 0.3, 1),            # 3x-width spacing / GND guard
-                 cls('USB', 0.3, 0.2, 2, diff_pair_width=0.3, diff_pair_gap=0.2)]    # 90 ohm diff on L1 over L2 (scripts/zdiff.py, stage 2a)
+                 # 90 ohm diff on L1 over L2, JLC06161H-3313E (0.0994 mm 3313 prepreg, er 4.1, 1 oz + mask): 0.166 / 0.20
+                 # from the 2-D field solve (requirements.md §3, 6-layer decision). 0.17 is under the 0.2 house width
+                 # only for impedance; the 0.20 gap keeps the house spacing.
+                 cls('USB', 0.17, 0.2, 2, diff_pair_width=0.17, diff_pair_gap=0.2)]
 POWER = ['VBUS', 'VBUS_F', '+5V', '+5V_EXT', '+3V3', '+1V1', '+2V5', '+2V5A', '+2V8', '+3V3_CAM', '+3V3_OSC',
          '+3V3_PHY', '+3V3_PLL', '+1V8_FT', 'GND', 'USB_SHIELD', 'SW_3V3', 'SW_1V1', 'SW_2V5']
 CLOCK = ['CLK_25M', 'OSC_OUT', 'SDRAM_CLK', 'SDRAM_CLK_FPGA', 'SDRAM_CLK_FB', 'CAM_XCLK', 'CAM_XCLK_F', 'CAM_XCLK_IN',

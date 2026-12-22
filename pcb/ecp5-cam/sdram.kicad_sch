@@ -6700,7 +6700,7 @@
 				)
 			)
 		)
-		(property "Value" "33R"
+		(property "Value" "22R"
 			(at 41.91 279.4 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6743,7 +6743,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25105"
+		(property "LCSC" "C25092"
 			(at 39.37 279.4 0)
 			(effects
 				(font

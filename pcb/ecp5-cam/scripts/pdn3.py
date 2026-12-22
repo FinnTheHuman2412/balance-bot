@@ -83,7 +83,7 @@ for net, geom in ({} if STITCH else POURS).items():
             ok = stitch_pad(R, f, p, inside=lambda x, y: inner.contains(Point(x, y)))
             log.append(f"{net} {f.GetReference()}.{p.GetNumber()} -> {'via' if ok else 'NO VIA'}")
 for net, geom in ({} if STITCH else POURS).items():
-    add_pour(net, geom, 'L4_' + net.strip('+'))
+    add_pour(net, geom, 'L6_' + net.strip('+'))   # B.Cu = L6 on 6 layers (was L4)
 
 # ---- GND stitching along the pour edges, 0.75 mm outside, every ~2.5 mm where a via fits
 gnd = NC('GND'); n_st = 0

@@ -43,7 +43,7 @@ z = pcbnew.ZONE(b)
 z.SetIsRuleArea(True); z.SetZoneName('BGA_FIELD')
 for k in ('Tracks', 'Vias', 'Pads', 'CopperPour', 'Footprints'):
     getattr(z, 'SetDoNotAllow' + k)(False)
-ls = pcbnew.LSET(); [ls.AddLayer(L) for L in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)]
+ls = pcbnew.LSET(); [ls.AddLayer(L) for L in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu)]
 z.SetLayerSet(ls)
 ol = z.Outline(); ol.NewOutline()
 for x, y in ((-FL, -FT), (FL, -FT), (FL, FL), (-FL, FL)):   # escapes + decoupling band (see FL/FT below)

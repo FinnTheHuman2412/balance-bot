@@ -65,6 +65,49 @@ Use this section instead of the 2-layer table for any 4-layer board. Everything 
 
 **Decoupling under a BGA:** caps on the same side as the BGA, at its perimeter, are acceptable only if each cap has its own via pair at its pads straight down to L2/L3, and the board-level loop is checked (see the board's requirements for the numbers). Back-side caps directly under the balls are electrically better, but they make the board double-sided assembly. That's a cost trade, not a rule, so decide it per board.
 
+## JLCPCB 6-layer boards (when 4 layers can't escape the BGA)
+
+Use this section instead of the 4-layer stackup on any 6-layer board. The 4-layer table still applies for trace/space, vias, BGA pads and finish. **JLC06161H-3313E confirmed in JLC's quote tool on 2026-12-22** (ecp5-cam: 6 layers, 80 × 60 mm, 5 pcs, ENIG, ±10 % impedance, $49.10 bare). Check the stackup list and the capabilities page again before each order.
+
+**Stackup: JLC06161H-3313E**
+- 1.6 mm nominal; JLC states 1.6504 mm finished.
+- Copper: outer 1 oz (0.035 mm), inner 0.5 oz (0.0152 mm).
+- Dielectric constants (JLC): 3313 4.1, 7628 4.4, core 4.6, solder mask 3.8.
+
+| Layer | Role | Dielectric below |
+|---|---|---|
+| L1 F.Cu | signal + GND pour | 3313 prepreg 0.0994 mm |
+| L2 In1 | **solid GND, no traces** | core 0.1 mm |
+| L3 In2 | signal | 7628 0.2104 + core 0.7 (no copper) + 7628 0.2104 = 1.12 mm |
+| L4 In3 | **power planes** (+3V3 with rail islands), no thin traces | core 0.1 mm |
+| L5 In4 | **solid GND, no traces** | 3313 prepreg 0.0994 mm |
+| L6 B.Cu | signal + GND pour | — |
+
+*Why this one and not JLC's default 6-layer stackups (-3313, -7628):* in those, L3 sits 2–5× closer to L4 than to L2, so an L3 signal returns in the power plane. In 3313E, L3 is 0.1 mm from L2 GND and 1.12 mm from L4, so it references GND. L4/L5 form a 0.1 mm power/GND pair, which gives free plane capacitance under the BGA. Each outer layer has its own GND plane 0.1 mm away.
+
+**Rules:**
+- **Every signal layer references a GND plane:** L1 and L3 → L2, L6 → L5. Fast nets (clocks, SDRAM, FIFO, USB) go on L1 or L3; L6 is fine for anything, but prefer it for slow and bench signals.
+- **A signal via between L1/L3 and L6 gets a GND via within ~1 mm.** *Why:* the return current has to hop from L2 to L5 where the signal changes layer. A through via that also cuts L4 has no other close path, and without one the return detours, which is the same loop-antenna problem as a split.
+- **No traces on L2 or L5, ever. L4 carries planes and islands only** (inner layers carry about half the current of an outer trace of the same width; see "Trace width vs current").
+- **Line impedance is lower than on 4 layers.** The dielectric to the reference plane is about 0.1 mm instead of 0.21 mm, so a 0.2 mm L1 track is ≈ 46 Ω, not ≈ 70 Ω. Re-derive every series termination when moving a design from 4 to 6 layers (see below).
+- **Via-in-pad** is free on 6+ layers, but stays **not used** without a reason, for the same solder-wicking reason as on 4 layers. Free filling is a fallback, not a default.
+
+**Impedance on JLC06161H-3313E** (2-D field solve with conformal mask, validated against IndieRF's published JLC-3313 L1 numbers to ±1 Ω; confirm with JLC's own calculator when ordering impedance control):
+
+| | L1 / L6 (microstrip, h 0.0994) | L3 (stripline: 0.1 to L2, 1.12 to L4) |
+|---|---|---|
+| 50 Ω single-ended | 0.167 mm | 0.122 mm |
+| 90 Ω differential | 0.166 / 0.20 gap (0.149 / 0.15) | 0.119 / 0.20 gap (0.104 / 0.15) |
+| 0.20 mm house track | ≈ 46 Ω | ≈ 39 Ω |
+| 0.10 mm BGA-field track | ≈ 63 Ω | ≈ 54 Ω |
+
+**Net classes on 6-layer boards:** `Default` 0.2 mm, `BGA` 0.10 mm (rule area only), `Power` (table below, planes on L4), `Clock` 0.2 mm / 0.3 mm spacing, `USB` 0.17 / 0.20 mm on L1 (90 Ω differential). The USB width is under the 0.2 mm house width for impedance only; record that as an exception on the board.
+
+**Series termination (source):**
+- Pick the smallest standard value with **R_s ≥ Z0 − R_driver,min**, so the line is never under-damped at the driver's strongest corner. Over-damping only slows the edge, which the clocks here can afford.
+- Bound the driver from its datasheet: R_out ≤ ΔV / I at the specified VOL/VOH point (e.g. 0.4 V / 8 mA = 50 Ω max). The strong corner is roughly half that. Use the IBIS model when you need more than a bound.
+- A line shorter than about rise time / 6 at ~6 ps/mm is lumped: there, the resistor sets only the edge's RC with the input capacitance, not reflections.
+
 ## Trace width vs current
 
 Based on IPC-2221 for **external layers, 1 oz copper, 10 °C rise**. On 4-layer boards, inner layers need about twice this width for the same current (no air cooling), so use planes there (see "JLCPCB 4-layer capabilities").

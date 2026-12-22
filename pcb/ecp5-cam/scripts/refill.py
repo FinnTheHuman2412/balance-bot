@@ -15,4 +15,9 @@ b = pcbnew.LoadBoard(sys.argv[1])
 rep = os.path.join(tempfile.gettempdir(), 'refill_drc.rpt')
 pcbnew.WriteDRCReport(b, rep, pcbnew.EDA_UNITS_MM, False)
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+# Fill twice. A rule condition like B.intersectsArea('BGA_FIELD') tests a zone by its FILL, so an unfilled plane
+# (a new or moved zone) "misses" the field on the first pass, and the filler picks the general 0.2 mm instead of
+# the net-class clearance (Clock 0.3). DRC, run on the filled board, then flags every clock via in that plane
+# (seen in the 4 -> 6 layer migration 2026-12-22: 43 errors after one fill, 0 after two).
+pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 b.Save(sys.argv[1])

@@ -8,7 +8,7 @@ usage: pvenv/bin/python scripts/pdn.py in.kicad_pcb out.kicad_pcb
 2. Gives every SMD pad on GND / +3V3 / +1V1 that has no copper yet its own short dog-bone + via
    (0.3/0.6 mm, house rule), so it reaches L2 (GND) or L3 (rails). One via per pad: a shared via adds the
    via's ~0.6 nH to every loop that shares it.
-3. Draws the planes: In1 = GND, whole board. In2 = +3V3 whole board (priority 0) with a +1V1 region
+3. Draws the planes: In1 = GND, whole board; In4 = GND (6-layer). In3 = +3V3 whole board (priority 0) with a +1V1 region
    (priority 1) whose shape is set by RAILS_1V1 below; see the comment there for why it looks like a comb.
 Zones are filled at the end so that check_planes() can find any via its plane doesn't reach.
 """
@@ -319,8 +319,11 @@ def add_zone(layer, net, geom, prio, name):
 
 edge = box(0.5, 0.5, W - 0.5, H - 0.5)        # 0.5 mm copper-to-edge house rule
 add_zone(pcbnew.In1_Cu, 'GND', edge, 0, 'L2_GND')
-add_zone(pcbnew.In2_Cu, '+3V3', edge, 0, 'L3_3V3')
-add_zone(pcbnew.In2_Cu, '+1V1', poly.simplify(0.01), 1, 'L3_1V1')
+# 6 layers (2026-12-22): the rails moved from In2 to In3 (L4.PWR); In2 is the L3 signal layer now, and In4 (L5) is a
+# second GND plane, 0.1 mm under L4 (scripts/board_setup.py migrates an existing board the same way).
+add_zone(pcbnew.In3_Cu, '+3V3', edge, 0, 'L4_3V3')
+add_zone(pcbnew.In3_Cu, '+1V1', poly.simplify(0.01), 1, 'L4_1V1')
+add_zone(pcbnew.In4_Cu, 'GND', edge, 0, 'L5_GND')
 
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 b.Save(dst)

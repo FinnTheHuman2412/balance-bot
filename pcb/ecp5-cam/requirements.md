@@ -1,4 +1,4 @@
-# Board 2: ecp5-cam (ECP5 FPGA + OV7670 on one 4-layer board): requirements
+# Board 2: ecp5-cam (ECP5 FPGA + OV7670, 6-layer board since 2026-12-22, was 4-layer): requirements
 
 Status: **Phase 2, layout.** Decisions D-BASE to D-LINK are made (§4, 2026-12-06). Blocks 1–6 ✅ approved (schematic complete, ERC 0/0, PDF `review/schematic_revA.pdf`). Schematic review done (§6), quiz logged. **Phase 2 (layout): placement approved, L-2 applied, routing in progress (§7).** ⏳ marks a fact that still has to be checked against a live source.
 
@@ -174,6 +174,11 @@ Assumptions: ~60 × 60 mm, 4-layer, ENIG, **Economic PCBA, top side only** (D-SI
 Import duty/VAT is extra. **The fixed costs (≈ $75–105 for setup, feeders, PCB and shipping) don't change with quantity**, so 3 boards cost only ~$43 more than 2, and the third is your spare if you damage one during bring-up. **My recommendation: 3.**
 
 Changes since the Phase 0 estimate: the FT2232HL is $11.83, not ~$6. The ECP5 is cheaper at LCSC ($15.29) than at DigiKey ($21.78). Net effect ≈ +$0.
+
+**Update 2026-12-22: 6 layers.** Your quote in JLC's tool: **JLC06161H-3313E, 6 layers, 80 × 60 mm, 5 pcs, 1.6 mm (JLC states 1.6504 mm finished), 1 / 0.5 oz, ENIG, ±10 % impedance control: $49.10 bare PCB, + ~$26 shipping.**
+- This replaces the "Bare PCB 15–45" row above. The 4-layer row was never quoted; at the top of that range the move costs ≈ $4–34 per order (≈ $1–7 per board of 5), plus the shipping, which is now quoted, not typical.
+- Why we paid it: the 4-layer BGA escape didn't close (§7, Stage 3: SDRAM 28 of 38 nets, FIFO 4–10 nets stranded in every order). A second signal layer next to GND, plus power moving off the signal layers, is the fix; see "6-layer migration" in §7.
+- Board size: the quote is for the real outline (80 × 60), not the 60 × 60 estimate above.
 
 **⏳ Before ordering:** 153 ECP5s in stock is a snapshot. Check stock on the day, because if it falls short JLC's global sourcing adds days and fees.
 
@@ -588,7 +593,7 @@ Sheet `sdram.kicad_sch`: U10 W9825G6KH-6 plus U5 units G (bank 6) and H (bank 7)
   - The gateware controller then does the real 200 µs pause, precharge, mode-register and refresh sequence.
 - ~~10k~~ 4.7k: strong enough to win against the FPGA's 150 µA config-time pull-down (B4-3), weak enough that the FPGA overrides it with 0.7 mA.
 
-**Clock:** FPGA ball L2 → **R51 33 Ω (at the FPGA)** → SDRAM_CLK → U10 pin 38.
+**Clock:** FPGA ball L2 → **R51 ~~33~~ 22 Ω (at the FPGA; re-derived for the 6-layer ≈ 46 Ω line, §7 "6-layer migration")** → SDRAM_CLK → U10 pin 38.
 - *Why a series R on CLK only:* CLK is the one line where a reflection causes a double edge, and SDRAM samples on every edge.
 - *Why the FPGA end:* the driver's ~15–20 Ω output impedance plus 33 Ω roughly matches a ~50 Ω trace (source termination).
 - The other lines are sampled once per cycle after they settle, so at ≤ 100 MHz with traces < 40 mm they need no termination. That follows the D-SIDE conditions (SLEWRATE=SLOW, ≤ 8 mA).
@@ -652,7 +657,7 @@ Sheet `camera.kicad_sch`: J3 OV7670 module socket, U11/U12 2.8 V buffers, U5 uni
 | Module socket | J3 2 × 9 2.54 mm female, THT (C22373914, extended) | J3 | Same 18-pin breakout (D1/D6). Pinout: 1 3V3, 2 GND, 3 SIOC, 4 SIOD, 5 VSYNC, 6 HREF, 7 PCLK, 8 XCLK, 9–16 D7…D0, 17 RESET#, 18 PWDN |
 | Module 3.3 V | FB5 600 Ω + C120 10 µF 0805 + C121 100 nF → `+3V3_CAM` | FB1, C3, C4 | Keeps the module's analog supply out of the FPGA's switching noise (D5) |
 | FPGA→camera at 2.8 V | U11 74LVC1G34 (XCLK), U12 74LVC2G34 (A: PWDN, B: RESET#) on +2V8, C122/C123 100 nF | U3, U2 | Camera I/O is 2.8 V. A 3.3 V push-pull output into it would exceed DOVDD (D4, option C) |
-| Clock series R | R60 68 Ω after U11 (XCLK), R61 68 Ω at J3 (PCLK) | R11, R12 | At the *driver* end of each clock (D7). Tune after scoping |
+| Clock series R | R60 68 Ω after U11 (XCLK), R61 ~~68~~ **33 Ω** at J3 (PCLK; 6-layer re-derivation, §7) | R11, R12 | At the *driver* end of each clock (D7). Tune after scoping |
 | XCLK idle | R62 100k pull-down on CAM_XCLK_F | R10 | Defined buffer input while the FPGA isn't driving |
 | Camera held off during config (D10) | R63 2.2k pull-down on RESET#_F, **R64 2.2k** pull-up on PWDN_F to **+3V3** (B5-1) | R30, R31 | See R64 note below |
 | SCCB | R65/R66 2.2k to +2V8 on SIOC/SIOD, direct to FPGA | R20, R21 | Open-drain bus. The FPGA only pulls low, so the bus never sees 3.3 V (D9). The 2.8 V high level reads as "1" on the 3.3 V bank (VIH 2.0 V) |
@@ -1321,6 +1326,55 @@ Found before the SDRAM stage, in the DRC's *unconnected* list, which the clock s
   - Result: near column all L1 over solid L2 GND with **no vias** (the guide's rule for SDRAM); far column on L4 over the +3V3 plane with 2 vias each, the cost Block 4 already accepted for that pin row.
 - **(2) All-L4 bus:** only (a), with every SDRAM line dropping to L4 in the strip and coming up beside its pin inside U10's body. Under the wall, L4 has only vias, so almost nothing else moves, and SDRAM_CLK stays as routed. Cost: against the guide ("keep SDRAM on L1 over L2"); every line gets 2 vias and returns through L3 +3V3, so every via needs a GND–3V3 cap nearby for the return current to jump planes.
 - **(3) Only clear the wall (b + c), keep the fingers.** Least change to the fan-out, but unproven: on the cleared copy both routers still failed, because 25 L1 fingers at 0.4 pitch still have to sort themselves out and find via room outside the field.
+
+---
+
+#### 6-layer migration, step 2 (2026-12-22): stackup, rules, terminations
+
+**Your decision (2026-12-22):** move to 6 layers, L1 sig / L2 GND / L3 sig / L4 power / L5 GND / L6 sig, stackup **JLC06161H-3313E** (confirmed in JLC's quote tool, §3). Plan approved with your additions (stops after step 2 and after step 5). Guide: pcb/CLAUDE.md "JLCPCB 6-layer boards".
+
+**Done in step 2 (`scripts/board_setup.py`, idempotent):**
+- 6 copper layers named L2.GND / L3.SIG / L4.PWR / L5.GND, and the full 3313E dielectric stack (0.0994 / 0.1 / 1.12 / 0.1 / 0.0994 mm, εr 4.1 / 4.6 / 4.4+4.6 / 4.6 / 4.1), board thickness 1.6504 mm.
+- Planes: +3V3 and +1V1 moved In2 → **In3 (L4.PWR)** unchanged in shape; a new **L5 GND** plane on In4 (same outline as L2). Every through via already reaches both, so no copper was added: the GND stitching vias now tie L2 and L5 together everywhere (DRC's `via_dangling` dropped from 34 to 1 for that reason).
+- The B.Cu pours (+5V, VBUS_F, +1V8_FT) are renamed `L6_*` (B.Cu is L6 now); the stage scripts `pdn.py`, `pdn3.py`, `place.py` build the 6-layer version if re-run.
+- All six copper rule areas (BGA_FIELD, CLK_LANE, CLK_LANE_RISER, FT_DECAP, TOP_DROP, USB_FAN) now cover all six layers, so the field and lane rules hold on L3 and L5 too.
+- `project_rules.py`: USB class **0.17 / 0.20 mm** (90 Ω differential on L1). Re-running it also restored the `CAM_XCLK_IN` Clock pattern, which the script had and the committed `.kicad_pro` had lost.
+- `refill.py` now fills twice. **Why:** the .kicad_dru's `B.intersectsArea('BGA_FIELD')` tests a zone by its *fill*. A plane with no fill yet "misses" the field, so the first fill used the general 0.2 mm instead of the Clock class's 0.3 mm round clock vias, and DRC then flagged 43 clock vias in L4/L5. After the second fill: 0.
+
+**Line impedance, then and now** (2-D field solve, `zsolve` in the session scratchpad; validated against IndieRF's JLC-3313 L1 to ±1 Ω):
+
+| Track | 4-layer L1 (7628 0.2104) | 6-layer L1 / L6 (3313 0.0994) | 6-layer L3 |
+|---|---:|---:|---:|
+| 0.20 mm (house, clocks) | 69.9 Ω | **45.9 Ω** | 39.4 Ω |
+| 0.10 mm (BGA field) | 87.9 Ω | 62.6 Ω | 54.2 Ω |
+| 50 Ω single-ended | — | 0.167 mm | 0.122 mm |
+| 90 Ω diff | 0.30 / 0.20 (stage 2a) | **0.166 / 0.20** | 0.119 / 0.20 |
+
+**Exception E-6L-1: USB 0.17 mm, under the 0.2 mm house width.** For 90 Ω on a 0.0994 mm prepreg, that's the width physics gives; the 0.20 mm gap keeps the house spacing. Cost: ±20 % etch tolerance matters more on a thinner trace (±0.034 mm ≈ ±4 Ω); within JLC's ±10 % impedance tolerance. **The routed USB pair is still the 4-layer 0.30 / 0.20 geometry (≈ 63 Ω differential now): it's re-routed in step 4.**
+
+**Series terminations re-derived (your addition).** Rule (CLAUDE.md, 6-layer section): the smallest standard value with **R_s ≥ Z0 − R_driver,min**, so the line is never under-damped at the driver's strongest corner. Z0 = 46 Ω (0.2 mm on L1/L6). Driver impedances are bounded from the datasheet output spec (R ≤ ΔV / I at the VOL/VOH test point), with the strong corner taken as about half the bound. ⏳ Each estimate should be confirmed against the part's IBIS model; every value below is an 0402 swap on the same pads.
+
+| R | Net, driver | R_driver (bound / strong) | Length | Rule gives | Was → **now** |
+|---|---|---|---|---|---|
+| R51 | SDRAM_CLK, ECP5 LVCMOS33 DRIVE=8 SLOW | ≤ 50 (0.4 V / 8 mA) / ≈ 25 | 24.5 mm | ≥ 21 | 33 → **22 Ω** (C25092, basic) |
+| R37 | CLK_25M, X1 CMOS oscillator | ⏳ ≈ 40 / ≈ 15–20 | 15.9 mm | ≥ 26–31 | **33 Ω, kept** |
+| R61 | CAM_PCLK, OV7670 output (COM2 drive 1×–4×) | ⏳ ≈ 60 / ≈ 20 at 4× | 3.4 mm + module | ≥ 26 | 68 → **33 Ω** (C25105) |
+| R94 | FIFO_CLKOUT, FT2232H (EEPROM drive 4–16 mA) | ⏳ ≥ 25 at 16 mA | 11 mm | ≥ 21 at 16 mA; none at 4 mA | **33 Ω, kept** (see below) |
+| R40–R42 | TCK/TDI/TMS, FT2232H MPSSE | as R94 | 22–36 mm | as R94 | **33 Ω, kept** |
+| R99 | FIFO_D2 ↔ JTAG_TDO | — | — | isolation, not a termination | **100 Ω, kept** |
+| R60 | CAM_XCLK, at the camera (receiver) end | — | 30 + 18 mm | not a source termination: RC with the camera pin | **68 Ω, kept** |
+| (R101) | CAM_XCLK_F, ECP5 DRIVE=4 SLOW | ≤ 100 / ≈ 50 | 25 mm | ≥ 0 → none | **not fitted** |
+
+- **Why most values hold or drop:** a lower Z0 needs less series R. On the 4-layer board (70 Ω) the same rule gives 45 Ω for R51, so 33 was slightly *under* there; at 46 Ω it is over, and 22 is the match.
+- **R61 68 → 33:** 68 was set against a ~70 Ω line. At 46 Ω, 68 + 20…60 Ω is 1.9–2.8× over-damped; 33 meets the rule at the 4× drive corner. PCLK at 24 MHz would have tolerated 68, so this is the consistent value rather than a fix.
+- **R94, R40–R42 stay 33:** the FT2232H drive is an EEPROM setting we haven't fixed. At 16 mA the rule gives 22; at 8 mA 33 is about matched; at the 4 mA default no resistor is needed and 33 only slows the edge. 33 is the safe value across all four settings. ⏳ Bring-up: if the EEPROM is set to 16 mA for the 60 MHz FIFO, change R94 to 22 Ω.
+- **R101 isn't needed, and the move makes that better:** with DRIVE=4 the FPGA's own output impedance (≈ 50 Ω strong corner) already meets Z0 46 Ω, so it is its own source termination.
+- **U11 → CAM_XCLK_BUF (no source resistor possible, 2026-12-08 decision):** a ~20 Ω LVC driver into the line reflects Γ = (20 − 46)/(20 + 46) ≈ −0.4, against ≈ −0.56 at 70 Ω. Less ringing than before; the bring-up XCLK scope check stays as written.
+- The SDRAM bus, FIFO bus and camera bus have no series resistors and need none: DRIVE=8 SLOW / lumped lines (< 40 mm against ≥ 1.5 ns edges), unchanged by the stackup.
+
+**State after step 2:** DRC **0 errors** (512 → 479 warnings: 33 fewer `via_dangling`), schematic parity **0**, ERC 2 warnings (`unconnected_wire_endpoint`, the same two as the committed schematic), `viapad_check` 0 / 0 / 0, `usb_check` unchanged from the committed board (skew 0.000 mm; the same five L2 slivers at the J1 vias), **214 unconnected, all Default class** (none in Power / Clock / USB).
+
+**Not done yet (steps 3–6 of the plan):** +2V5 / +1V8_FT into L4 islands (step 3), USB re-route at 0.17 / 0.20 + GND vias at clock layer changes (step 4), the ball reassignment and fan-out redo with the floorplan PNG (step 5, then a stop for your review), then routing.
 
 ---
 
