@@ -1,6 +1,6 @@
 """Shared copper raster for the ecp5-cam routing scripts (pdn.py, route.py).
 
-Every L1/L4 copper item (pads, tracks, vias) is painted at its exact size into an int32 grid of net codes
+Every copper item on a signal layer (L1 = F.Cu, L3 = In2.Cu, L6 = B.Cu; 6-layer board since 2026-12-22) is painted at its exact size into an int32 grid of net codes
 (0 = free, -1 = keepout such as the board-edge margin), cell G = 0.05 mm, board-relative mm, origin O = (100, 100).
 A query asks whether a new piece of copper of net N, grown by the clearance, touches any cell of another net.
 Vias are also kept in a list, because via-to-via spacing is checked by hole-to-hole distance (house rule 0.5 mm).
@@ -16,7 +16,9 @@ W, H = 80.0, 60.0
 G = 0.05
 WEB = 0.1                                     # via ring to any SMD pad (see Raster.smd)
 EDGE = 0.5                                   # copper to board edge (pcb/CLAUDE.md house rule)
-L1, L4 = pcbnew.F_Cu, pcbnew.B_Cu
+L1, L4 = pcbnew.F_Cu, pcbnew.B_Cu           # L4 = B.Cu: the 4-layer name of the bottom layer, L6 on 6 layers
+L3 = pcbnew.In2_Cu                           # 6-layer L3.SIG (no SMD pads: only vias and PTH barrels cross it)
+SIG = (L1, L3, L4)
 mm, tomm = pcbnew.FromMM, pcbnew.ToMM
 
 
@@ -28,13 +30,13 @@ class Raster:
     def __init__(self, board):
         self.b = board
         self.nx, self.ny = int(W / G) + 1, int(H / G) + 1
-        self.occ = {L1: np.zeros((self.ny, self.nx), np.int32), L4: np.zeros((self.ny, self.nx), np.int32)}
+        self.occ = {L: np.zeros((self.ny, self.nx), np.int32) for L in SIG}
         self.vias = []                        # (x, y, r_copper, r_drill, netcode)
         self.holes = []                       # THT / NPTH holes (x, y, r_drill)
         # SMD pad copper of every net. A via ring must stay WEB mm clear of it, its own pad included: a via in or
         # against an SMD pad has no solder-mask dam, so at reflow the solder runs down the barrel (starved joint,
         # tombstoned 0402). WEB = JLC's minimum mask bridge for green mask.
-        self.smd = {L1: np.zeros((self.ny, self.nx), bool), L4: np.zeros((self.ny, self.nx), bool)}
+        self.smd = {L: np.zeros((self.ny, self.nx), bool) for L in SIG}
         e = int(round(EDGE / G))
         for m in self.occ.values():
             m[:e, :] = -1; m[-e:, :] = -1; m[:, :e] = -1; m[:, -e:] = -1
@@ -46,19 +48,19 @@ class Raster:
                 q = t.GetPosition()
                 self.add_via(tomm(q.x) - OX, tomm(q.y) - OY, tomm(t.GetWidth(L1)) / 2, tomm(t.GetDrillValue()) / 2,
                              t.GetNetCode(), board_item=False)
-            else:
+            elif t.GetLayer() in self.occ:
                 a, c = t.GetStart(), t.GetEnd()
                 self.paint_seg(t.GetLayer(), tomm(a.x) - OX, tomm(a.y) - OY, tomm(c.x) - OX, tomm(c.y) - OY,
                                tomm(t.GetWidth()) / 2, t.GetNetCode())
 
     def add_zones(self):
-        """Paint the filled copper of every L1/L4 zone with its net (pours are obstacles to other nets, and part of
+        """Paint the filled copper of every signal-layer zone with its net (pours are obstacles to other nets, and part of
         their own net's connectivity)."""
         from PIL import Image, ImageDraw
         for z in self.b.Zones():
             if z.GetIsRuleArea():
                 continue
-            for L in (L1, L4):
+            for L in SIG:
                 if not z.IsOnLayer(L):
                     continue
                 ps = z.GetFilledPolysList(L)
@@ -129,7 +131,7 @@ class Raster:
         return (i0, i1, j0, j1), np.array(im, bool)
 
     def add_pad(self, p):
-        layers = [L for L in (L1, L4) if p.IsOnLayer(L)]
+        layers = [L for L in SIG if p.IsOnLayer(L)]
         for L in layers:
             (i0, i1, j0, j1), m = wm = self.pad_mask(p, L)
             if m.size == 0:
@@ -142,7 +144,7 @@ class Raster:
             self.holes.append((tomm(q.x) - OX, tomm(q.y) - OY, tomm(max(ds.x, ds.y)) / 2))
 
     def add_via(self, x, y, r, rd, net, board_item=True):
-        for L in (L1, L4):
+        for L in SIG:                         # a through via: copper on every signal layer
             self.paint_seg(L, x, y, x, y, r, net)
         self.vias.append((x, y, r, rd, net))
         if board_item:
@@ -170,7 +172,7 @@ class Raster:
         return self.free_mask(layer, self.seg_mask(x0, y0, x1, y1, w / 2 + clr), net)
 
     def via_free(self, x, y, r, rd, net, clr, hole_gap=0.5):
-        for L in (L1, L4):
+        for L in SIG:
             if not self.seg_free(L, x, y, x, y, 2 * r, net, clr):
                 return False
             (i0, i1, j0, j1), m = self.seg_mask(x, y, x, y, r + WEB + 0.03)   # +0.03: 0.05 mm raster rounding

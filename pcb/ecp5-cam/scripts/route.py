@@ -18,10 +18,10 @@ import numpy as np
 import pcbnew
 from scipy import ndimage
 
-from rast import WEB, G, L1, L4, OX, OY, tomm
+from rast import WEB, G, L1, L3, L4, OX, OY, SIG, tomm
 
 FIELD = (29.4, 18.4, 50.6, 38.6)              # BGA_FIELD rule area
-LAYERS = (L1, L4)
+LAYERS = SIG                                   # L1, L3 (In2), L6 (B.Cu); NetRouter.layers can restrict it
 S = 2                                          # default routing grid = S x raster cell = 0.1 mm
 DIRS = [(-1, 0, 1.0), (1, 0, 1.0), (0, -1, 1.0), (0, 1, 1.0),
         (-1, -1, math.sqrt(2)), (-1, 1, math.sqrt(2)), (1, -1, math.sqrt(2)), (1, 1, math.sqrt(2))]
@@ -38,6 +38,7 @@ ESC_BAND = 1.0                                 # clr_sig fallback: band outside 
 class NetRouter:
     def __init__(self, R, board):
         self.R, self.b = R, board
+        self.layers = LAYERS         # routing layers; a 6-layer route may use L1, L3 and L6 (through vias join all three)
         self.ny, self.nx = R.occ[L1].shape
         Y, X = np.mgrid[0:self.ny, 0:self.nx]
         self.infield = (X * G > FIELD[0]) & (X * G < FIELD[2]) & (Y * G > FIELD[1]) & (Y * G < FIELD[3])
@@ -59,10 +60,27 @@ class NetRouter:
         # leaves those fingers on the 0.05 grid (sdram.py) passes margin=-0.001: on-grid distances are exact on the
         # raster, and DRC checks the rest.
         self.margin = MARGIN
+        # per route: a separate margin for the fan-out band just outside the field (finger ends at 0.4 mm pitch). A bus
+        # that leaves the fingers needs -0.001 there, but nowhere else: between 0.5 mm-pitch QFP pins (U7) an on-grid
+        # raster distance of exactly 0.2 mm can be 0.2 minus a rounding error in DRC. None = self.margin everywhere.
+        self.band_margin = None
+        # per route: in the fan-out band, move only straight out from the field (horizontal in the east / west bands,
+        # vertical in the north / south ones). Lines leaving 0.4 mm-pitch finger tips then run side by side at exactly
+        # 0.2 mm; a diagonal jog at a tip is what breaks that (DRC 0.17-0.19 mm in the 6-layer FIFO trials).
+        self.band_dirs = False      # (tried in the 6-layer FIFO trials: costs 3 of 15 nets; off by default)
+        # per route: mm-equivalent cost of a change of direction. On the 0.05 mm grid A* otherwise picks freely among
+        # equal-cost staircases, and a staircase's 0.05 mm jogs are what come within 0.17-0.19 mm of a neighbour at a
+        # 0.4 mm-pitch finger tip. A small cost prefers straight runs without forbidding anything. (The predecessor's
+        # direction is read from the search tree, so it's a tie-breaker, not an exact turn-aware search.)
+        self.turn_cost = 0.0
         self.esc = None              # per piece: cells where clr_sig is waived (fallback escape region, see route)
         self.field_via = None        # per route: field cells where a 0.45 / 0.2 via may go (default: none in the field)
         # the fan-out band just outside the field (finger ends, dog-bone vias): 0.8 mm pitch, no room for 0.3 mm
         self.band = ~self.infield & (ndimage.distance_transform_edt(~self.infield) * G <= ESC_BAND)
+        Yb, Xb = np.mgrid[0:self.ny, 0:self.nx]
+        xin = (Xb * G > FIELD[0]) & (Xb * G < FIELD[2]); yin = (Yb * G > FIELD[1]) & (Yb * G < FIELD[3])
+        self.hband = self.band & yin & ~xin          # east / west of the field: horizontal moves only
+        self.vband = self.band & xin & ~yin          # north / south: vertical moves only
 
     # -------------------------------------------------------------- maps
     def maps(self, net, clr, wmin, field_ok, l1_block=None, wmax=None, pads=()):
@@ -77,7 +95,7 @@ class NetRouter:
         pin_esc = pad_d <= PIN_ESC
         extra = max(0.0, (self.clr_sig or clr) - clr)
         dvia = {}                                # distances for via sites: no pin-escape waiver (a via is not a pin escape)
-        for L in LAYERS:
+        for L in self.layers:
             other = (self.R.occ[L] != 0) & (self.R.occ[L] != net)
             d = ndimage.distance_transform_edt(~other) * G
             if extra:
@@ -107,7 +125,8 @@ class NetRouter:
             dist[L] = d
             # full width everywhere; the narrower wmin only within NECK mm of one of the net's own pads
             # ("never neck a power track", pcb/CLAUDE.md: it may only narrow where it enters a pad)
-            u = (d > (wmax or wmin) / 2 + clr + self.margin) | ((d > wmin / 2 + clr + self.margin) & near_pad)
+            mg = self.margin if self.band_margin is None else np.where(self.band, self.band_margin, self.margin)
+            u = (d > (wmax or wmin) / 2 + clr + mg) | ((d > wmin / 2 + clr + mg) & near_pad)
             fu = d > 0.05 + 0.10 + MARGIN          # 0.10 / 0.10 in the field
             ok[L] = np.where(self.infield, fu & field_ok.get(L, False), u)
         # via sites: copper room on both layers + 0.5 mm hole-to-hole from every hole (own net too)
@@ -119,16 +138,24 @@ class NetRouter:
         hd = ndimage.distance_transform_edt(~holes) * G
         if l1_block is not None:
             dvia[L1] = np.where(l1_block, 0.0, dvia[L1])
-        via_out = (dvia[L1] > 0.3 + clr + VMARGIN) & (dvia[L4] > 0.3 + clr + VMARGIN) & (hd > 0.15 + VMARGIN)
-        for L in LAYERS:                         # ring >= WEB from every SMD pad, the net's own too (rast.Raster.smd)
+        # a through via cuts every signal layer, routed on or not: room on all of them
+        for L in SIG:
+            if L not in dvia:
+                dvia[L] = ndimage.distance_transform_edt(~((self.R.occ[L] != 0) & (self.R.occ[L] != net))) * G
+        via_out = (hd > 0.15 + VMARGIN)
+        for L in SIG:
+            via_out &= dvia[L] > 0.3 + clr + VMARGIN
+        for L in SIG:                         # ring >= WEB from every SMD pad, the net's own too (rast.Raster.smd)
             via_out &= ndimage.distance_transform_edt(~self.R.smd[L]) * G > 0.3 + WEB + VMARGIN
         via = np.where(self.infield, False, via_out)   # no new vias inside the fanned-out field
         if self.field_via is not None:
             # opt-in: 0.45 / 0.2 field vias (house rule) in the cells the caller allows, e.g. the BGA's ball-free strip
             # (sdram.py). Copper room for the 0.225 ring + 0.10 field clearance on both layers; hole edge >= 0.5 mm
             # from every hole (hd is measured from discs of radius rd_other + 0.5, so the own 0.1 drill radius + margin)
-            fv = (dist[L1] > 0.225 + 0.10 + VMARGIN) & (dist[L4] > 0.225 + 0.10 + VMARGIN) & (hd > 0.10 + VMARGIN)
-            for L in LAYERS:
+            fv = hd > 0.10 + VMARGIN
+            for L in SIG:
+                fv &= dvia[L] > 0.225 + 0.10 + VMARGIN
+            for L in SIG:
                 fv &= ndimage.distance_transform_edt(~self.R.smd[L]) * G > 0.225 + WEB + VMARGIN
             via = via | (self.field_via & self.infield & fv)
         if l1_block is not None:
@@ -144,7 +171,7 @@ class NetRouter:
     # -------------------------------------------------------------- connectivity of the net's own copper
     def components(self, net):
         lab, off = {}, 0
-        for L in LAYERS:
+        for L in SIG:
             l, n = ndimage.label(self.R.occ[L] == net, structure=np.ones((3, 3)))
             lab[L] = np.where(l > 0, l + off, 0); off += n
         parent = list(range(off + 1))
@@ -157,21 +184,22 @@ class NetRouter:
             if n != net:
                 continue
             i, j = self.R.ij(x, y)
-            a, c = lab[L1][i, j], lab[L4][i, j]
-            if a and c:
-                parent[find(a)] = find(c)
+            ls = [lab[L][i, j] for L in SIG if lab[L][i, j]]
+            for a in ls[1:]:
+                parent[find(a)] = find(ls[0])
         lut = np.array([find(k) for k in range(off + 1)])
-        comp = {L: lut[lab[L]] * (lab[L] > 0) for L in LAYERS}
+        comp = {L: lut[lab[L]] * (lab[L] > 0) for L in SIG}
         return comp
 
     # -------------------------------------------------------------- A*
-    def astar(self, starts, target, ok, via, via_cost, layer_cost):
+    def astar(self, starts, target, ok, via, via_cost, layer_cost, hb=None, vb=None):
         """starts: list of (layer, i, j) on the routing grid; target[L]: bool array on the routing grid."""
-        ny, nx = target[L1].shape
-        tgt_any = target[L1] | target[L4]
+        Ls = list(target)
+        ny, nx = target[Ls[0]].shape
+        tgt_any = np.logical_or.reduce([target[L] for L in Ls])
         h = ndimage.distance_transform_edt(~tgt_any) * (G * S)      # admissible: straight-line mm to target
         INF = 1e18
-        gsc = {L: np.full((ny, nx), INF) for L in LAYERS}
+        gsc = {L: np.full((ny, nx), INF) for L in Ls}
         prev = {}
         pq = []
         for (L, i, j) in starts:
@@ -186,19 +214,28 @@ class NetRouter:
                 while (L, i, j) in prev:
                     L, i, j = prev[(L, i, j)]; path.append((L, i, j))
                 return path[::-1]
+            pp = prev.get((L, i, j))
+            d0 = (i - pp[1], j - pp[2]) if pp is not None and pp[0] == L else None
             for di, dj, c in DIRS:
                 a, bb = i + di, j + dj
                 if not (0 <= a < ny and 0 <= bb < nx) or not ok[L][a, bb]:
                     continue
                 if di and dj and not (ok[L][i, bb] or ok[L][a, j]):
                     continue
-                ng = g + c * G * S * layer_cost[L]
+                if hb is not None and di and (hb[i, j] or hb[a, bb]):
+                    continue
+                if vb is not None and dj and (vb[i, j] or vb[a, bb]):
+                    continue
+                ng = g + c * G * S * layer_cost.get(L, 1.0)
+                if d0 is not None and (di, dj) != d0:
+                    ng += self.turn_cost
                 if ng < gsc[L][a, bb]:
                     gsc[L][a, bb] = ng; prev[(L, a, bb)] = (L, i, j)
                     heapq.heappush(pq, (ng + h[a, bb], ng, L, a, bb))
             if via[i, j]:
-                L2 = L4 if L == L1 else L1
-                if ok[L2][i, j]:
+                for L2 in Ls:                    # a through via: to any other routing layer
+                    if L2 == L or not ok[L2][i, j]:
+                        continue
                     ng = g + via_cost
                     if ng < gsc[L2][i, j]:
                         gsc[L2][i, j] = ng; prev[(L2, i, j)] = (L, i, j)
@@ -214,7 +251,9 @@ class NetRouter:
         if _retry:
             self.clr_sig = clr_sig                          # 1 = 0.05 mm grid, for 0.5 mm-pitch pins whose centres sit at x.x5
         net = self.b.GetNetcodeFromNetname(netname)
-        layer_cost = layer_cost or {L1: 1.0, L4: 1.0}
+        layer_cost = dict(layer_cost or {})
+        for L in self.layers:
+            layer_cost.setdefault(L, 1.0)
         field_ok = field_ok or {}
         if pads is None:
             pads = [(tomm(p.GetPosition().x) - OX, tomm(p.GetPosition().y) - OY)
@@ -233,7 +272,7 @@ class NetRouter:
             ids = []
             for (x, y) in pads:
                 i, j = self.R.ij(x, y)
-                ids.append(comp[L1][i, j] or comp[L4][i, j])
+                ids.append(next((comp[L][i, j] for L in SIG if comp[L][i, j]), 0))
             # root = the piece holding most of the net's pads (e.g. a pour), not just the first pad: if the first pad is
             # itself stranded, every other piece would be sent towards it and fail
             cnt = {}
@@ -253,20 +292,20 @@ class NetRouter:
             # (0 mm overlap) as joined, and KiCad doesn't: FT_OSCI -> Y1.3 was left open that way. Thin root copper
             # (0.10 mm field fingers) vanishes under the erosion, so it stays a target as it is.
             target = {}
-            for L in LAYERS:
+            for L in self.layers:
                 rm = comp[L] == root
                 er = ndimage.binary_erosion(rm, iterations=2)
                 thin = rm & ~ndimage.binary_dilation(er, iterations=2)
                 target[L] = (er | thin)[::S, ::S]
             # nearest unconnected piece first; start from every cell of that piece (it may already have tracks)
-            tcells = np.argwhere(target[L1] | target[L4])
+            tcells = np.argwhere(np.logical_or.reduce([target[L] for L in self.layers]))
             x, y, c = min(todo, key=lambda t: np.min(np.hypot(tcells[:, 1] * G * S - t[0], tcells[:, 0] * G * S - t[1])))
             # with clr_sig, three tries, each logged when used: (1) clr_sig everywhere; (2) clr_sig except within
             # ESC_R of this piece or any of the net's pads, and in the fan-out band round the field (an escape from a tight pin row / ball);
             # (3) clr everywhere. The tighter spacing is kept wherever it fits; DRC lists what is left.
             sig = self.clr_sig
             piece = np.zeros_like(self.infield)
-            for L in LAYERS:
+            for L in SIG:
                 piece |= comp[L] == c
             # ...and round every pad of the net: the target end may sit in a tight cluster too (CCLK -> R26 / U6)
             for (px, py, hw, hh) in padbox:
@@ -279,15 +318,17 @@ class NetRouter:
                 if found and k == 2:
                     break
                 dist, ok, via = self.maps(net, clr, wmin, field_ok, l1_block, wmax, padbox)
-                okg = {L: ok[L][::S, ::S].copy() for L in LAYERS}
+                okg = {L: ok[L][::S, ::S].copy() for L in self.layers}
                 viag = via[::S, ::S]
                 starts = []
-                for L in LAYERS:
+                for L in self.layers:
                     for (i, j) in np.argwhere((comp[L] == c)[::S, ::S]):
                         starts.append((L, i, j)); okg[L][i, j] = True
-                for L in LAYERS:
+                for L in self.layers:
                     okg[L] |= target[L]
-                p_ = self.astar(starts, target, okg, viag, via_cost, layer_cost)
+                hb = self.hband[::S, ::S] if self.band_dirs else None
+                vb = self.vband[::S, ::S] if self.band_dirs else None
+                p_ = self.astar(starts, target, okg, viag, via_cost, layer_cost, hb, vb)
                 if p_ is not None:
                     found.append((k, p_, dist, self.path_cost(p_, via_cost, layer_cost)))
                     if not sig or k == 2:

@@ -11890,7 +11890,7 @@
 		)
 		(uuid "e01cc3c8-ea7f-495b-b056-a9af42680a0c")
 	)
-	(global_label "PMODB_1"
+	(global_label "PMODB_9"
 		(shape bidirectional)
 		(at 331.47 232.41 180)
 		(effects
@@ -11911,7 +11911,7 @@
 		)
 		(uuid "fc718d22-d1f5-42ab-859d-6c6455c795dc")
 	)
-	(global_label "PMODB_2"
+	(global_label "LINK_MOSI"
 		(shape bidirectional)
 		(at 331.47 252.73 180)
 		(effects
@@ -11932,7 +11932,7 @@
 		)
 		(uuid "64b46178-06b9-4110-98f3-aad06be0c79c")
 	)
-	(global_label "PMODB_3"
+	(global_label "FIFO_D1"
 		(shape bidirectional)
 		(at 331.47 262.89 180)
 		(effects
@@ -11953,7 +11953,7 @@
 		)
 		(uuid "3cb5b993-b4b3-49ba-948b-404b30e5a4ff")
 	)
-	(global_label "PMODB_9"
+	(global_label "FIFO_D3"
 		(shape bidirectional)
 		(at 331.47 265.43 180)
 		(effects
@@ -12033,7 +12033,7 @@
 		)
 		(uuid "d06151bf-7a2f-4343-abdc-5683dc573dc7")
 	)
-	(global_label "LINK_CS_N"
+	(global_label "FIFO_D5"
 		(shape bidirectional)
 		(at 387.35 237.49 0)
 		(effects
@@ -12054,7 +12054,7 @@
 		)
 		(uuid "466ad019-ab26-400f-8364-f497411b067e")
 	)
-	(global_label "LINK_MOSI"
+	(global_label "FIFO_D6"
 		(shape bidirectional)
 		(at 387.35 240.03 0)
 		(effects
@@ -12075,7 +12075,7 @@
 		)
 		(uuid "832cc934-8ed5-4408-bc78-746ba96924de")
 	)
-	(global_label "LINK_TX"
+	(global_label "FIFO_D7"
 		(shape bidirectional)
 		(at 387.35 245.11 0)
 		(effects
@@ -12096,7 +12096,7 @@
 		)
 		(uuid "4a1c1c0f-7f88-4508-a596-9ee477e4fbb3")
 	)
-	(global_label "LINK_MISO"
+	(global_label "FIFO_RXF_N"
 		(shape bidirectional)
 		(at 387.35 250.19 0)
 		(effects
@@ -12117,7 +12117,7 @@
 		)
 		(uuid "79887aa6-9c56-49f6-bb0f-631d14fa25f4")
 	)
-	(global_label "LINK_RX"
+	(global_label "FIFO_RD_N"
 		(shape bidirectional)
 		(at 387.35 255.27 0)
 		(effects
@@ -12142,7 +12142,7 @@
 		)
 		(uuid "f448c55b-066a-4ec2-9e48-b89b2378f741")
 	)
-	(global_label "FT_TCK_OFF"
+	(global_label "LINK_TX"
 		(shape bidirectional)
 		(at 331.47 240.03 180)
 		(effects
@@ -12163,7 +12163,7 @@
 		)
 		(uuid "49683ee4-9e72-4d72-b69b-a704cf4284dc")
 	)
-	(global_label "FIFO_D1"
+	(global_label "LINK_MISO"
 		(shape bidirectional)
 		(at 331.47 242.57 180)
 		(effects
@@ -12184,7 +12184,7 @@
 		)
 		(uuid "28b25a61-d635-441e-a2db-2c4898f0d2f2")
 	)
-	(global_label "FIFO_D0"
+	(global_label "LINK_CS_N"
 		(shape bidirectional)
 		(at 331.47 245.11 180)
 		(effects
@@ -12205,7 +12205,7 @@
 		)
 		(uuid "62b053a3-3ee2-4f3a-82ac-f0dbfc6a74b0")
 	)
-	(global_label "FIFO_D3"
+	(global_label "PMODB_1"
 		(shape bidirectional)
 		(at 331.47 247.65 180)
 		(effects
@@ -12226,7 +12226,7 @@
 		)
 		(uuid "e36351d3-19dd-4566-a6df-44380cb9b728")
 	)
-	(global_label "FIFO_D2"
+	(global_label "LINK_RX"
 		(shape bidirectional)
 		(at 331.47 250.19 180)
 		(effects
@@ -12247,7 +12247,7 @@
 		)
 		(uuid "0c8531fc-266d-4cf7-bf91-4f6707c8e18b")
 	)
-	(global_label "FIFO_D4"
+	(global_label "PMODB_2"
 		(shape bidirectional)
 		(at 331.47 257.81 180)
 		(effects
@@ -12268,7 +12268,7 @@
 		)
 		(uuid "d1e6c482-b567-43c6-a948-d85f013a3e76")
 	)
-	(global_label "FIFO_D6"
+	(global_label "PMODB_3"
 		(shape bidirectional)
 		(at 331.47 260.35 180)
 		(effects
@@ -12289,7 +12289,7 @@
 		)
 		(uuid "5505fbd5-6bf7-4b43-a2b4-50b3386878dc")
 	)
-	(global_label "FIFO_D5"
+	(global_label "FIFO_D2"
 		(shape bidirectional)
 		(at 331.47 267.97 180)
 		(effects
@@ -12310,7 +12310,7 @@
 		)
 		(uuid "9e1951e5-c55f-45ed-83f5-64a4be63a230")
 	)
-	(global_label "FIFO_D7"
+	(global_label "FIFO_D0"
 		(shape bidirectional)
 		(at 331.47 270.51 180)
 		(effects
@@ -12331,7 +12331,7 @@
 		)
 		(uuid "cfba4310-eb56-4b02-86ec-3921b9f4c6d5")
 	)
-	(global_label "FIFO_TXE_N"
+	(global_label "FIFO_SIWU"
 		(shape bidirectional)
 		(at 387.35 242.57 0)
 		(effects
@@ -12352,7 +12352,7 @@
 		)
 		(uuid "3459a9aa-dcc7-4721-85dc-c42ab8939bee")
 	)
-	(global_label "FIFO_RXF_N"
+	(global_label "FIFO_TXE_N"
 		(shape bidirectional)
 		(at 387.35 247.65 0)
 		(effects
@@ -12394,7 +12394,7 @@
 		)
 		(uuid "419319d3-e63a-40ef-8326-f73b01111712")
 	)
-	(global_label "FIFO_RD_N"
+	(global_label "FT_TCK_OFF"
 		(shape bidirectional)
 		(at 387.35 260.35 0)
 		(effects
@@ -12461,7 +12461,7 @@
 		)
 		(uuid "13c3f4ec-a9a6-421e-829e-0fae464bd209")
 	)
-	(global_label "FIFO_SIWU"
+	(global_label "FIFO_D4"
 		(shape bidirectional)
 		(at 387.35 257.81 0)
 		(effects

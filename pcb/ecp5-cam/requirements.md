@@ -1426,6 +1426,25 @@ Both rejected versions also showed DRC's clock-to-plane clearance mismatch for i
 
 **Gates:** DRC 0 errors, parity 0, 214 unconnected (Default only), `viapad_check` 0/0/0, USB skew 0.000 mm.
 
+#### 6-layer migration, step 5a (2026-12-22): 3-layer router; bank-3 ball reassignment
+
+**Router (`route.py`, `rast.py`): three signal layers.** The router now routes on L1, L3 (In2) and L6 (B.Cu). A layer change is a through via that needs room on all three. L3 is the layer that matters: it has no SMD pads, so a line can pass under a part's pins or another bus's fingers.
+- Three settings came out of the FIFO trials:
+  - `band_margin`: the −0.001 mm raster margin applies only in the fan-out band, where 0.4 mm-pitch finger tips need it; 0.04 elsewhere;
+  - `turn_cost` 0.05 mm per change of direction: removes the 0.05 mm staircase jogs that came within 0.17–0.19 mm of a neighbour;
+  - `hot`: Clock-class nets at 0.3 mm from signal routes, per the dru's "Clock spacing".
+- Tried and not adopted: straight-only exits in the band (`band_dirs`), which cost 3 of 15 FIFO nets.
+
+**Decision D-6L-5a: bank-3 reassignment (`scripts/reassign.py`, `pinmap/bank3.map`).**
+- It's within bank 3 and LVCMOS33, on the FPGA side and the LPF only; U7, J5 and J6 keep every pin. FIFO_CLK (P11, PLL input) and LINK_SCK (M16) keep their balls.
+- **22 balls change.** South L1 tips → WR, RD, TXE, RXF, D7, D6, D5, which lands them in U7's top-pin order. South L6 tips → OE, SIWU, FT_TCK_OFF, D4. East bottom rows → D0–D3, east upper rows → Pmod B 1/2/3/9 and LINK.
+- *Why:* with the old map, the east and south edges interleaved buses leaving in opposite directions (FIFO south, LINK and Pmod B east). In a 6-layer trial on a scratch copy, the FIFO routed **7 of 15** in that order and 11–13 with move-to-front. With the reassignment and the router settings above, **15 of 15 with 0 DRC errors in one pass.**
+- *Alternatives:* (a) no reassignment, routing the crossings on L3 (tried: best 13/15, cycling); (b) Freerouting (stranded nets on 4 layers; it can't read the 0.10 mm field rule).
+- LPF: 22 `LOCATE` lines move. IOBUF settings follow the port, so they don't change.
+- Gates: ERC unchanged (the 2 pre-existing wire-end warnings), DRC 0 errors, parity 0, 214 unconnected (Default only).
+
+**Fan-out:** no copper changed for bank 3. The existing fingers carry the new nets, and the L3 freedom beyond the tips does the rest.
+
 ---
 
 ## Sources
