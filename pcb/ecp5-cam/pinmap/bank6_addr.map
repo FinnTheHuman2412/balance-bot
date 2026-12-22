@@ -1,0 +1,19 @@
+# PROPOSED, NOT APPLIED (2026-12-22): waits for the fan-out redo decision (requirements.md, 'camera, SDRAM and the rest').
+# Apply: scripts/reassign.py sdram.kicad_sch 7 ecp5-cam.kicad_pcb pinmap/bank6_addr.map, then gen_lpf.py, ERC + parity.
+# OLD=NEW: the ball that carries OLD now carries NEW (within the bank; SDRAM-side pins unchanged).
+SDRAM_CKE=SDRAM_CKE
+SDRAM_BA0=SDRAM_A12
+SDRAM_BA1=SDRAM_A11
+SDRAM_A10=SDRAM_A9
+SDRAM_A7=SDRAM_A8
+SDRAM_A0=SDRAM_A7
+SDRAM_A1=SDRAM_A6
+SDRAM_A2=SDRAM_A5
+SDRAM_A3=SDRAM_A4
+SDRAM_A11=SDRAM_BA0
+SDRAM_A9=SDRAM_BA1
+SDRAM_A12=SDRAM_A10
+SDRAM_A8=SDRAM_A0
+SDRAM_A6=SDRAM_A2
+SDRAM_A4=SDRAM_A3
+SDRAM_A5=SDRAM_A1

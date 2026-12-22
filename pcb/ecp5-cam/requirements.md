@@ -1482,6 +1482,65 @@ Both rejected versions also showed DRC's clock-to-plane clearance mismatch for i
 - `turn_cost` 0.05 mm per change of direction. Without it the 0.05 mm-grid staircases came within 0.17–0.19 mm of a neighbour at 0.4 mm-pitch finger tips (DRC 34–114 errors in the trials).
 - `band_margin`.
 
+#### 6-layer routing: camera, SDRAM and the rest (2026-12-22): ⏳ blocked, one common cause
+
+All trials ran on scratch copies; nothing below is applied to the board. Under the autonomous-run rule ("a stage that fails twice: record what blocked it and move on"), each of these three stages stopped here.
+
+| Stage | Tries (best result) | Where it stops |
+|---|---|---|
+| Camera (26 connections) | 3 (11/26; move-to-front got worse: 10, 8) | the band between the north finger tips (y 17.85–18.1) and the 0R row (y 16.4) |
+| SDRAM (38 nets, new ball map) | 2 (7/38 on L1/L3; 11/38 with L6 allowed) | the "wall" in front of the west tips |
+| Rest (73 nets) | 4 (20/73 in a first pass; Pmod alone 4–5/16; CFG/flash/JTAG alone 3/17) | east tips face the perimeter decaps; south tips face the FIFO / ESC_BAND copper |
+
+**Common cause: the 4-layer fan-out.** `bga.py` (4-layer era) runs every outer-ring ball out as a full-length **L1 finger at 0.4 mm pitch**, ending 0.55 mm outside the field. Parts and locked copper sit right at those tips. A 0.2 mm track leaving one tip clears its neighbours by 0.30 mm, and that needs the band margin. A via can't go anywhere near a tip:
+- **in the strip:** a 0.45 mm field via beside a 0.1 mm neighbour finger needs 0.365 mm to its copper and has 0.35;
+- **outside:** the 0.6 mm via needs about 1 mm between two neighbours.
+
+So, wherever a tip faces a part, the net has no exit on any layer. **72 of the 137 open nets fail even when routed alone** (holds off, all three layers, in-field L3 allowed; 65 route alone):
+
+| Group | Route alone | Fail alone |
+|---|---|---|
+| SDRAM (current ball map) | 2 / 38 | all but 2 |
+| Camera | 14 / 26 | D4, D4_F, D6, D7_F, HREF, HREF_F, VSYNC_F, PWDN, PWDN_F, RESET_N, RESET_N_F, SIOC |
+| CFG / flash / JTAG | 10 / 18 | CFG_1, FLASH_IO0, FLASH_IO3, INITN, JTAG_TDI, JTAG_TMS, TCK_GATE_IN, TCK_OE_N |
+| LEDs / button | 7 / 12 | BTN_USER, LED0–LED3 |
+| FTDI side (EE, FT_*, FB, PG) | 8 / 15 | EE_CS, FTDI_RTS_N, FTDI_RXD, FTDI_TXD, FT_REF, FT_RESET_N, PG_3V3 |
+| Pmod / LINK | 24 / 28 | PMODA_3, PMODA_4, PMODA_10, PMODB_1 |
+
+The Pmod / LINK side is mostly an ordering problem: most nets route alone and fail only in a group. Everywhere else, the geometry blocks the route.
+
+**The walls, as measured:**
+- **West (SDRAM), x 27.3–28.6:**
+  - parts: C72 (+3V3 decap) with vias +3V3 (28.27, 24.99), GND (28.27, 22.63) and GND (27.36, 24.56); R25 (CCLK); R56 (SDRAM_CLK / CLK_FB); R51 (SDRAM_CLK series R, at the driver by design); R21 (CFG_1);
+  - vias: +3V3 (27.74, 33.24), CCLK (27.9, 34.1), SDRAM_CLK (28.1, 29.8).
+- **North (camera):**
+  - +2V8 on L1 (0.3 mm) at y ≈ 16.8 in the west;
+  - CLK_25M (y 16.65) and +1V1 (0.5 mm, y 17.3) in the east;
+  - a locked +2V8 L6 loop round J3 (x 28 → y 9.4 → x 53);
+  - U12 (the PWDN / RESET buffer) at x 25.9–27.2, inside the SDRAM corridor;
+  - the CLK_LANE and TOP_DROP rule areas in front of the LED / button tips.
+- **East:** the bank 2/3 decoupling caps at x ≈ 51.8–52.4, in front of the Pmod / LINK tips.
+- **South:** the FIFO stage's branches (U7 → R92 / R95–R98) run west at y 40–43.5 on all three layers, across the CFG / flash / JTAG exit. The FIFO stage was routed first, as agreed. With the FIFO main bus only (no branches), CFG / flash / JTAG still route only 3/17, so the branches aren't the whole cause.
+
+**Prepared but not applied (SDRAM):**
+- `pinmap/bank6_addr.map` and `pinmap/bank7_dq.map`: a within-bank map that orders each layer's tips in U10-pin order. Near group (DQ8–15, UDQM, CKE, A4–A12) on the northern L1 tips. Far group (DQ0–7, LDQM, cmd, BA, A0–A3, A10) on the L3 tips and the southern L1 tips. A1–A3 on the three balls already fanned south (they wrap round U10's south end).
+- `scripts/fingers_to_l3.py`: moves the 22 SDRAM finger segments now on L6 to L3, so the bus references L2 as the spec asks (DRC 0 on a scratch copy).
+- Both wait for the fan-out decision below.
+
+**Proposal, for your decision (it moves placed parts, so not taken autonomously):**
+1. **Fan-out redo** for banks 2, 3, 6, 7 (and 8 where the config balls are boxed):
+   - keep L1 fingers only for the outer ring;
+   - shorten and stagger them so that every second tip has via room;
+   - take rows 2+ down a dog-bone to **L3**, which is empty inside the field apart from vias: one 0.10 mm track per channel between 0.45 mm vias at 0.8 mm pitch;
+   - L3 passes under every perimeter part, so the walls stop mattering for those nets.
+2. **Clear channels in the perimeter ring** where L1 fingers must pass:
+   - move the decaps in front of them by 1–2 mm, at about +1 nH per extra mm of loop (each move recorded with its cost);
+   - for the SDRAM side, move R25, R21 and C72 off the corridor (R51 stays at the driver).
+3. **Camera:**
+   - move the +2V8 L1 run and the L6 loop round J3 onto L4 (an island like +2V5, now that the field-edge rule is known), or move the 0R row north by about 1 mm;
+   - move U12 out of the SDRAM corridor.
+4. Then route per area with the 3-layer router, using channel reserves (one area at a time, so a stage can't wall off the next, as happened between FIFO and CFG).
+
 ---
 
 ## Sources

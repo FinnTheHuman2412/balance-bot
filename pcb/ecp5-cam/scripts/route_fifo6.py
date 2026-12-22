@@ -56,6 +56,8 @@ def done_(n):
     ids = {next((comp[L][R.ij(x, y)] for L in (L1, L3, L4) if comp[L][R.ij(x, y)]), 0) for x, y in padlist(n)}
     return len(ids) == 1 and 0 not in ids
 phases = [('main', {'U5', 'U7'}, {L1: 1.0, L3: 1.1, L4: 1.5}), ('branch', None, {L1: 1.4, L3: 1.2, L4: 1.0})] if TWO else \
+         [('main', {'U5', 'U7'}, {L1: 1.0, L3: 1.1, L4: 1.5})] if os.environ.get('MAIN') else \
+         [('branch', None, {L1: 1.4, L3: 1.2, L4: 1.0})] if os.environ.get('BRANCH') else \
          [('all', None, {L1: 1.0, L3: 1.1, L4: 1.5})]
 for ph, refs, lc in phases:
     for n in ORDER:

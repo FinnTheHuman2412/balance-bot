@@ -19,7 +19,8 @@ import sys
 import pcbnew
 
 sheet, unit, board, mapfile = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
-M = dict(kv.split('=') for kv in open(mapfile).read().strip().replace('\n', ',').split(',') if kv)
+lines = [l.split('#')[0].strip() for l in open(mapfile)]           # '#' starts a comment
+M = dict(kv.split('=') for kv in ','.join(lines).split(',') if kv.strip())
 assert sorted(M) == sorted(M.values()), 'mapping is not a permutation'
 M = {k: v for k, v in M.items() if k != v}
 
