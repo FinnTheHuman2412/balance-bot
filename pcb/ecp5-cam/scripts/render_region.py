@@ -14,6 +14,9 @@ x0, y0, x1, y1 = map(float, sys.argv[3:7])
 HL = set(sys.argv[7].split(',')) if len(sys.argv) > 7 else set()
 T = lambda v: pcbnew.ToMM(v) - 100
 COL = {pcbnew.F_Cu: '#d22', pcbnew.In2_Cu: '#1a1', pcbnew.B_Cu: '#24d'}
+import os
+if os.environ.get('LAYERS'):   # e.g. LAYERS=F,In2 : draw only these track layers
+    COL = {k: v for k, v in COL.items() if pcbnew.LayerName(k).split('.')[0] in os.environ['LAYERS'].split(',')}
 fig, ax = plt.subplots(figsize=(max(6, (x1 - x0) * 0.55), max(5, (y1 - y0) * 0.55)))
 for f in b.GetFootprints():
     for p in f.Pads():
@@ -35,6 +38,6 @@ for t in b.GetTracks():
                 lw=max(0.6, pcbnew.ToMM(t.GetWidth()) * 28) * (1.6 if hl else 1), alpha=0.95 if hl else 0.55,
                 solid_capstyle='round', zorder=3 if t.GetLayer() == pcbnew.F_Cu else 2)
 ax.add_patch(Rectangle((29.4, 18.4), 21.2, 20.2, fill=False, ec='g', lw=1, ls='--', zorder=5))
-ax.set_xlim(x0, x1); ax.set_ylim(y1, y0); ax.set_aspect('equal'); ax.grid(lw=0.2)
+ax.set_xlim(x0, x1); ax.set_ylim(y1, y0); ax.set_aspect('equal'); ax.grid(lw=0.2); import numpy as np; ax.set_xticks(np.arange(int(x0), x1, 1)); ax.set_yticks(np.arange(int(y0), y1, 1)); ax.tick_params(labelsize=6)
 ax.set_title('L1 red, L3 green, L6 blue; highlighted: ' + ', '.join(sorted(HL))[:120], fontsize=8)
 plt.savefig(out, dpi=90, bbox_inches='tight')

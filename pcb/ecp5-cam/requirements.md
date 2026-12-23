@@ -1600,3 +1600,64 @@ The Pmod / LINK side is mostly an ordering problem: most nets route alone and fa
 **Process note:** a parallel scratch run once routed without the 0.3 mm Clock spacing. `b.Save()` writes a `.kicad_pro` next to a scratch board, and in that run it was a default one, so every net read as class Default. Every scratch board now gets the real `.kicad_pro` copied next to it, and every result is checked against the real project's DRC before it is applied.
 
 **Deviation from the approved proposal: U12 (camera PWDN / RESET level buffer) stays where it is.** The proposal moved it north-west to clear the SDRAM corridor; the camera routes reach it where it is, and the SDRAM plan now runs the corridor on L3 under it (L3 sees only U12's pads through vias, which the router avoids), so moving it would cost camera re-routing for no SDRAM gain. Revisit only if the SDRAM stage cannot close under it.
+
+#### 6-layer routing, SDRAM stage (2026-12-23)
+**Result:** all 38 SDRAM lines plus CLK, the four pull-ups (R52–R55), TP17 and the bank-6/7 decaps C72 / C81 are connected. Gates: DRC 0 errors, schematic parity 0, via-in-pad 0/0/0, ERC the 2 old `unconnected_wire_endpoint` warnings. 126 unconnected, of which 10 are Power / Clock. All 10 belong to the rest stage, not to the SDRAM: U6's flash nets (FLASH_CLK, +3V3 / GND at U6), CCLK, and the five CFG / flash pull-ups (R21, R23, R25, R29, R32), still parked off-board. The prep removed their old 4-layer copper because it ran through the SDRAM corridor.
+
+**Reproduce** (from the committed camera board): `sdram_prep6.py` → `supply_vias.py … C115,C116,C40,R53,C72,C81` → `route_stage6.py … sdram <38 nets>` with `ROUTE=0` (strips the old SDRAM fan-out) → `reassign.py sdram.kicad_sch 7 board pinmap/bank6_a1a2.map` → `sdram_escape6.py` (needs shapely: `lanesolve.py`) → `gen_lpf.py`.
+
+**Length budget (`netlen.py`, ball → SDRAM pin; CLK = ball → R51 + 1 mm + R51 → pin 38):** SDRAM_CLK **23.46 mm**. The lines span 14.35 (A12) to 32.12 mm (DQ1), i.e. **−9.11 … +8.66 mm**, all inside ±10 mm. Per-net table: `sdram_escape6.py` run log / re-run `netlen.py`.
+
+**Decision D-6L-8a: SDRAM ball maps (`pinmap/bank7_dq.map`, `bank6_addr.map`, `bank6_a1a2.map`; FPGA side + LPF only).**
+- Near-pin nets (U10 pins 29–53: DQ8–15, UDQM, CKE, A4–A9, A11, A12) moved onto ball columns 1–2. Far-pin nets (DQ0–7, LDQM, WE, CAS, RAS, CS, BA0/1, A0–A3, A10) moved onto column 3 and M4/T2. Within each group the balls are ordered so the group leaves the array in U10 pin order: planar on each layer, no crossings.
+- `bank6_a1a2.map` swaps A1 / A2 (R3 / T3) so the far-group exit order matches the pins.
+- All moves stay in bank 6 or 7 at LVCMOS33. The SDRAM side is unchanged (pcb/CLAUDE.md: address/command pins never swap). CLK / CLK_FB / CLK_FPGA balls are untouched.
+
+**Decision D-6L-8b: U10 stays where it is (orientation study, `u10/cross.py`; you approved).**
+- Airwire crossings, as placed: 59 on one layer, 16 with a 2-layer split; best case 1 and 0.
+- Every rotation, and bottom-side mounting, scores worse: 74 to 659 crossings on one layer, up to 376 with a 2-layer split. Mirroring to the bottom also breaks the top-only assembly rule and lengthens CLK by 11 mm.
+- Moving U10 3 mm closer saves 3 mm per line but leaves no room for the L1 lanes.
+
+**Decision D-6L-8c: the bus drawn as fixed lanes, not searched (`sdram_escape6.py` + `lanesolve.py`).**
+- **Why:** the greedy router takes the shortest path for each line and seals off the next. On L3 it finished 2 of 20 far lines in one trial.
+- **How:** each line has a fixed station plan: its y at the field edge, at x ≈ 23.4, at the supply-via column of U10's near pins (x 19.55), and at its pin. Between stations, `lanesolve.py` places 45° jogs, scanning west for the first spot that clears everything already drawn under the board's DRC rules (0.1 in the field, 0.2 outside, 0.3 to clocks). In each group the outermost line is placed first. Result: 223 segments, DRC 0, deterministic.
+- **Layers:**
+  - L3 (over L2): far group, DQ13, A4, CKE. The far group passes under the near pins and comes up 1.2 mm east of each far pad.
+  - L1 (over L2): the 13 near lines as nested L's.
+  - L6 (over L5): DQ15 / DQ14 only (below).
+- CAS uses the spare lane: it reaches its pin row (y 30.9) only west of the SDRAM_CLK via under the body.
+
+**Decision D-6L-8d: DQ15 / DQ14 on L6, with GND return vias.**
+- **Why:** the camera's vias at y 22.0–22.7 (CAM_PWDN_F, R64's +3V3) and C116's GND via sit in the band where the top three L3 lines would have to run. Pushing them down cascades about 13 lines into an x 1.5 mm window that can't hold them. L6 is empty there.
+- **Return vias** (pcb/CLAUDE.md 6-layer rule: within ~1 mm): GND (22.25, 19.7) between the two U10-end vias, 0.8 mm from each; GND 0.45 / 0.2 at (32.8, 22.0) by the margin vias, 0.72 / 0.8 mm.
+- R64's +3V3 via moved 0.69 mm north, to (25.04, 22.0), out of DQ13's L3 lane.
+- **Alternative:** move R64, its vias and CAM_PWDN_F's via and T (camera re-route).
+- **Cost:** 2 extra vias per line, and the two lines change reference plane L2 → L5 (bridged by the return vias).
+
+**Decision D-6L-8e: SDRAM_CLK re-routed, R51 / R56 0.2 mm north.**
+- **Route:** R51 → via (28.1, 29.6) → L6 → via (18.75, 30.9) under U10's body → 1.55 mm L1 stub → pin 38.
+- **GND return vias:** (28.95, 29.55), 0.85 mm from the first via; (17.75, 30.9), 1.0 mm from the second.
+- **Via position:** a via in the near-side supply-via column (x 19.55) would cost two L3 lanes (a clock needs 0.3 mm spacing), so CKE takes that slot. The clock via sits 1.2 mm further in, on pin 38's own row.
+- **R51 / R56 moved north:** below R51 the 7 lower near-group lanes need 2.8 mm between the clock pads (0.3 mm spacing) and U6's pad tops; there was 2.6 mm. CLK_FB / CLK_FPGA keep their in-field ends and take the 0.2 mm as a 0.1 mm slant inside the field.
+- **Cost:** the clock changes plane twice (L2 → L5 → L2, with return vias). The old route did too, with four vias.
+- The old route's GND via (23.506, 31.111) is deleted: it stood in the bus.
+
+**Decision D-6L-8f: length tuning on the short lines, not a CLK meander (deviation from the instruction "meander SDRAM_CLK").**
+- **Why:** with the lanes drawn, CLK came out at 24.3 mm, already near the middle of the 12.9–32.1 mm spread. A CLK meander would have pushed the short near lines further out of the window.
+- **Instead:**
+  - DQ12 gets two 0.7 mm bumps in the empty field margin (+2.8 mm).
+  - DQ10 gets one 0.8 mm bump in the space DQ11 leaves (+1.6 mm).
+  - CLK's under-body stub was shortened by 0.8 mm (via at 18.75 instead of 18.6 / 31.45).
+- **Cost:** bump gaps are 0.2 mm (DQ12, inside the field) and 0.2 mm (DQ10). Self-coupling there makes the bumps electrically slightly shorter than their copper length (a few ps), well inside the margin.
+
+**Decision D-6L-8g: part moves into the space the bus leaves (`sdram_prep6.py`).**
+- **U6:** 1.5 mm east, so A5 (the lowest near line) passes between its pads 8 and 7 at 0.21 mm clearance. U6's own +3V3 / IO3 vias go at y ≈ 36.2 in the rest stage.
+- **C115 / C116 / C40:** re-placed at their U10 supply pins with their own vias (`supply_vias.py`).
+- **U10's near-side supply vias:** moved from x 21.95 to 19.55, under the body, out of the L1 lanes.
+- **TP5:** stays at (23.75, 20.35). The GND return via fits at (22.25, 19.7) instead.
+- **R55 (UDQM pull-up):** in the L1 pocket between DQ8 and UDQM east of the near pins. Its +3V3 via sits at y 28.5, the one L3 slot between the LDQM and WE lanes (exactly 0.6 mm each side).
+- **R53 (CKE pull-up):** south of U10. A 9 mm DC stub on L6 runs from CKE's through via under the body. **Cost:** ~60 ps of stub on a line that changes only at power-up or self-refresh; no return via, since a pull-up stub carries no fast edge.
+- **C72 (100 nF) / C81 (22 µF), bank-6/7 VCCIO:** south of U10, about 15 mm from the field, the nearest free top-side spot (the corridor is the bus now). **Cost:** the current reaches the balls through the 0.1 mm L4 / L5 plane pair, whose spreading inductance over that distance is well under 0.1 nH, small next to the caps' own via pairs. The other bank-6/7 decaps (C80 …) are unchanged.
+- **TP17 (SDRAM_CLK probe):** a bare pad on the bottom, on the L6 clock run under U10's body. No stub, ~0.3 pF. Probing is from the bottom. It is a pad, not a part, so the top-only assembly rule (R29) still holds.
+
+**Exception E-6L-3: one 0.6 mm via slot at exactly the clearance limit** (R55's +3V3 via between two L3 lanes, 0.200 mm copper gap each side). DRC passes; no margin for a later nudge.

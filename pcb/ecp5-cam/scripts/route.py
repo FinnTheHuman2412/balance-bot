@@ -148,12 +148,12 @@ class NetRouter:
         for (x, y, hr) in self.R.holes:
             self._disc(holes, x, y, hr + 0.5)
         hd = ndimage.distance_transform_edt(~holes) * G
-        if l1_block is not None:
-            dvia[L1] = np.where(l1_block, 0.0, dvia[L1])
         # a through via cuts every signal layer, routed on or not: room on all of them
         for L in SIG:
             if L not in dvia:
                 dvia[L] = ndimage.distance_transform_edt(~((self.R.occ[L] != 0) & (self.R.occ[L] != net))) * G
+        if l1_block is not None:
+            dvia[L1] = np.where(l1_block, 0.0, dvia[L1])
         via_out = (hd > 0.15 + VMARGIN)
         for L in SIG:
             via_out &= dvia[L] > 0.3 + clr + VMARGIN

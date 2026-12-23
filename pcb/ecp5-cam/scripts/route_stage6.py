@@ -12,7 +12,7 @@ the bare ball to its far pad(s) in one search:
   - outside the field at 0.2 / 0.2 (Default), with 0.3 mm to Clock-class copper (dru 'Clock spacing').
 Holds (no copper, any layer) keep later stages' corridors free; the +2V5 L4 trunk keeps its no-via strip (D-6L-6a).
 usage: <pvenv> scripts/route_stage6.py src.kicad_pcb dst.kicad_pcb STAGE NET1,NET2,...
-  STAGE: cam | sdram | rest (selects the holds). env: STRIP=0 keeps the old fan-out; TURN (default 0.05);
+  STAGE: cam | sdram | rest (selects the holds). env: STRIP=0 keeps the old fan-out; ROUTE=0 strips only; TURN (default 0.05);
   LC=l1,l3,l6 layer costs; VBAND=0 drops the camera's vertical-only band; L6=0 forbids L6; ONLY=L1 routes on L1 alone; WIN (search window margin round the pads, default 4 mm); VIA (via cost, default 1.0); FIELD_L6=0 keeps L6 out of the field.
 """
 import os
@@ -71,7 +71,9 @@ if os.environ.get('STRIP', '1') == '1':
                 t.SetEnd(q)
             cut += 1
     print(f'stripped {gone} fan-out items of {len(NETS)} nets' + (f', cut {cut} at y {YCUT}, {moved} L6 -> L3' if YCUT else ''))
-    b.Save(dst)                    # route in a fresh process: swig objects go stale after Remove (and a 2nd LoadBoard)
+    b.Save(dst)
+    if os.environ.get('ROUTE', '1') != '1':        # ROUTE=0: strip only (a stage routed in several calls)
+        sys.exit(0)                    # route in a fresh process: swig objects go stale after Remove (and a 2nd LoadBoard)
     import subprocess
     sys.exit(subprocess.call([sys.executable, __file__, dst, dst, STAGE, ','.join(NETS)],
                              env=dict(os.environ, STRIP='0')))
@@ -90,6 +92,8 @@ if os.environ.get('L6', '1') != '1':
     NR.layers = (L1, L3)
 if os.environ.get('ONLY') == 'L1':               # a planar group (exit order = target order): one layer, no vias
     NR.layers = (L1,)
+elif os.environ.get('ONLY') == 'L3':             # a run between pre-placed vias (sdram_escape6.py): L3 only
+    NR.layers = (L3,)
 Yg, Xg = np.mgrid[0:NR.ny, 0:NR.nx]
 X, Y = Xg * G, Yg * G
 
@@ -131,6 +135,8 @@ HOLDS = {
     'sdram': [],
     'rest':  [],
 }[STAGE]
+# HOLD=x0,y0,x1,y1;... : extra holds for this call only (keeps a group out of the space the next group needs)
+HOLDS = HOLDS + [tuple(map(float, h.split(','))) for h in os.environ.get('HOLD', '').split(';') if h]
 FIELD_BOX = [FIELD]
 infield = box(FIELD_BOX)
 fok = {L1: infield, L3: infield}
@@ -153,8 +159,9 @@ if STAGE == 'cam' and os.environ.get('VBAND', '1') == '1':
 VIA = float(os.environ.get('VIA', '1.0'))
 
 
-def padlist(n):
-    return [(T(p.GetX()), T(p.GetY())) for f in b.GetFootprints() for p in f.Pads() if p.GetNetname() == n]
+def padlist(n):                                   # on-board pads only (parts parked off the board are placed later)
+    return [(T(p.GetX()), T(p.GetY())) for f in b.GetFootprints() for p in f.Pads()
+            if p.GetNetname() == n and 0 < T(p.GetX()) < 80 and 0 < T(p.GetY()) < 60]
 
 
 def done_(n):

@@ -9233,7 +9233,7 @@
 		)
 		(uuid "7ec9ec0f-5222-478e-9f54-e72101631a97")
 	)
-	(global_label "SDRAM_DQ0"
+	(global_label "SDRAM_DQ14"
 		(shape bidirectional)
 		(at 331.47 92.71 180)
 		(effects
@@ -9254,7 +9254,7 @@
 		)
 		(uuid "17fcf9a3-2cff-48f3-b266-cb902cb4f882")
 	)
-	(global_label "SDRAM_DQ5"
+	(global_label "SDRAM_DQ15"
 		(shape bidirectional)
 		(at 331.47 95.25 180)
 		(effects
@@ -9275,7 +9275,7 @@
 		)
 		(uuid "89a7dae7-4f2c-4210-87be-bec6850b51c0")
 	)
-	(global_label "SDRAM_DQ8"
+	(global_label "SDRAM_DQ11"
 		(shape bidirectional)
 		(at 331.47 97.79 180)
 		(effects
@@ -9296,7 +9296,7 @@
 		)
 		(uuid "57aabef9-873f-4be1-b3a4-56c7979076af")
 	)
-	(global_label "SDRAM_DQ9"
+	(global_label "SDRAM_DQ0"
 		(shape bidirectional)
 		(at 331.47 100.33 180)
 		(effects
@@ -9317,7 +9317,7 @@
 		)
 		(uuid "9c379a59-75ec-4e9d-9758-7cae644f960d")
 	)
-	(global_label "SDRAM_DQ1"
+	(global_label "SDRAM_DQ12"
 		(shape bidirectional)
 		(at 331.47 102.87 180)
 		(effects
@@ -9338,7 +9338,7 @@
 		)
 		(uuid "4be22144-a975-4436-a6c2-519f34e2f1d7")
 	)
-	(global_label "SDRAM_DQ6"
+	(global_label "SDRAM_DQ13"
 		(shape bidirectional)
 		(at 331.47 105.41 180)
 		(effects
@@ -9359,7 +9359,7 @@
 		)
 		(uuid "f73bb4ea-40e8-48b1-aeca-19d53df1dec5")
 	)
-	(global_label "SDRAM_DQ10"
+	(global_label "SDRAM_UDQM"
 		(shape bidirectional)
 		(at 331.47 107.95 180)
 		(effects
@@ -9380,7 +9380,7 @@
 		)
 		(uuid "d6a25ec7-fe42-4a6e-8dd1-27334d528760")
 	)
-	(global_label "SDRAM_DQ11"
+	(global_label "SDRAM_DQ1"
 		(shape bidirectional)
 		(at 331.47 110.49 180)
 		(effects
@@ -9401,7 +9401,7 @@
 		)
 		(uuid "e6499ba6-f7f1-4c17-bd3c-55b946ec2f70")
 	)
-	(global_label "SDRAM_DQ2"
+	(global_label "SDRAM_DQ10"
 		(shape bidirectional)
 		(at 331.47 113.03 180)
 		(effects
@@ -9422,7 +9422,7 @@
 		)
 		(uuid "e61bd47a-aae6-4d30-8418-002cf0409971")
 	)
-	(global_label "SDRAM_DQ7"
+	(global_label "SDRAM_DQ9"
 		(shape bidirectional)
 		(at 331.47 115.57 180)
 		(effects
@@ -9459,7 +9459,7 @@
 		)
 		(uuid "3a218564-6f31-4091-a3a1-3f3abc328b72")
 	)
-	(global_label "SDRAM_LDQM"
+	(global_label "SDRAM_DQ6"
 		(shape bidirectional)
 		(at 331.47 128.27 180)
 		(effects
@@ -9480,7 +9480,7 @@
 		)
 		(uuid "3124f284-e623-4f9e-b7ca-2b2f7c5ac598")
 	)
-	(global_label "SDRAM_DQ3"
+	(global_label "SDRAM_DQ8"
 		(shape bidirectional)
 		(at 331.47 130.81 180)
 		(effects
@@ -9501,7 +9501,7 @@
 		)
 		(uuid "2c22c2e0-c69d-4f2d-a579-0648a634612b")
 	)
-	(global_label "SDRAM_DQ4"
+	(global_label "SDRAM_DQ5"
 		(shape bidirectional)
 		(at 387.35 92.71 0)
 		(effects
@@ -9522,7 +9522,7 @@
 		)
 		(uuid "690325de-948d-48f2-9e79-54ab96f86ed1")
 	)
-	(global_label "SDRAM_DQ13"
+	(global_label "SDRAM_LDQM"
 		(shape bidirectional)
 		(at 387.35 95.25 0)
 		(effects
@@ -9543,7 +9543,7 @@
 		)
 		(uuid "368dc6e3-fdb6-487a-b59d-0e0d100ea6d6")
 	)
-	(global_label "SDRAM_DQ14"
+	(global_label "SDRAM_DQ2"
 		(shape bidirectional)
 		(at 387.35 97.79 0)
 		(effects
@@ -9564,7 +9564,7 @@
 		)
 		(uuid "02d1eaa5-3640-43dc-9408-202e799decb1")
 	)
-	(global_label "SDRAM_UDQM"
+	(global_label "SDRAM_DQ3"
 		(shape bidirectional)
 		(at 387.35 100.33 0)
 		(effects
@@ -9601,7 +9601,7 @@
 		)
 		(uuid "517bb726-3602-436a-a126-f56df81e1ca6")
 	)
-	(global_label "SDRAM_DQ12"
+	(global_label "SDRAM_DQ7"
 		(shape bidirectional)
 		(at 387.35 113.03 0)
 		(effects
@@ -9622,7 +9622,7 @@
 		)
 		(uuid "6a422f8c-1c4a-4ebe-841e-a2fd35e2a624")
 	)
-	(global_label "SDRAM_DQ15"
+	(global_label "SDRAM_WE_N"
 		(shape bidirectional)
 		(at 387.35 115.57 0)
 		(effects
@@ -9643,7 +9643,7 @@
 		)
 		(uuid "c79131e0-f280-4518-868a-1ce4443c67e0")
 	)
-	(global_label "SDRAM_CAS_N"
+	(global_label "SDRAM_DQ4"
 		(shape bidirectional)
 		(at 387.35 118.11 0)
 		(effects
@@ -9685,7 +9685,7 @@
 		)
 		(uuid "213a6ab3-7722-4047-85cf-933567b340d6")
 	)
-	(global_label "SDRAM_WE_N"
+	(global_label "SDRAM_CAS_N"
 		(shape bidirectional)
 		(at 387.35 125.73 0)
 		(effects
@@ -9773,7 +9773,7 @@
 		)
 		(uuid "91fc53dc-1c75-4bb4-8a54-f3a7974cd669")
 	)
-	(global_label "SDRAM_BA0"
+	(global_label "SDRAM_A12"
 		(shape bidirectional)
 		(at 331.47 237.49 180)
 		(effects
@@ -9794,7 +9794,7 @@
 		)
 		(uuid "ee07f5f7-e62a-4d10-90dd-c580c6746517")
 	)
-	(global_label "SDRAM_BA1"
+	(global_label "SDRAM_A11"
 		(shape bidirectional)
 		(at 331.47 240.03 180)
 		(effects
@@ -9831,7 +9831,7 @@
 		)
 		(uuid "db26cdbe-30a8-4798-8f90-034fee485fb2")
 	)
-	(global_label "SDRAM_A10"
+	(global_label "SDRAM_A9"
 		(shape bidirectional)
 		(at 331.47 252.73 180)
 		(effects
@@ -9852,7 +9852,7 @@
 		)
 		(uuid "3a888729-e02f-4a6a-8928-0803a28def8b")
 	)
-	(global_label "SDRAM_A1"
+	(global_label "SDRAM_A6"
 		(shape bidirectional)
 		(at 331.47 255.27 180)
 		(effects
@@ -9873,7 +9873,7 @@
 		)
 		(uuid "27a981e8-187a-462f-8b83-2732fe9ab36a")
 	)
-	(global_label "SDRAM_A11"
+	(global_label "SDRAM_BA0"
 		(shape bidirectional)
 		(at 331.47 257.81 180)
 		(effects
@@ -9894,7 +9894,7 @@
 		)
 		(uuid "fe92a121-3f7a-4c89-870e-c536fa99cc6a")
 	)
-	(global_label "SDRAM_A9"
+	(global_label "SDRAM_BA1"
 		(shape bidirectional)
 		(at 331.47 260.35 180)
 		(effects
@@ -9915,7 +9915,7 @@
 		)
 		(uuid "f704fd3c-de09-4b7f-a2b5-c15d71f8c997")
 	)
-	(global_label "SDRAM_A0"
+	(global_label "SDRAM_A7"
 		(shape bidirectional)
 		(at 331.47 262.89 180)
 		(effects
@@ -9936,7 +9936,7 @@
 		)
 		(uuid "37356a35-2ace-491e-a2f4-bc3829fcca0b")
 	)
-	(global_label "SDRAM_A2"
+	(global_label "SDRAM_A5"
 		(shape bidirectional)
 		(at 331.47 265.43 180)
 		(effects
@@ -9957,7 +9957,7 @@
 		)
 		(uuid "058cb5c4-5195-495f-a250-8dcd9362752e")
 	)
-	(global_label "SDRAM_A12"
+	(global_label "SDRAM_A10"
 		(shape bidirectional)
 		(at 331.47 267.97 180)
 		(effects
@@ -9978,7 +9978,7 @@
 		)
 		(uuid "b7fff03f-ad57-4027-9a45-fb41064f5641")
 	)
-	(global_label "SDRAM_A8"
+	(global_label "SDRAM_A0"
 		(shape bidirectional)
 		(at 331.47 270.51 180)
 		(effects
@@ -10003,7 +10003,7 @@
 		)
 		(uuid "470b4b67-b8f2-46c4-9296-b4052b6beaa6")
 	)
-	(global_label "SDRAM_A7"
+	(global_label "SDRAM_A8"
 		(shape bidirectional)
 		(at 387.35 234.95 0)
 		(effects
@@ -10024,7 +10024,7 @@
 		)
 		(uuid "c2082df8-4bb6-46a9-8c1c-db7f2c63c7d4")
 	)
-	(global_label "SDRAM_A3"
+	(global_label "SDRAM_A4"
 		(shape bidirectional)
 		(at 387.35 237.49 0)
 		(effects
@@ -10045,7 +10045,7 @@
 		)
 		(uuid "3cea1f4e-8a00-4554-aee5-616ce678acd6")
 	)
-	(global_label "SDRAM_A4"
+	(global_label "SDRAM_A3"
 		(shape bidirectional)
 		(at 387.35 240.03 0)
 		(effects
@@ -10070,7 +10070,7 @@
 		)
 		(uuid "962c077e-b822-4964-890a-9a071590dbbe")
 	)
-	(global_label "SDRAM_A6"
+	(global_label "SDRAM_A1"
 		(shape bidirectional)
 		(at 387.35 245.11 0)
 		(effects
@@ -10095,7 +10095,7 @@
 		)
 		(uuid "8d91fb03-bf56-4406-b02a-df946c47e170")
 	)
-	(global_label "SDRAM_A5"
+	(global_label "SDRAM_A2"
 		(shape bidirectional)
 		(at 387.35 250.19 0)
 		(effects

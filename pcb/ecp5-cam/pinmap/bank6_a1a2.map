@@ -1,0 +1,8 @@
+# APPLIED with the 6-layer SDRAM stage (2026-12-23), after bank6_addr.map: requirements.md D-6L-8e.
+# A1 (U10 pin 24, y 36.5) sits above A2 (pin 25, y 37.3) on U10's far column, but bank6_addr.map put A1 on ball T3, below
+# A2's R3: on L3, where the lower far group leaves the field heading west, they would cross. Swapping the two balls
+# (both bank 6, LVCMOS33, plain user I/O) makes the group leave in pin order.
+# Apply: scripts/reassign.py sdram.kicad_sch 7 ecp5-cam.kicad_pcb pinmap/bank6_a1a2.map, then gen_lpf.py, ERC + parity.
+# OLD=NEW: the ball that carries OLD now carries NEW.
+SDRAM_A1=SDRAM_A2
+SDRAM_A2=SDRAM_A1
