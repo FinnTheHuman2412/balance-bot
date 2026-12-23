@@ -3,6 +3,7 @@
 usage: pvenv/bin/python scripts/north_led6.py src.kicad_pcb dst.kicad_pcb
        pvenv/bin/python scripts/north_led6.py --gnd board.kicad_pcb   (after route_stage6.py: GND return vias at the
        L6 hops of LED1 / BTN_USER, per the pcb/CLAUDE.md 6-layer rule)
+       pvenv/bin/python scripts/north_led6.py --gnd0 board.kicad_pcb  (the same for LED0, routed after D-6L-14)
 
 The schematic now drives 4 LEDs from 3 FPGA lines (LED0, LED1, BTN_USER through R86 / R87 / R88 = 220R):
     node LED0_A (R86.2): D7 anode, D8 cathode        D7  lights for LED0=H, LED1=L
@@ -29,6 +30,14 @@ import pcbnew
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from lanekit import Kit, T  # noqa: E402
 
+if sys.argv[1] == '--gnd0':
+    # LED0 (after uart_remove6.py freed the A13-B14 fingers, D-6L-14): L1 -> L6 at (44.75, 18.35), L6 -> L1 at (59.7, 6.4)
+    K = Kit(sys.argv[2])
+    K.rebuild()
+    for x, y in ((43.7, 18.05), (58.75, 6.45)):           # 1.09 / 0.95 mm from them (nearer spots web onto C59.2)
+        K.via('GND', x, y, field=False)
+    K.save(sys.argv[2])
+    sys.exit()
 if sys.argv[1] == '--gnd':
     K = Kit(sys.argv[2])
     K.rebuild()

@@ -9634,154 +9634,6 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 90.17 299.72 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "56ad18e4-d7e4-4007-b963-62ac625dda97")
-		(property "Reference" "TP18"
-			(at 90.17 297.18 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "UART_TXD"
-			(at 90.17 302.26 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 95.25 299.72 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 95.25 299.72 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "test point"
-			(at 90.17 299.72 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "a724501b-f796-4083-88ac-b1b6077cb367")
-		)
-		(instances
-			(project "ecp5-cam"
-				(path "/20d62fd7-a1de-4050-a78b-45470f94f106/5ab4a3bb-826d-4b4e-afc9-08ff4305ba94"
-					(reference "TP18")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 115.57 299.72 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "6e31468e-4c25-4ebc-bd1e-b85f76998231")
-		(property "Reference" "TP19"
-			(at 115.57 297.18 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "UART_RXD"
-			(at 115.57 302.26 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 120.65 299.72 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 120.65 299.72 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "test point"
-			(at 115.57 299.72 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "0c20a042-47d3-44e8-b48a-c94c3174c37c")
-		)
-		(instances
-			(project "ecp5-cam"
-				(path "/20d62fd7-a1de-4050-a78b-45470f94f106/5ab4a3bb-826d-4b4e-afc9-08ff4305ba94"
-					(reference "TP19")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
 		(at 139.7 299.72 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -10574,26 +10426,6 @@
 		)
 		(uuid "75135386-483a-40c1-bc4f-4639db68fa0f")
 	)
-	(global_label "FTDI_TXD"
-		(at 90.17 302.26 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "28636d76-c2c1-4f99-b641-50f07a998ea2")
-	)
-	(global_label "FTDI_RXD"
-		(at 115.57 302.26 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "136ff715-767a-4ea4-86a9-805e085581ae")
-	)
 	(global_label "+5V_EXT"
 		(at 139.7 302.26 270)
 		(effects
@@ -11323,26 +11155,6 @@
 			(type default)
 		)
 		(uuid "01d102c6-32da-4802-a7bd-0f71b5fef7a1")
-	)
-	(wire
-		(pts
-			(xy 90.17 299.72) (xy 90.17 302.26)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "55beee9a-cae7-4de5-b953-744b6946416d")
-	)
-	(wire
-		(pts
-			(xy 115.57 299.72) (xy 115.57 302.26)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a67e797e-cd30-45d1-be5c-2f78bc1071a1")
 	)
 	(wire
 		(pts

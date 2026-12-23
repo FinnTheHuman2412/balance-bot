@@ -11312,46 +11312,6 @@
 		)
 		(uuid "c90bb64b-41c7-4932-9c95-036cae860f24")
 	)
-	(global_label "FTDI_TXD"
-		(at 182.88 137.16 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "2eb78402-fab7-42a3-9a78-5d79004dcc37")
-	)
-	(global_label "FTDI_RXD"
-		(at 182.88 139.7 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "dcd82c1e-0a7d-4230-8589-f0e2cbc17ebb")
-	)
-	(global_label "FTDI_RTS_N"
-		(at 182.88 142.24 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "aa00cfb3-1f8f-412e-9ed8-8c1003ddda57")
-	)
-	(global_label "FTDI_CTS_N"
-		(at 182.88 144.78 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "e496c89c-76f2-4a5a-b635-2428723f1907")
-	)
 	(global_label "+3V3"
 		(at 160.02 81.28 90)
 		(effects
@@ -12474,46 +12434,6 @@
 	)
 	(wire
 		(pts
-			(xy 180.34 137.16) (xy 182.88 137.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5bee7ee9-3ac9-4a10-94e6-4f37ebf208f2")
-	)
-	(wire
-		(pts
-			(xy 180.34 139.7) (xy 182.88 139.7)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "272612bd-6d3e-42b7-8ce8-8d54ded3bd87")
-	)
-	(wire
-		(pts
-			(xy 180.34 142.23999999999998) (xy 182.88 142.24)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c9d3134e-c11f-4860-bb69-0d4f164f24a9")
-	)
-	(wire
-		(pts
-			(xy 180.34 144.78) (xy 182.88 144.78)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4e9d4fec-fc9d-4972-ad3e-c3b51925b9c8")
-	)
-	(wire
-		(pts
 			(xy 160.02 83.82) (xy 160.02 81.28)
 		)
 		(stroke
@@ -13399,6 +13319,38 @@
 		(uuid "27eb186a-20af-46e1-a43b-fe5285f5d1f7")
 	)
 	(no_connect
+		(at 353.06 147.32)
+		(uuid "f6c40923-76f4-40c7-b5eb-1a09366e33b3")
+	)
+	(no_connect
+		(at 353.06 144.78)
+		(uuid "3c14ae7c-04dc-4a02-8d1d-4c5fd7dcbb57")
+	)
+	(no_connect
+		(at 353.06 142.24)
+		(uuid "a17e71df-e377-4531-b52d-d959941468a4")
+	)
+	(no_connect
+		(at 353.06 132.08)
+		(uuid "8296e55d-1e84-41be-9077-c557d6763207")
+	)
+	(no_connect
+		(at 180.34 144.78)
+		(uuid "e810e0a8-9c44-413f-8b38-e4ae2b0f7c07")
+	)
+	(no_connect
+		(at 180.34 142.24)
+		(uuid "9e2943f5-2ea8-48b5-8608-a65d669f2b85")
+	)
+	(no_connect
+		(at 180.34 139.7)
+		(uuid "b13d20e9-336c-43d7-bae6-b5b29957a00c")
+	)
+	(no_connect
+		(at 180.34 137.16)
+		(uuid "af062c69-98d9-455f-bd7e-7fcb4379ef72")
+	)
+	(no_connect
 		(at 353.06 116.84)
 		(uuid "72dc8b9c-716a-419e-835c-990a644aa86b")
 	)
@@ -13602,27 +13554,6 @@
 		(at 353.06 129.54)
 		(uuid "64493e7e-7a80-457d-8d24-91779b97e338")
 	)
-	(wire
-		(pts
-			(xy 353.06 132.08) (xy 358.14 132.08)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bae7d243-1b67-4f0c-8f25-24e5deb197ac")
-	)
-	(global_label "FTDI_RXD"
-		(shape bidirectional)
-		(at 358.14 132.08 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "7a3db682-f9b5-4a27-a905-336c409ace41")
-	)
 	(no_connect
 		(at 353.06 134.62)
 		(uuid "4908e625-a682-44bc-a90f-a1b757b5e0fa")
@@ -13634,69 +13565,6 @@
 	(no_connect
 		(at 353.06 139.7)
 		(uuid "0119fa15-91fb-46dc-99f7-2835be22d273")
-	)
-	(wire
-		(pts
-			(xy 353.06 142.24) (xy 358.14 142.24)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "96323e90-67e6-424b-8c44-22d1ae31471a")
-	)
-	(global_label "FTDI_TXD"
-		(shape bidirectional)
-		(at 358.14 142.24 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "8a3a55ca-52e3-417b-b94e-6d3a23aaf094")
-	)
-	(wire
-		(pts
-			(xy 353.06 144.78) (xy 358.14 144.78)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4e95ad74-2af8-40da-86c9-2b308b8cbb31")
-	)
-	(global_label "FTDI_RTS_N"
-		(shape bidirectional)
-		(at 358.14 144.78 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "f7b47420-e193-4e9d-87b5-8373771876b4")
-	)
-	(wire
-		(pts
-			(xy 353.06 147.32) (xy 358.14 147.32)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1e25dd27-dba5-4e12-9a23-9198e6da5f43")
-	)
-	(global_label "FTDI_CTS_N"
-		(shape bidirectional)
-		(at 358.14 147.32 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "7d6be1d1-19b4-4876-93ba-906271e35311")
 	)
 	(no_connect
 		(at 353.06 119.38)
@@ -15546,7 +15414,7 @@
 		)
 		(uuid "59bc495e-0c30-4af4-b8f6-2d97aadc7e88")
 	)
-	(text "Block 3 rev B: FT2232H channel A = FT245 sync FIFO (60 MHz CLKOUT) + MPSSE JTAG on the same pins (DS_FT2232H v2.6 s3.1.4.2, s4.4).\nADBUS0-3 are FIFO D0-D3 AND JTAG TCK/TDI/TDO/TMS. U13 gates TCK so FIFO traffic cannot clock the ECP5 TAP.\nTCK_OE_N (U13 OE#, active low): R93 2.2k pull-down = gate OPEN by default (blank/unconfigured FPGA: USB JTAG always works).\nFPGA M15 (ft_tck_off) drives it high through R92 470R = gate CLOSED; gateware ties it to the LOCK of the FIFO PLL (FIFO_CLK on P11 = LRC_GPLL0T_IN, PLL-only input), so it closes only while CLKOUT runs.\nJP1 (1x3): no shunt = AUTO (FPGA controls) | 1-2 = gate forced OPEN (gating disabled) | 2-3 = gate forced CLOSED (use with J2 probe).\nR91 0R DNP: TCK bypass if U13 is not fitted (never fit both). R99 100R: limits D2 vs TDO contention, isolates the TDO stub.\nR95-R98 10k: RD#/WR#/OE#/SIWU high while the FPGA is unconfigured, so the FT2232H never drives the bus. R94 33R at the CLKOUT driver.\nEEPROM (FT_PROG): sync FIFO needs BOTH channels = 245 FIFO (s4.4 notes). Alt. profile: A=245, B=UART/VCP gives the console back, no sync FIFO.\nPWRSAV# per s6.2 Fig 6.3 (R49/R50, self-powered + suspend on DBUS7 low). R100 0R DNP: VBUS-sense RESET# option; fit only with R44 removed."
+	(text "Block 3 rev B: FT2232H channel A = FT245 sync FIFO (60 MHz CLKOUT) + MPSSE JTAG on the same pins (DS_FT2232H v2.6 s3.1.4.2, s4.4).\nADBUS0-3 are FIFO D0-D3 AND JTAG TCK/TDI/TDO/TMS. U13 gates TCK so FIFO traffic cannot clock the ECP5 TAP.\nTCK_OE_N (U13 OE#, active low): R93 2.2k pull-down = gate OPEN by default (blank/unconfigured FPGA: USB JTAG always works).\nFPGA M15 (ft_tck_off) drives it high through R92 470R = gate CLOSED; gateware ties it to the LOCK of the FIFO PLL (FIFO_CLK on P11 = LRC_GPLL0T_IN, PLL-only input), so it closes only while CLKOUT runs.\nJP1 (1x3): no shunt = AUTO (FPGA controls) | 1-2 = gate forced OPEN (gating disabled) | 2-3 = gate forced CLOSED (use with J2 probe).\nR91 0R DNP: TCK bypass if U13 is not fitted (never fit both). R99 100R: limits D2 vs TDO contention, isolates the TDO stub.\nR95-R98 10k: RD#/WR#/OE#/SIWU high while the FPGA is unconfigured, so the FT2232H never drives the bus. R94 33R at the CLKOUT driver.\nEEPROM (FT_PROG): sync FIFO needs BOTH channels = 245 FIFO (s4.4 notes). Channel B is not available in sync FIFO (AN_130), so BDBUS/BCBUS are NC (D-6L-14): the FTDI UART and TP18/TP19 are removed, commands go in-band over the FIFO.\nPWRSAV# per s6.2 Fig 6.3 (R49/R50, self-powered + suspend on DBUS7 low). R100 0R DNP: VBUS-sense RESET# option; fit only with R44 removed."
 		(exclude_from_sim no)
 		(at 299.72 360.68 0)
 		(effects

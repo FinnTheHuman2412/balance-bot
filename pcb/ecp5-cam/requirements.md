@@ -1917,8 +1917,31 @@ Greedy, 10 orders × 2 cost sets: 2/5 every time.
   - **(a)** move the D7 / D8 pair, R86 and a second LED1 resistor to the top side just north of the field (x 42–47, y 14–16, if a spot clears the 0R row). LED0 and LED1 then reach it on L1 without crossing the corridor. Cost: one 0402 and two LEDs away from the others;
   - **(b)** if FTDI channel B turns out unusable and the UART is removed, the A13–B14 fingers free the A/B row gap. Re-test LED0 on L1 east along y 22.4.
 
-#### FTDI UART (FTDI_TXD / RXD / RTS_N / CTS_N, balls A13–B14 → U7 pins 38–41 = BDBUS0–3): ⏳ waiting on the datasheet check
-- **Greedy:** 1/4 in both orders. The 25 mm run south ends at U7's west pins, where the decoupling caps C98 / C102 / C105 / C106 (x 37–38) leave one via column for four 0.5 mm-pitch pins.
-- **Planned once channel B is confirmed usable** (your direction): move those caps to the bottom side under U7 to free a second via column, move TP18 / TP19 next to U7, then route.
-- **If channel B is not usable** while channel A runs 245 synchronous FIFO: the UART nets and TP18 / TP19 go, and commands travel in-band over the FIFO.
-- **Not yet verified:** the FTDI datasheet (DS_FT2232H) couldn't be fetched automatically (ftdichip.com answers 403, and the mirror fetch was blocked).
+#### Decision D-6L-14 (2026-12-23, your decision): FTDI UART removed; commands in-band over the FIFO ✅
+- **Why:** FTDI AN_130 says that in 245 synchronous FIFO mode, channel B is not available. The FT2232H note in the schematic (s4.4 notes) already said "sync FIFO needs BOTH channels". So the UART on BDBUS0–3 could never run while the camera streams.
+- **Removed:**
+  - nets FTDI_TXD / RXD / RTS_N / CTS_N;
+  - test points TP18 / TP19;
+  - the LPF entries `ftdi_*`;
+  - the A13–B14 fan-out fingers (`scripts/uart_remove6.py`).
+- **Pins left no-connect** in the schematic: U7 pins 38–41 (BDBUS0–3), like the rest of channel B, and FPGA balls A13 / A14 / B13 / B14.
+- **Cost:**
+  - No separate debug console. Commands and status share the FIFO link (the host software multiplexes them with the video stream).
+  - Bring-up before the FIFO gateware works uses JTAG (channel A MPSSE) and the LEDs.
+- **Gain:**
+  - −2 test points, −4 FPGA balls;
+  - the 25 mm run south to U7's west pins is gone, so no cap moves under U7;
+  - the A/B row gap that the fingers occupied gave LED0 its lane (below).
+- **JTAG is unaffected** (checked on the netlist): TCK / TDI / TDO / TMS come from channel A (U7 pins 16–19) through R40 / R41 / R99 / R42. TCK is gated by U13, whose enable comes from the FPGA (FT_TCK_OFF) or JP1.
+
+#### North group, LED0 (2026-12-23): ✅ B-NORTH-1 closed
+- **Route** (route_stage6.py, 44 mm; every cost setting finds the same corridor):
+  1. L1 from A10 diagonally to a via at (44.75, 18.35), where the FTDI fingers were;
+  2. L6 south-east to the field's east edge;
+  3. under the L6 power loop at y 25.8–27.0;
+  4. north up x 59.7 to a via at (59.7, 6.4), then L1 into R86.
+- **Return vias** (pcb/CLAUDE.md 6-layer rule; `north_led6.py --gnd0`):
+  - GND (43.7, 18.05), 1.09 mm from the L1→L6 via. The nearer spots would merge with C59.2's pad, leaving no mask dam;
+  - GND (58.75, 6.45), 0.95 mm from the L6→L1 via.
+- **Cost:** LED0 holds the L6 band at y 25.8–27.0 between x 50.5 and 59 and the L6 column x 59.7 (y 6.4–24). J5's PMODB_10 / 4 plan on L6 has to pass south of y 27.3.
+- **North group complete:** all four LEDs and the button.
