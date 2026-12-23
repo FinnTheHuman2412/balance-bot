@@ -1738,3 +1738,36 @@ R25 / R29 share one +3V3 via at (38.95, 39.0); R32 shares the existing (37.6, 37
 **Reserved for step 2:**
 - the L1 spot right below ball T9 (40.0–40.4, 34.2–34.9), INITN's only exit (both its dog-bone sites hold PROGRAMN / CFG_2); IO0's L1 run passes it at 0.125 mm;
 - the JTAG L1 lines at x 41.2–42.0.
+
+#### South step 2a (2026-12-23): configuration straps CFG_0 / CFG_1 / CFG_2 ✅
+**Result:** all three straps are connected to their resistors (CFG[2:0] = 010 → SPI master), and R21 is placed (it was parked off-board). Gates: DRC 0 errors, parity 0, via-in-pad 0/0/0. 78 unconnected (was 82). The only Power open left is the parked R23 (INITN, next step). Reproduce: `<pvenv> scripts/south_cfg6.py ecp5-cam.kicad_pcb ecp5-cam.kicad_pcb` on the step-1 board. New shared helper: `scripts/lanekit.py` (lane / via / stub drawing with clearance, hole and L4-trunk checks; nothing is written for an item that fails).
+
+**Decision D-6L-11a: straps leave on L3 lanes, cross to L6 in the field corner, and surface at the resistors.**
+- *Why not the router:* it closed 1 of 3. From balls N10 / P10 / R10, L1 is full of the FIFO fan-out, and L6 is fenced by the FIFO D4–D7 / FT_TCK_OFF columns at x 42.4–44.0. That leaves only L3 east. The router may place field vias only on ball dog-bone sites, so it never surfaces again before the field edge.
+- **L3:** the lanes leave in ball order (CFG_0 y 32.4, CFG_1 33.2, CFG_2 34.0). Each one turns down east of the lane below it, so none crosses.
+- **Field-corner vias** sit in the only L1-free pocket south of the FIFO L1 lines: (46.6, 33.7), (47.25, 34.3), (47.75, 35.75).
+- **L6 corridors** run between the C62 / C53 via pairs:
+  - CFG_2 north (y 33.1), passing between FB1's +2V5 via and C64's GND via;
+  - CFG_0 south (y 36.55);
+  - CFG_1 straight down, west of CFG_0's via.
+- The old L6 fan-outs of CFG_0 / CFG_2 ran south to y 39.15 and ended nowhere. They are removed, which frees L6 columns x 40.8 and 42.0 for step 2b / 3.
+
+**Decision D-6L-11b: resistor positions.** There is almost no free top-side room east of the field, and the +2V5 L4 trunk must not get a via hole:
+- *First trial:* vias at R21 / R22 sat in the trunk's 1.4 mm diagonal neck, and gates showed +2V5 split in two (now caught by `lanekit.py`: no foreign via within 0.3 mm of the trunk outline).
+- *Second trial:* a cluster at x 53.4 that left no L6 corridor for the JTAG lines to R40–R42 / R99 (step 3).
+
+| Part | Where | How it connects | Why there |
+|---|---|---|---|
+| R22 (CFG_2, 1k ↓) | Same place, turned 180° | Strap via on the spot of its old GND via (56.64, 34.01); GND pad to C64's GND via | The only via spot near it that is clear of the trunk |
+| R20 (CFG_0, 1k ↓) | (53.35, 36.4), vertical, beside C64 | GND pad shares C64's GND pad; strap via (54.1, 37.85) | Was at (52.52, 27.34), north of the band the Pmod B / LINK lines need |
+| R21 (CFG_1, 10k ↑) | Field-corner pocket (48.1, 38.3) | +3V3 from C62's +3V3 via | Was parked |
+
+All three are DC straps: position has no electrical cost. Each strap and supply stub is ≤ 1.3 mm.
+
+**Exception E-6L-5: the strap L3 → L6 vias have no GND via within 1 mm** (two of them are 1.0–1.3 mm from the C62 / C46 GND vias).
+- The rule exists to give a signal's return current a path between L2 and L5. A strap carries a static level, read once at configuration, so there is no return current.
+- *Cost:* none.
+
+**Notes:**
+- **R4x area (step 3):** the JTAG ends of R40–R42 / R99 (x 55.76) are boxed in by the +3V3 L1 line from C100, and by the +3V3 / GND / +5V vias at x 56–57.3. There is no via spot within 0.8 mm of those pads. Step 3 will rework that corner before routing JTAG east.
+- **L3 FIFO_D1 (x 51.8, y 32.4–39.1)** walls L3 off eastward south of y 32.4. Moving that run to L6 (west of FIFO_D3's L6 via) would open L3 as a highway east for JTAG. To be checked in step 3.
