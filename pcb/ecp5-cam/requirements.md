@@ -1965,8 +1965,9 @@ Reproduce: `bash scripts/link6.sh <pvenv python> ecp5-cam.kicad_pcb` (steps in `
   - Route: M15 → field via (45.5, 31.1), with GND via (44.8, 31.2) 0.71 mm away → L6 between TX's via and FIFO_D1's via → east at y 32.4 → down x 58.8 → through the via fence → via (64.4, 54.55) → R83.
   - DRC 0 in a trial, **but the lane cuts the L6 VBUS_F pour.** The short VBUS_F stub (57.28, 48.57) → (60.0, 47.0) ends up on an island cut off from F1's vias. That would neck a power path.
   - Fix: tie that stub to the rest of VBUS_F another way (it's a 2 mm stub to the VBUS_F via (57.28, 48.57)) and re-test.
-- **(b) L3.**
-  - Rework MISO's end: it now runs down x 65.0 and back west to a via at (63.5, 54.45). Put its via at (64.35, 51.65) beside R82 instead.
-  - That frees R83's west side, so CS can follow MOSI through the fence gap at x 61.3 on L3.
+- **(b) L3, tried and failed.** I moved MISO's end to a via at (64.35, 51.65) beside R82, which frees R83's west side. CS still can't follow MOSI through the fence gap on L3: below y 46, the vias CC1 (60.5, 47.45) and GND (61.15, 47.75) leave room for one lane only, and MOSI takes it. The greedy router also fails: 0/1 with three settings.
+- **So (a) is the way.** The stub it cuts only feeds U9's VBUS_F pin (the USBLC6's supply-sense pin, microamps), so it carries no load current.
+  - **Proposed fix:** give U9 pin 5 its own short L1 link to VBUS_F (F1 pad 2 / via (62.5, 45.0)), or move that stub's via, then lay CS on L6 as in (a).
+  - **Cost:** about 4 mm of 0.25 mm L1 for a sense pin. The L6 VBUS_F pour keeps carrying the real current from F1's vias to the +5V path; check that before keeping it.
 
 **J5 TRIG/GPIO (PMODB_7 / 8 / 10 / 4)** shares this corner and is not routed. With LINK in place, its way out is north of LINK's L1 band: balls H15 / J15 / J16 / K16, under Pmod A's L3. LED0's L6 run at y 25.8–27.0 and x 59.7 bounds it from the north-east.
