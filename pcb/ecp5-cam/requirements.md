@@ -1764,10 +1764,36 @@ R25 / R29 share one +3V3 via at (38.95, 39.0); R32 shares the existing (37.6, 37
 
 All three are DC straps: position has no electrical cost. Each strap and supply stub is ≤ 1.3 mm.
 
-**Exception E-6L-5: the strap L3 → L6 vias have no GND via within 1 mm** (two of them are 1.0–1.3 mm from the C62 / C46 GND vias).
+**Exception E-6L-5: the strap L3 → L6 vias have no GND via within 1 mm** (two of them are 1.0–1.3 mm from the C62 / C53 GND vias).
 - The rule exists to give a signal's return current a path between L2 and L5. A strap carries a static level, read once at configuration, so there is no return current.
 - *Cost:* none.
 
 **Notes:**
 - **R4x area (step 3):** the JTAG ends of R40–R42 / R99 (x 55.76) are boxed in by the +3V3 L1 line from C100, and by the +3V3 / GND / +5V vias at x 56–57.3. There is no via spot within 0.8 mm of those pads. Step 3 will rework that corner before routing JTAG east.
 - **L3 FIFO_D1 (x 51.8, y 32.4–39.1)** walls L3 off eastward south of y 32.4. Moving that run to L6 (west of FIFO_D3's L6 via) would open L3 as a highway east for JTAG. To be checked in step 3.
+
+#### South step 2b (2026-12-23): INITN → R23 ✅
+- **What:** INITN runs straight from ball T9 to R23 (4.7k pull-up) on L1, with no via. T9 is in the last ball row, so its dog-bone corner (40.8, 34.4) is already outside the array. From there the line runs south at x 40.8, between R25 / R29 (west, 0.13 mm in the field) and JTAG_TCK's L1 line (x 41.2).
+- **R23:** was parked off-board; now at (39.3, 40.0). Its +3V3 pad shares the R25 / R29 +3V3 via. Script: `scripts/south_initn6.py`.
+- **Gates:** DRC 0 errors, parity 0, via-in-pad 0/0/0. 76 unconnected, **no Power / Clock / USB open left on the board.**
+- **Still open:** INITN → TP8 (north-east probe), joined with the north group.
+
+**Blocker B-SOUTH-1 (time-box, 2026-12-23): the rest of the south group is not routed.** Steps 1 and 2a/2b took the group's two hours.
+
+Open nets (Default class, slow):
+- DONE and PROGRAMN (to R24 / TP9 / Q1 and R10 / SW1 / TP7 in the north-east; PROGRAMN also to U2 / U3 PG);
+- JTAG_TCK / TDI / TDO / TMS, TCK_GATE_IN, TCK_OE_N;
+- EE_CLK / CS / DATA, FT_PWRSAV_N, FT_RESET_N, FT_REF, PG_3V3.
+
+What was found:
+1. **Router and Freerouting.**
+   - The greedy router fails on the nets outside the field too ("no path" from U7's 0.5 mm pins and from U2 / U3's PG pins): it never finds a pin exit. Only FT_PWRSAV_N closed, via a 59 mm detour, which wasn't kept.
+   - Freerouting on these 8 nets ran out of Java heap after 5.5 min. It sees 3655 "violations" from the BGA-field rule it doesn't know, the same failure as the 4-layer attempt.
+   - These nets need fixed lanes too: a via at each pin (dog-bone outside the QFP), then L6, which is nearly empty under and around U7.
+2. **JTAG east.** TDI / TMS / TDO must also reach the JTAG ends of R41 / R42 / R99 at x 55.76.
+   - That corner is boxed in: C100's +3V3 L1 line, plus +3V3 / GND / +5V vias at x 56–57.3. There is no via spot within 0.8 mm of those pads.
+   - L3 is walled off eastward south of y 32.4 by the FIFO_D1 run at x 51.8.
+   - Plan: move that FIFO_D1 run to L6 (it fits west of FIFO_D3's L6 via), which opens L3 as an east highway. Then rework the R4x corner (turn or shift the four resistors, or move C100's +3V3 line) before drawing JTAG.
+3. **DONE / PROGRAMN / INITN to the north-east.** L6 is almost empty from x 59 to 72 between y 5 and 34, so the long run north is easy. Getting there from the balls is the hard part:
+   - same east crossing as JTAG (L3 highway, then L6 north of R4x);
+   - DONE's and PROGRAMN's old L6 fan-outs run *south* to y 39.15. DONE's is useless; PROGRAMN's serves only its U2 / U3 branch.
