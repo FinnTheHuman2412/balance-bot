@@ -1825,3 +1825,43 @@ What was found:
   - The pin legend "10:TRIG 4:LED / 7:MRK0 8:MRK1 / 1-3,9: n.c." sits in the strip between J4's and J5's housings.
   - J4's reference moved from that strip to above J4's housing, so the strip reads as J5's.
   - DRC: no new silk warnings (378 baseline).
+
+#### LINK group (2026-12-23): connector side ✅, FPGA side ⏳ blocker B-LINK-1 (time-box)
+- **Routed:** the six `LINK_*_C` links R80–R85 → J6, each a short L1 run (2–6 mm) on the connector side of its 100 Ω resistor.
+  - Gates: DRC 0, parity 0, viapad 0. 66 unconnected, all Default class.
+  - Reproduce: `STRIP=0 WIN=3 route_stage6.py … rest LINK_SCK_C,…,LINK_RX_C`.
+- **Open:** LINK_SCK / MOSI / MISO / CS_N / TX / RX from the field to R80–R85, and J5's four lines (PMODB_7 / 8 / 10 / 4).
+
+**Why it doesn't close.** LINK's balls (rows L–N) sit north of the FIFO D0–D3 exits; R80–R85 sit south-east. So **every LINK line has to cross the FIFO bus**. On L3 that's free under the L1 FIFO lines, except for three things:
+- FIFO_D1's own L3 run (x 51.8, y 32.4 → 39.1);
+- D2's L3 jog to R99 (y 40.8);
+- the via column at x 54.0.
+
+Capacity out of the field's east corner, from `cut.py` scans and per-via checks:
+
+| Way out | Lanes | Limit |
+|---|---|---|
+| L3, band north of D1's via (y 29.3–31.7 at x 51.8) | 6–7 | Pmod A's L3 above, D1's via below |
+| L6, past the +2V5A via (54.2, 31.5) | 2 | +2V5A L6 trunk and the +2V5 via (54.3, 33.2) |
+| L3, south through the field's east strip, then under U7 | 3–4 | U7's decap vias (column at x ≈ 50, y 44.7–47.7) and the (49.95, 40.95) / (47.75, 43.575) pair |
+| L1 | ~1 | FIFO_D0 at y 31.75 and the FB1 / C61 decap parts east of the field |
+| **Needed** | **10** | LINK 6 + J5 4 |
+
+**Tried (greedy router, scratch copies only):**
+- LINK alone: 3/6. Inside-first: 5/6.
+- J5 alone: 2/4. Inside-first: 4/4, but with layer hops and PMODB_7 taking LINK's south channel.
+- Both groups: 0/4 after LINK.
+- Split (TX / RX forced south, the rest east): 4/6.
+
+The split result shows the topology works: TX / RX go south under U7 and between J1's legs, while CS / MISO go east and then down between the via clusters east of D1's wall. Greedy then walls in SCK / MOSI at their balls.
+
+**FIFO_D1 rework, considered and dropped.** Keep D1 on L1 between D2 and D0 and drop it to L3 only near U7. The via has nowhere to go:
+- the L4 +2V5 trunk runs right under that channel (x 51.6–53.4, y 34.6–41.3), and vias are banned there (D-6L-6a);
+- the only legal spot, south of the trunk, adds a new L1 → L6 change on a 60 MHz FIFO line with no GND via within 1 mm.
+
+**Plan for the next session (fixed lanes, `lanekit.py`):**
+1. **TX, RX:** L3 south through the strip (x 48.9–50.4, between the decap via pairs), out of the field at x 47.7–49.7, SE under U7 between (49.95, 40.95) and (47.75, 43.575), between J1's west and east legs (y 54.5–56), then vias at (63.5, 54.4 / 55.3) to R84 / R85.
+2. **SCK, MOSI, MISO, CS_N:** L3 band at y 29.3–31.7, then south at x 52.2–53.6 (east of D1's wall), east between the x 54 vias at (y 33.8 / 34.2, 35.5–36.3, 38.5–39.3), then down the open L3 field at x 57.5–64 to vias west of R80–R83.
+3. **J5:**
+   - PMODB_7 / 8 on the two remaining band lanes to J5 pins 7 and 8;
+   - PMODB_10 / 4 on L6 (bench signals; CLAUDE.md prefers L6 for those) past the +2V5A via at y 32.2 / 32.6, with L1 → L6 vias placed within 1 mm of H16's GND via (46.8, 27.6) or a new GND via.
