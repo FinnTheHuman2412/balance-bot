@@ -1945,3 +1945,28 @@ Greedy, 10 orders × 2 cost sets: 2/5 every time.
   - GND (58.75, 6.45), 0.95 mm from the L6→L1 via.
 - **Cost:** LED0 holds the L6 band at y 25.8–27.0 between x 50.5 and 59 and the L6 column x 59.7 (y 6.4–24). J5's PMODB_10 / 4 plan on L6 has to pass south of y 27.3.
 - **North group complete:** all four LEDs and the button.
+
+#### LINK group, FPGA side (2026-12-23): 5/6 ✅; LINK_CS_N ⏳ blocker B-LINK-2 (time-box)
+Reproduce: `bash scripts/link6.sh <pvenv python> ecp5-cam.kicad_pcb` (steps in `scripts/link6.py`).
+
+| Line | Route | Length |
+|---|---|---|
+| LINK_TX | L1 out of M16 → via at the field edge (50.6, 31.35) → L3 down the field's east strip (x 50.6) → under U7's east pins → between J1's shell legs (y 55.35) → via (63.5, 55.35) → R84 | 39 mm |
+| LINK_RX | Fixed lane on TX's inside: field via (48.0, 31.4) → L3 x 50.2 → x 48.9, west of U7's decap via column → diagonal → between the legs at y 55.95 → down x 64.3 → via → R85 | ≈ 45 mm |
+| LINK_SCK / MOSI / MISO | L1 east out of the corner (y 30.35 / 29.9 / 29.55) → vias at the field edge → L3 diagonally north of FIFO_D1's via, over its wall → south-east through the via field → vias by R80 / R81 / R82 | 32 / 33 / 44 mm |
+
+- **Every LINK layer change is L1 ↔ L3,** so the return current stays on L2 and no GND via is needed.
+- **Pmod A rework (`link6.py pmoda`).** PMODA_10 and PMODA_4 used to drop to vias at (48.55, 30.4) / (50.2, 30.4) and climb back north on L3, crossing the band LINK needs. Their vias now sit at (46.6, 28.4) / (48.6, 28.8), and their L3 runs go straight east (same as before from x 50.6 / 51.75). Each is 3–4 mm shorter.
+- **The 4 SPI lines can't all fit.** The free L3 band east of the field corner opened by the Pmod A rework and the via fence at y ≈ 45 hold 3 lanes beside TX / RX.
+  - Search: all 24 orders × 3 settings, plus CS re-pinned to each of the 8 free bank-3 balls (L15, P15, P14, N13, L13, K13, L12, K12): best 3/4 every time.
+
+**Blocker B-LINK-2: LINK_CS_N (ball M15 → R83).** Two paths were found, and neither is kept yet:
+- **(a) L6.**
+  - Route: M15 → field via (45.5, 31.1), with GND via (44.8, 31.2) 0.71 mm away → L6 between TX's via and FIFO_D1's via → east at y 32.4 → down x 58.8 → through the via fence → via (64.4, 54.55) → R83.
+  - DRC 0 in a trial, **but the lane cuts the L6 VBUS_F pour.** The short VBUS_F stub (57.28, 48.57) → (60.0, 47.0) ends up on an island cut off from F1's vias. That would neck a power path.
+  - Fix: tie that stub to the rest of VBUS_F another way (it's a 2 mm stub to the VBUS_F via (57.28, 48.57)) and re-test.
+- **(b) L3.**
+  - Rework MISO's end: it now runs down x 65.0 and back west to a via at (63.5, 54.45). Put its via at (64.35, 51.65) beside R82 instead.
+  - That frees R83's west side, so CS can follow MOSI through the fence gap at x 61.3 on L3.
+
+**J5 TRIG/GPIO (PMODB_7 / 8 / 10 / 4)** shares this corner and is not routed. With LINK in place, its way out is north of LINK's L1 band: balls H15 / J15 / J16 / K16, under Pmod A's L3. LED0's L6 run at y 25.8–27.0 and x 59.7 bounds it from the north-east.
