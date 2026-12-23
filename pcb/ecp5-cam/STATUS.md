@@ -1,4 +1,4 @@
-# ecp5-cam status: 6-layer routing (autonomous run, updated 2026-12-23, after the south group)
+# ecp5-cam status: 6-layer routing (autonomous run, updated 2026-12-23, after the north group)
 
 Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records, with alternatives and costs, are in `requirements.md` under "6-layer migration" and "6-layer routing". This page summarises them. **Stopped before the pre-export review and the quiz, as instructed.**
 
@@ -8,6 +8,8 @@ Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records,
 | `review/sdram_6layer.png` | SDRAM bus between the field and U10: L1 red, L3 green, L6 blue; SDRAM_CLK highlighted (TP17 is the bottom pad on its L6 run) | `scripts/render_region.py ecp5-cam.kicad_pcb review/sdram_6layer.png 4 16 37 44 SDRAM_CLK` |
 | `review/rest_east_6layer.png` | East side: Pmod A on L3 to J4 (highlighted) | `scripts/render_region.py … 40 6 72 42 PMODA_1,…` |
 | `review/south_6layer.png` | South: flash lanes to U6, CCLK / R26 at the driver, CFG straps, INITN (highlighted) | `scripts/render_region.py ecp5-cam.kicad_pcb review/south_6layer.png 18 29 58 43 CCLK,FLASH_CLK,…,CFG_0,CFG_1,CFG_2,INITN` |
+| `review/j5_trig_gpio.png` | J5 TRIG/GPIO silk legend (top silk + pads; text drawn as its box) | `silkview.py` (scratch helper) |
+| `review/north_leds.png` | Charlieplexed LED row D7–D10, R86–R90 (top silk + pads) | `silkview.py` (scratch helper) |
 | `review/floorplan_6layer.png` | Board outline and parts, BGA field, one arrow per bus | `scripts/render_escape6.py ecp5-cam.kicad_pcb review/floorplan_6layer.png` |
 | `review/fanout_6layer.png` | The BGA field and band | `scripts/render_region.py ecp5-cam.kicad_pcb review/fanout_6layer.png 26 15 55 42` |
 | `review/fifo_l1l3l6.png`, `review/l4_power_6layer.png` | FIFO stage; L4 power | (unchanged from the last update) |
@@ -25,6 +27,9 @@ Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records,
 | `22004f6` | **South step 1:** flash U6 (+3V3, GND, CLK, CS, IO0–3), CCLK, pull-ups R25 / R26 / R28–R32 as fixed lanes | DRC 0, parity 0, viapad 0; 82 unconnected, **no Clock open left** |
 | `6d23d1a` | **South step 2a:** CFG_0 / 1 / 2 straps, R20 / R21 / R22 | DRC 0, parity 0, viapad 0; 78 |
 | `563a435` | **South step 2b:** INITN → R23 | DRC 0, parity 0, viapad 0; **76 unconnected, all Default class: no Power / Clock / USB open** |
+| `be8d7cd` | **Pmod B → 4-pin TRIG/GPIO (D-6L-12a, your option 2):** bank-3 half freed, J5 silk legend "TRIG/GPIO", 10:TRIG 4:LED 7:MRK0 8:MRK1 | ERC 2 old warnings, DRC 0, parity 0; 72 |
+| `cc8be55` | **LINK, connector side:** R80–R85 → J6 (6 short L1 runs) | DRC 0, parity 0, viapad 0; 66 |
+| `ba977fc` | **North group (D-6L-13):** 4 LEDs charlieplexed on 3 lines, button shares BTN_USER; BTN_USER, LED1, BTN_SW routed | ERC 2 old warnings, DRC 0, parity 0, viapad 0; **60 unconnected, all Default** |
 
 ### SDRAM stage, in short (D-6L-8a…g)
 - **U10 stays where it is.** The orientation study compared rotations, bottom side and a 3 mm move; the current placement has the fewest crossings (59 on one layer, 16 split over two layers; the others score 74–659 and 14–376). You approved keeping it.
@@ -61,30 +66,35 @@ Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records,
   - E-6L-4: R30 / R31's L6 pull-up stubs have no GND via within 1 mm (they carry DC only).
   - E-6L-5: the CFG strap L3 → L6 vias have no GND via (static levels).
 
-## Open: what is left (45 nets, 76 unconnected items, all Default class)
+### North group, in short (D-6L-13; your "be creative instead of cutting")
+- **Four LEDs on three FPGA lines:** LED0 (A10), LED1 (B10), BTN_USER (A9), each through 220R, drive the three nodes of a charlieplex (D7 / D8 between lines 0–1, D9 / D10 between lines 1–2). The table in requirements.md says which line pair lights which LED.
+- **The button shares BTN_USER:** +3V3 → SW2 → R89 1k → BTN_USER, with R90 10k to GND. The FPGA reads it in a slot with all three lines tri-stated.
+- **Balls A11 / B11 freed.** Schematic no-connect, LPF entries gone; btn_user gets DRIVE=8.
+- **Why 220R:** two resistors per lit LED, 440 Ω → 3.4 mA, at 1/4 duty when scanned.
+- **Cost:** firmware scanning; a faint D9 ghost while the button is held (fix in firmware).
+- **Layout:** D8 / D10 turned 180°, so each node is one straight L1 line. The cathode GND vias are gone, R90 sits next to R89, and GND return vias are added at the L6 hops.
+- **Routed:** BTN_USER (45 mm), LED1 (40 mm), BTN_SW (20 mm). **LED0 is open (B-NORTH-1).** The corridor past the clock lane holds 2 lanes, and every free bank-1 ball was tried. Until it's routed, D7 / D8 stay dark; D9 / D10 and the button work.
+
+## Open: what is left (60 unconnected items, all Default class)
 | Group | Nets | State |
 |---|---|---|
-| South, rest (**B-SOUTH-1**, time-boxed) | DONE, PROGRAMN, JTAG_TCK / TDI / TDO / TMS, TCK_GATE_IN, TCK_OE_N, EE_CLK / CS / DATA, FT_PWRSAV_N, FT_RESET_N, FT_REF, PG_3V3 (+ INITN → TP8) | The router can't find exits from U7's 0.5 mm pins or U2 / U3's PG pins. Freerouting ran out of Java heap (5.5 min), as on 4 layers. Needs lanes, plus two reworks, see requirements.md |
-| LINK | 6 + 6 `_C` | Not started. Analysis below: **needs your decision on Pmod B first** |
-| Pmod B | 8 | Not started |
-| North: LED0–3, BTN_USER, FTDI UART ×4 | 9 | Not started |
+| North: LED0 (**B-NORTH-1**) | 1 | Options: (a) move D7 / D8 + R86 + a second LED1 resistor just north of the field; (b) re-test on L1 along y 22.4 if the FTDI UART goes |
+| FTDI UART | 4 | **Waiting on the datasheet check** (see below), then either: caps C98–C106 to the bottom under U7 + TP18 / TP19 next to U7 + route, or remove the UART |
+| LINK, FPGA side (**B-LINK-1**) | 6 | 3–5/6 greedy. Fixed-lane plan in requirements.md: TX / RX south under U7; SCK / MOSI / MISO / CS through the L3 band north of FIFO_D1's via |
+| J5 TRIG/GPIO | 4 | Part of B-LINK-1: shares the east corner. Plan: PMODB_7 / 8 on the band, PMODB_10 / 4 on L6 with GND vias |
+| South, rest (**B-SOUTH-1**) | DONE, PROGRAMN, JTAG ×4, TCK_GATE_IN, TCK_OE_N, EE ×3, FT_PWRSAV_N, FT_RESET_N, FT_REF, PG_3V3, INITN → TP8 | Fixed-lane plan: U7 pin dog-bones → L6; JTAG east needs the R4x corner reworked |
 
-**Why LINK and Pmod B collide** (the measurements behind the question I'm asking you):
-1. **One exit for both buses.** All 14 balls (LINK L14…N16, Pmod B K12…M16) sit in the field's east corner, rows F–N, columns 12–16. That corner is their only way out:
-   - north of y 30 on L3 sit Pmod A's 8 lines;
-   - L1 is crossed by Pmod A's two diagonals to its strip vias;
-   - FIFO_D0–D3 hold y ≥ 31.75 on L1.
-2. **Usable exits: about 7.**
-   - L1: 2 lines (y 30.8 / 31.2, between Pmod A's vias and FIFO_D0);
-   - L3: 3 lanes (y 30.8 / 31.2 / 31.6);
-   - L6: 2 lines (a diagonal under the +2V5A trunk, then y 32.1 / 32.5).
-3. **East of the field, a second fence.** To reach R80–R85 (x 65, y 47–58), LINK must cross a row of power vias at y ≈ 45 (GND 60.5, VBUS_F 62.5 / 63.5, +3V3 64.4). The gaps hold 3 + 2 = **5 lines**: one short of LINK's 6 even with Pmod B gone. One stitching via (GND (60.5, 44.89) or +3V3 (59.63, 46.14)) has to move.
-4. **Pmod B on top of LINK doesn't fit.** Pmod B's 8 lines would also have to cross LINK's north–south path on its way to J5 (x 66.9–69.4, y 31–38.6). Those exits don't exist.
+**The JTAG path doesn't use FT2232H channel B** (checked on the board netlist). TCK / TDI / TDO / TMS come from U7 pins 16–19 (channel A, FIFO_D0–D3) through R40 / R41 / R99 / R42. TCK is gated by U13, and U13's enable TCK_OE_N comes from the FPGA (FT_TCK_OFF, R92) or JP1. So sync-FIFO mode on channel A and JTAG (MPSSE, also channel A, selected at run time) share pins by design; that was decided earlier. The UART is the only thing that needs channel B.
 
 ## Still to do before export
 1. Close the open groups (above).
 2. **Return vias still missing:** the 4 clock vias with no legal spot; 5 FIFO vias (listed in requirements.md). CCLK no longer needs one: it stays on L1 / L3.
-3. Silk pass: the bus 0R row's reference fields overlap.
+3. Silk pass:
+   - the bus 0R row's reference fields overlap;
+   - C130 / TP20 / J5-ref overlaps;
+   - the LED-row references after the D8 / D10 turn and the R90 move (`review/north_leds.png`);
+   - a "power off before plugging Pmods" note at J4 / J5;
+   - LED / button legend (which LED is which charlieplex pair).
 4. **Pre-export review + quiz (CLAUDE.md teaching rule 2):** not started, as instructed.
 
 ## Scripts added or changed in this run (in `scripts/`)
@@ -99,4 +109,8 @@ Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records,
 | `render_region.py` | `LAYERS=` filter, 1 mm ticks |
 | `lanekit.py` | Shared fixed-lane kit: vias / lanes / stubs with clearance, hole and +2V5-trunk checks; nothing written for a failing item |
 | `south_flash6.py`, `south_cfg6.py`, `south_initn6.py` | South steps 1, 2a, 2b (run in that order on the part-a board) |
+| `j5_silk.py` | J5 TRIG/GPIO silk legend, J4 reference moved |
+| `north_led6.py` | Charlieplex LED corner (re-net, D8 / D10 turn, R90 move, local L1 wiring); `--gnd` adds the L6-hop return vias after routing |
+| `gen_lpf.py` | btn_user DRIVE=8 |
+| `fr_subset.py` | Optional `XMX=` Java heap |
 | `route_stage6.py` | Also `PADBOX=` (route only the pads in a box) |
