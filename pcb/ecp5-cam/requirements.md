@@ -1865,3 +1865,60 @@ The split result shows the topology works: TX / RX go south under U7 and between
 3. **J5:**
    - PMODB_7 / 8 on the two remaining band lanes to J5 pins 7 and 8;
    - PMODB_10 / 4 on L6 (bench signals; CLAUDE.md prefers L6 for those) past the +2V5A via at y 32.2 / 32.6, with L1 → L6 vias placed within 1 mm of H16's GND via (46.8, 27.6) or a new GND via.
+
+#### Decision D-6L-13 (2026-12-23, your direction "be creative instead of cutting"): charlieplexed status LEDs, button on a shared line
+**Problem:** LED0–3 + BTN_USER needed 5 lines from balls A9–B11 to the north-east corner (R86–R90, SW2). The way out past the clock lane (CLK_25M at y 16.4–17.0, E-CLK-2) holds 2–3 lanes:
+- the L3 band under the fingers (y 20.9) then north-east between the camera SIOC / SIOD diagonals;
+- L1 east through the field between rows B/C and D/E, L6 north at x 48.5, then L3 north-east.
+
+Greedy, 10 orders × 2 cost sets: 2/5 every time.
+
+**Change (schematic + LPF + board), 3 FPGA lines instead of 5:**
+| FPGA line (ball) | Series R | Node | LEDs on the node |
+|---|---|---|---|
+| LED0 (A10) | R86 220R | LED0_A | D7 anode, D8 cathode |
+| LED1 (B10) | R87 220R | LED1_A | D8 anode, D7 cathode, D10 anode, D9 cathode |
+| BTN_USER (A9) | R88 220R | LED2_A | D9 anode, D10 cathode |
+
+| To light | Drive high | Drive low | Tri-state |
+|---|---|---|---|
+| D7 | LED0 | LED1 | BTN_USER |
+| D8 | LED1 | LED0 | BTN_USER |
+| D9 | BTN_USER | LED1 | LED0 |
+| D10 | LED1 | BTN_USER | LED0 |
+
+- **Button:** +3V3 → SW2 → BTN_SW → R89 (1k) → BTN_USER; R90 (10k) pulls BTN_USER down. To read it, the FPGA tri-states all three lines for one scan slot and samples BTN_USER: pressed 3.0 V (10k / 11k of 3.3 V), released 0 V. With every line floating, the LED network has no path to a rail, so it doesn't load the divider.
+- **Why 220R:** each lit LED now has two resistors in series (one per line), 440 Ω. A red LED (Vf ≈ 1.8 V) gets (3.3 − 1.8) / 440 ≈ 3.4 mA, at 1/4 duty when all four are scanned. That's about the brightness of the old 1k at 1.5 mA DC, and well under the ball's DRIVE=8. JLC basic part C25091.
+- **Why R89 stays 1k:** if the button is pressed while the FPGA drives BTN_USER low (lighting D10), R89 limits the short to 3.3 mA.
+- **Cost:**
+  1. Firmware must scan the LEDs (a small state machine) instead of writing 4 pins. The button is read only in its slot, 1 of 5 at ~1 kHz, which is far faster than a press bounces.
+  2. Ghosting: a pressed button lifts BTN_USER to ≈ 3 V during LED slots that leave it tri-stated, so D9 can glow faintly (≈ 1 mA through R89 + R88) while LED1 is driven low. Fix in firmware by driving BTN_USER low in those slots.
+  3. Balls A11 / B11 are freed (no-connect in the schematic, removed from the LPF).
+- **Alternatives:**
+  - re-pin to other bank-1 balls (A11–A12, B11–B12, C9–C13, D9–D13, E9–E13): every one is either blocked or detours > 70 mm through the south of the field, the LINK / J5 area;
+  - move R86–R90 / SW2: the bottleneck is the corridor, not the target;
+  - 2 lines only (D7 / D8 + no button): loses the button the bench tests need.
+- **Board** (`scripts/north_led6.py`):
+  - D8 and D10 are turned 180° so each node is one straight L1 line (LED0_A and LED2_A along the anode row, LED1_A along the cathode row);
+  - the four LED cathode GND vias and stubs are gone;
+  - R90 moves from (52.0, 5.5) next to R89 (70.6, 4.04), so BTN_USER's local pads are one cluster;
+  - two GND vias are added at the L6 hops (54.6, 10.6) / (56.7, 10.8);
+  - `gen_lpf.py`: btn_user gets DRIVE=8 (it now drives LEDs too).
+
+#### North group (2026-12-23): BTN_USER, LED1, BTN_SW ✅; LED0 ⏳ blocker B-NORTH-1 (time-box)
+- **Routed** (route_stage6.py, order BTN_SW, BTN_USER, LED1, costs L1 3 / L3 1 / L6 2, via 0.3):
+  - BTN_USER: 45 mm, L1 finger → L3 band y 20.9 → L3 north-east → R88 / R89 / R90;
+  - LED1: 40 mm, L1 east in the field → L6 x 48.5 → L3 north-east → R87;
+  - BTN_SW: 20 mm, L3, R89 → SW2.
+- So D9, D10 and the button work.
+- **LED0 is open.** Greedy, then re-pin to all 12 free bank-1 balls with the south field held: 0/1 each time. The corridor's 2 lanes are taken.
+- **Cost:** until LED0 is routed, D7 / D8 can't light.
+- **Options for the next pass:**
+  - **(a)** move the D7 / D8 pair, R86 and a second LED1 resistor to the top side just north of the field (x 42–47, y 14–16, if a spot clears the 0R row). LED0 and LED1 then reach it on L1 without crossing the corridor. Cost: one 0402 and two LEDs away from the others;
+  - **(b)** if FTDI channel B turns out unusable and the UART is removed, the A13–B14 fingers free the A/B row gap. Re-test LED0 on L1 east along y 22.4.
+
+#### FTDI UART (FTDI_TXD / RXD / RTS_N / CTS_N, balls A13–B14 → U7 pins 38–41 = BDBUS0–3): ⏳ waiting on the datasheet check
+- **Greedy:** 1/4 in both orders. The 25 mm run south ends at U7's west pins, where the decoupling caps C98 / C102 / C105 / C106 (x 37–38) leave one via column for four 0.5 mm-pitch pins.
+- **Planned once channel B is confirmed usable** (your direction): move those caps to the bottom side under U7 to free a second via column, move TP18 / TP19 next to U7, then route.
+- **If channel B is not usable** while channel A runs 245 synchronous FIFO: the UART nets and TP18 / TP19 go, and commands travel in-band over the FIFO.
+- **Not yet verified:** the FTDI datasheet (DS_FT2232H) couldn't be fetched automatically (ftdichip.com answers 403, and the mirror fetch was blocked).

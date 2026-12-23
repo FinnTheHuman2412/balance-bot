@@ -1,7 +1,7 @@
 """Freerouting on a subset of nets: export the board's DSN, strip every other net down to one pin, run Freerouting,
 import the session back.
 
-usage: pvenv/bin/python scripts/fr_subset.py board.kicad_pcb WORKDIR REGEX [passes] [timeout_s]
+usage: [XMX=5g] pvenv/bin/python scripts/fr_subset.py board.kicad_pcb WORKDIR REGEX [passes] [timeout_s]
   board.kicad_pcb must sit next to its own .kicad_pro / .kicad_dru with the same base name (kicad-cli and pcbnew read
   the rules only from those), so copy board + .kicad_pro + .kicad_dru into WORKDIR under the project's name first.
   REGEX: Python regex on net names to route (e.g. '^SDRAM_(?!CLK)').
@@ -54,7 +54,8 @@ shutil.copy(pro, os.path.join(wd, 'run.kicad_pro'))
 ses = os.path.join(wd, 'run.ses')
 if os.path.exists(ses):
     os.remove(ses)
-cmd = [JAVA, '-jar', JAR, '-de', 'run.dsn+run.kicad_pro', '-do', 'run.ses', '-mp', passes, '-mt', '1', '--gui.enabled=false']
+heap = [f"-Xmx{os.environ['XMX']}"] if os.environ.get('XMX') else []   # env XMX=5g: the default heap (1/4 of RAM) ran out on the 6-layer board
+cmd = [JAVA] + heap + ['-jar', JAR, '-de', 'run.dsn+run.kicad_pro', '-do', 'run.ses', '-mp', passes, '-mt', '1', '--gui.enabled=false']
 try:
     r = subprocess.run(cmd, cwd=wd, capture_output=True, text=True, timeout=tmo)
     log = r.stdout + r.stderr

@@ -55,8 +55,10 @@ def attrs(n):
         return 'IO_TYPE=LVCMOS33 SLEWRATE=SLOW DRIVE=4 PULLMODE=DOWN'   # TCK gate: high = off; DOWN agrees with R93
     if n in ('CAM_XCLK_F',):
         return 'IO_TYPE=LVCMOS33 SLEWRATE=SLOW DRIVE=4'      # ~25 mm to U11, no series R at the ball (no top-side spot): slow edges instead
-    if n.startswith('CAM_') or n.startswith('FTDI_') or n == 'CLK_25M' or n == 'BTN_USER':
+    if n.startswith('CAM_') or n.startswith('FTDI_') or n == 'CLK_25M':
         return 'IO_TYPE=LVCMOS33 PULLMODE=NONE'              # inputs / externally pulled
+    if n == 'BTN_USER':
+        return 'IO_TYPE=LVCMOS33 DRIVE=8 PULLMODE=NONE'      # charlieplex line + button read (D-6L-13): drives LEDs, R90 pulls down when tri-stated
     if n.startswith('LINK_'):
         return 'IO_TYPE=LVCMOS33 SLEWRATE=SLOW DRIVE=4'      # 100R series at J6, cable to the Pi
     return 'IO_TYPE=LVCMOS33 DRIVE=8'

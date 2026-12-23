@@ -8193,7 +8193,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "220R"
 			(at 41.91 185.42 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8236,7 +8236,7 @@
 				)
 			)
 		)
-    (property "LCSC" "C11702" (at 39.37 185.42 0)
+    (property "LCSC" "C25091" (at 39.37 185.42 0)
       (effects (font (size 1.27 1.27)) (hide yes))
     )
 		(pin "1"
@@ -8353,7 +8353,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "220R"
 			(at 67.31 185.42 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8396,7 +8396,7 @@
 				)
 			)
 		)
-    (property "LCSC" "C11702" (at 64.77 185.42 0)
+    (property "LCSC" "C25091" (at 64.77 185.42 0)
       (effects (font (size 1.27 1.27)) (hide yes))
     )
 		(pin "1"
@@ -8513,7 +8513,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "220R"
 			(at 92.71 185.42 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8556,7 +8556,7 @@
 				)
 			)
 		)
-    (property "LCSC" "C11702" (at 90.17 185.42 0)
+    (property "LCSC" "C25091" (at 90.17 185.42 0)
       (effects (font (size 1.27 1.27)) (hide yes))
     )
 		(pin "1"
@@ -10334,7 +10334,7 @@
 		)
 		(uuid "8af613b9-ae4f-406b-877b-92590e6dc77e")
 	)
-	(global_label "GND"
+	(global_label "LED1_A"
 		(at 33.02 214.63 180)
 		(effects
 			(font
@@ -10374,7 +10374,7 @@
 		)
 		(uuid "7d43d19e-4daa-41de-b843-16318dbbd1ff")
 	)
-	(global_label "GND"
+	(global_label "LED0_A"
 		(at 58.42 214.63 180)
 		(effects
 			(font
@@ -10394,7 +10394,7 @@
 		)
 		(uuid "f79efc3b-b045-4122-8130-8810126fd367")
 	)
-	(global_label "LED2"
+	(global_label "BTN_USER"
 		(at 90.17 179.07 90)
 		(effects
 			(font
@@ -10414,7 +10414,7 @@
 		)
 		(uuid "a6b76183-204f-438a-acb1-8d3697cc7363")
 	)
-	(global_label "GND"
+	(global_label "LED1_A"
 		(at 83.82 214.63 180)
 		(effects
 			(font
@@ -10434,7 +10434,7 @@
 		)
 		(uuid "0caff4f7-2189-4a7a-a265-a7f9f194dc12")
 	)
-	(global_label "LED3"
+	(global_label "BTN_SW"
 		(at 115.57 179.07 90)
 		(effects
 			(font
@@ -10444,7 +10444,7 @@
 		)
 		(uuid "7459ef92-54fb-49c8-bd71-60643ec1f8a4")
 	)
-	(global_label "LED3_A"
+	(global_label "BTN_USER"
 		(at 115.57 191.77 270)
 		(effects
 			(font
@@ -10454,7 +10454,7 @@
 		)
 		(uuid "b534ef6d-9ea5-46ad-bc6f-bbcd75f62b5a")
 	)
-	(global_label "GND"
+	(global_label "LED2_A"
 		(at 109.22 214.63 180)
 		(effects
 			(font
@@ -10464,7 +10464,7 @@
 		)
 		(uuid "35f71a1e-5ead-44d0-8add-87d3eba72f35")
 	)
-	(global_label "LED3_A"
+	(global_label "LED1_A"
 		(at 121.92 214.63 0)
 		(effects
 			(font
@@ -10484,7 +10484,7 @@
 		)
 		(uuid "cda09217-2215-4faa-bd48-419bc87f7052")
 	)
-	(global_label "BTN_USER"
+	(global_label "BTN_SW"
 		(at 157.48 199.39 0)
 		(effects
 			(font
