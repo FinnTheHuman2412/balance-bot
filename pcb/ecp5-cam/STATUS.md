@@ -1,83 +1,78 @@
-# ecp5-cam status: 6-layer move and routing (autonomous run, 2026-12-22)
+# ecp5-cam status: 6-layer routing (autonomous run, updated 2026-12-23)
 
-Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records, with alternatives and costs, are in `requirements.md` under "6-layer migration" and "6-layer routing". This page summarises them.
+Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records, with alternatives and costs, are in `requirements.md` under "6-layer migration" and "6-layer routing". This page summarises them. **Stopped before the pre-export review and the quiz, as instructed.**
 
 ## Review pictures (local, in `review/`; `*.png` is git-ignored)
 | File | What it shows | Re-render |
 |---|---|---|
-| `review/floorplan_6layer.png` | Board outline and parts, BGA field, one arrow per bus coloured by status (green done, orange open, red blocked) | `scripts/render_escape6.py ecp5-cam.kicad_pcb review/floorplan_6layer.png` |
-| `review/fanout_6layer.png` | The BGA field and band: L1 red, L3 green, L6 blue | `scripts/render_region.py ecp5-cam.kicad_pcb review/fanout_6layer.png 26 15 55 42` |
-| `review/fifo_l1l3l6.png` | The FIFO stage (all 15 nets highlighted) | `scripts/render_region.py … 26 28 60 50 FIFO_D0,…` |
-| `review/l4_power_6layer.png` | L4 power: +3V3 plane, +1V1 and +2V5 islands | `scripts/render_l4.py` |
+| `review/sdram_6layer.png` | SDRAM bus between the field and U10: L1 red, L3 green, L6 blue; SDRAM_CLK highlighted (TP17 is the bottom pad on its L6 run) | `scripts/render_region.py ecp5-cam.kicad_pcb review/sdram_6layer.png 4 16 37 44 SDRAM_CLK` |
+| `review/rest_east_6layer.png` | East side: Pmod A on L3 to J4 (highlighted) | `scripts/render_region.py … 40 6 72 42 PMODA_1,…` |
+| `review/floorplan_6layer.png` | Board outline and parts, BGA field, one arrow per bus | `scripts/render_escape6.py ecp5-cam.kicad_pcb review/floorplan_6layer.png` |
+| `review/fanout_6layer.png` | The BGA field and band | `scripts/render_region.py ecp5-cam.kicad_pcb review/fanout_6layer.png 26 15 55 42` |
+| `review/fifo_l1l3l6.png`, `review/l4_power_6layer.png` | FIFO stage; L4 power | (unchanged from the last update) |
 
 (Run every script with the python that has pcbnew + shapely + matplotlib.)
 
 ## Done (each committed with DRC + gates)
 | Commit | Step | Gates |
 |---|---|---|
-| `611171f` | 1: SDRAM pin-swap rule in CLAUDE.md; router field vias | — |
-| `4577314` | 2: 6 layers, JLC06161H-3313E stackup (1.6504 mm), rules, net classes; terminations re-derived (R51 22R, R61 33R) | DRC 0, parity 0 |
-| `f17b0c5` | 3: +2V5 trunk → L4 island; `zsolve.py` field solver | DRC 0, no Power opens |
-| `ac7d52d` | 4: USB pair at 90 Ω (0.18 / 0.32 coupled), skew 0.000 mm; 5 clock return GND vias | DRC 0, USB OK |
-| `89ee3b3` | 5a: router on 3 layers; bank-3 ball reassignment (22 balls, LPF only) | ERC unchanged, DRC 0, parity 0 |
-| `cd6d69e` | FIFO stage: 15/15 nets on L1/L3/L6; +2V5 neck widened to 1.8 mm; 5 FIFO GND return vias | DRC 0, parity 0, 191 unconnected (all Default) |
+| `611171f` … `89ee3b3` | 6-layer move: stackup, rules, terminations, +2V5 into L4, USB at 90 Ω, clock return vias, router on 3 layers | DRC 0, parity 0 |
+| `cd6d69e` | FIFO stage, 15/15 | DRC 0, parity 0 |
+| `0913f57` | Camera stage, 26/26 | DRC 0, parity 0 |
+| `66bdd30` | **SDRAM stage: 38/38 + SDRAM_CLK, pull-ups, TP17, bank-6/7 decaps** | DRC 0, parity 0, viapad 0, ERC 2 old warnings |
+| `eb4ab26` | **Rest stage part a (time-boxed):** 11 local nets, Pmod A 8/8 | DRC 0, parity 0, viapad 0, ERC 2 old warnings; 100 unconnected |
 
-Every gate run: DRC 0 errors, schematic parity 0, no unconnected Power / Clock / USB item, via-in-pad 0/0/0. ERC shows only the 2 pre-existing `unconnected_wire_endpoint` warnings.
+### SDRAM stage, in short (D-6L-8a…g)
+- **U10 stays where it is.** The orientation study compared rotations, bottom side and a 3 mm move; the current placement has the fewest crossings (59 on one layer, 16 split over two layers; the others score 74–659 and 14–376). You approved keeping it.
+- **The bus is drawn as fixed lanes** by `scripts/sdram_escape6.py` with `scripts/lanesolve.py`: a station plan per line, plus a scan for the first spot that clears DRC. The greedy router had sealed lanes instead.
+  - Far group on L3 under the near pins; near group on L1 as nested L's.
+  - DQ15 / DQ14 on L6, with GND return vias at both ends: camera vias block their L3 band.
+- **SDRAM_CLK:** R51 → L6 → via under U10's body → L1 stub → pin 38, with a GND return via at each via. R51 / R56 moved 0.2 mm north, so the lower L1 lanes fit above U6.
+- **Lengths** (`netlen.py`, ball → pin): CLK 23.46 mm, every line within **−9.11 … +8.66 mm** of it (rule ±10).
+  - **Deviation from your instruction:** CLK is *not* meandered. With the lanes drawn, CLK sat in the middle of the spread, and a meander would have pushed the short lines out of the window.
+  - Instead, DQ12 and DQ10 got small bumps, and the CLK stub was shortened by 0.8 mm.
+- **Parts:**
+  - R55 sits in an L1 pocket east of U10.
+  - R53 is south of U10, on a 9 mm L6 DC stub from CKE's via.
+  - C72 / C81 are south of U10, ~15 mm from the field, the nearest free top-side spot. **Cost:** a little plane spreading inductance (< 0.1 nH).
+  - TP17 is a bare bottom pad on the L6 clock run.
+- **Exception E-6L-3:** R55's +3V3 via sits between two L3 lanes at exactly 0.200 mm copper gap on each side.
 
-## Decisions taken on my own (your instruction 3), each with alternatives in requirements.md
-- **D-6L-3a / 3b:** only the +2V5 trunk east of x 39.2 moved into an L4 island. As islands, +2V8, +3V3_CAM and +2V5A opened 4 Power joins or sealed +3V3 pockets, so they stay on L6.
-- **D-6L-4a / 4b, E-6L-1:**
-  - USB at 0.18 mm coupled / 0.20 mm uncoupled, under the 0.2 mm house width for impedance only;
-  - clock GND vias placed where legal. 4 spots couldn't be served; they're listed.
-- **D-6L-5a:** bank-3 balls reassigned (FPGA side and LPF only) so that the FIFO tips land in U7 pin order. Without it the FIFO routed 7/15; with it, 15/15.
-- **D-6L-6a:** the FIFO vias were splitting the +2V5 island, so its neck was widened 1.0 → 1.8 mm and vias were allowed along its south edge only. That leaves ≥ 0.95 mm of copper: never necked.
-- **D-6L-6b:** FIFO GND return vias. 5 served, 4 are dog-bones (the GND balls carry the return), 5 not served (slow control lines or the pull-up branch; listed).
-- **Router, not Freerouting, for the remaining nets** (a deviation from the guide's routing step 3). Freerouting doesn't know the 0.10 mm BGA_FIELD rule: on 4 layers it flagged every finger and ran out of heap.
-- **No FIFO length matching:** the D0–D7 skew is ≈ 0.1 ns against a 16.7 ns period.
+### Rest stage part a, in short (D-6L-9a, 9b)
+- **East balls re-ordered within banks 2 and 3** (FPGA side + LPF only, all LVCMOS33 GPIO), so the field exits come out in J4 / J5 / R80–R85 pin order.
+- **Layer change on the east strip.** Pmod A changes layer on 0.45 / 0.2 field vias in the ball-free strip east of column 16, not on 0.6 mm vias at the edge, which would need 0.8 mm each. It runs on L3 to J4's THT pins.
+- **+1V1 arm kept clear:** no vias on the +1V1 L4 arm to C58 (the first trial cut it).
 
-## Open problems
-1. **Camera, SDRAM and "rest" are not routed. One cause blocks all three: the 4-layer fan-out.**
-   - Every outer ball leaves on a full-length L1 finger at 0.4 mm pitch, and parts or locked copper sit right at the finger tips:
-     - **west:** C72, R25, R56, R51, R21 and their vias;
-     - **north:** +2V8, CLK_25M, +1V1, the CLK_LANE / TOP_DROP areas, U12;
-     - **east:** the perimeter decaps;
-     - **south:** the FIFO branches.
-   - No via fits near a tip, so a walled tip has no exit on any layer.
-   - Trials: camera 11/26, SDRAM 7/38 (L1/L3) and 11/38 (L1/L3/L6), Pmod alone 4–5/16, CFG/flash/JTAG alone 3/17.
-   - Each stage failed twice and was stopped under your rule, so nothing from them is on the board.
-   - Single-net tests: 72 of 137 open nets fail even when routed alone, so the geometry blocks them, not the order. Routing alone: SDRAM 2/38, camera 14/26, CFG/flash/JTAG 10/18, LEDs 7/12, FTDI side 8/15, Pmod/LINK 24/28 (the table is in requirements.md).
-2. **Proposal, needs your decision because it moves placed parts.** Full text in requirements.md, "camera, SDRAM and the rest".
-   1. Fan-out redo for banks 2, 3, 6, 7 (and 8 where boxed in): outer ring on L1 with shortened, staggered fingers; rows 2+ dog-boned to L3, which is empty inside the field (one 0.10 mm track per channel).
-   2. Open channels in the perimeter ring by moving decaps 1–2 mm (about +1 nH per mm, recorded per part). Move R25, R21 and C72 off the SDRAM corridor; R51 stays at its driver.
-   3. Camera: put the +2V8 L1 run and the +2V8 L6 loop round J3 into L4, or move the 0R row ~1 mm north. Move U12 out of the SDRAM corridor.
-   4. Route per area with channel reserves, so one stage can't wall off the next. Example: FIFO first blocked the CFG/flash/JTAG exit.
-   - Ready for it:
-     - the SDRAM ball maps `pinmap/bank6_addr.map` and `pinmap/bank7_dq.map`, which put each layer's tips in U10-pin order (marked PROPOSED, not applied);
-     - `scripts/fingers_to_l3.py`, which moves the SDRAM L6 fingers to L3 so the bus references L2 as the spec asks.
-3. **Return vias still missing:**
-   - SDRAM_CLK and CCLK (deferred to the SDRAM stage);
-   - 4 clock vias with no legal spot;
-   - 5 FIFO vias.
-   - All listed in requirements.md.
-4. **Not started:** the pre-export review and the quiz (CLAUDE.md teaching rule 2). Both come after routing closes.
+## Open: blocker B-REST-1 (time-box hit, 2 h)
+The greedy router can't close the rest of the "rest" stage:
 
-## Scripts added this run (in `scripts/`)
+| Group | Nets | Best trial | Why |
+|---|---|---|---|
+| Pmod B | 8 | 5/8 (8 orders / cost variants) | Each line routes alone, so the problem is order. At J5 the bank-3 half (1, 2, 9, 3) has to interleave with the bank-2 half (7, 8, 10, 4) |
+| LINK | 6 + 6 `_C` links | 7/12 | Lines detour round the R80–R85 column and wall each other off |
+| North: LED0–3, BTN_USER, FTDI UART | 9 | 2/9 with 27–44 mm detours (not kept) | Crowded corridor north-east of the field |
+| South: CFG, CCLK, INITN, DONE, PROGRAMN, FLASH_*, JTAG_*, TCK_*, EE_CLK / CS / DATA, PG_3V3, FT_PWRSAV_N | ~25 | 2/12 | The config fan-out ends at y 39.2 against U7's top pins and the FIFO bus |
+
+- **These include Power / Clock opens.** The 10 opens are U6's +3V3 / GND / FLASH_CLK, CCLK, and the five CFG / flash pull-ups (R21, R23, R25, R29, R32). Those pull-ups are still parked off the board (x 94–104), so the "no Power / Clock open" gate stays red until the south group closes.
+- **Proposed next step** (the method that closed the SDRAM):
+  1. Draw Pmod B and LINK as fixed lanes with `lanesolve.py`, Pmod B's bank-3 half on L1 at J5.
+  2. Plan the south group's channels between U7's pins and the FIFO bus by hand, then draw them.
+  3. Place the parked pull-ups in what's left.
+  4. Run the north group last, with a corridor hold.
+
+## Still to do before export
+1. Close B-REST-1 (above).
+2. **Return vias still missing:** CCLK (with the south group); the 4 clock vias with no legal spot; 5 FIFO vias (listed in requirements.md).
+3. Silk pass: the bus 0R row's reference fields overlap.
+4. **Pre-export review + quiz (CLAUDE.md teaching rule 2):** not started, as instructed.
+
+## Scripts added or changed in this run (in `scripts/`)
 | Script | Purpose |
 |---|---|
-| `zsolve.py` | Impedance field solver |
-| `power_l4.py` | Move power trunks into L4 islands |
-| `widen_l4.py` | Widen an existing L4 island |
-| `render_l4.py` | Render the L4 power layer |
-| `usb6.py` | USB pair route at 90 Ω |
-| `clk_gnd_vias.py` | Return GND vias (`--fifo` mode for the FIFO) |
-| `reassign.py` | Within-bank ball reassignment (schematic labels + board re-net) |
-| `route_fifo6.py` | FIFO stage route |
-| `fingers_to_l3.py` | Move SDRAM L6 fingers to L3 |
-| `render_region.py` | Render a board region by layer |
-| `render_escape6.py` | Escape floorplan render |
-
-`route.py` / `rast.py` now route on three layers, with these new options:
-- `band_margin`;
-- `turn_cost`;
-- `via_block`;
-- `band_dirs` (off by default).
+| `sdram_prep6.py` | SDRAM stage prep: part moves, clock re-route, R51 / R56 shift, pull-up / decap / TP17 placement |
+| `sdram_escape6.py` | SDRAM escape and fixed lanes (needs shapely) |
+| `lanesolve.py` | Clearance-checked lane drawing: station steps, 45° jogs, length bumps |
+| `supply_vias.py` | A via per supply pad, nearest legal spot |
+| `stage_rest6a.sh` | Reproduces rest stage part a |
+| `route_stage6.py` | New options: `NOVIA` (no-via boxes), `ESTRIP` (east-strip field vias) |
+| `render_region.py` | `LAYERS=` filter, 1 mm ticks |
