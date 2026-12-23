@@ -9974,36 +9974,6 @@
 		)
 		(uuid "319a5a06-286b-481f-933c-373ab5df950e")
 	)
-	(global_label "PMODB_1"
-		(at 132.08 54.61 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "0375d711-fed6-4d9f-8805-f91f5d799290")
-	)
-	(global_label "PMODB_2"
-		(at 132.08 57.15 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "a76125d7-aeaa-4d6b-96ab-314bc58a96af")
-	)
-	(global_label "PMODB_3"
-		(at 132.08 59.69 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "df8c593a-487d-40bc-bffb-482defd24bc4")
-	)
 	(global_label "PMODB_4"
 		(at 132.08 62.23 180)
 		(effects
@@ -10053,16 +10023,6 @@
 			(justify left)
 		)
 		(uuid "c347d417-2dcf-401c-a839-aca07bed4af1")
-	)
-	(global_label "PMODB_9"
-		(at 149.86 59.69 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "fbf8d24a-e687-4c80-a7d0-316bc2506185")
 	)
 	(global_label "PMODB_10"
 		(at 149.86 62.23 0)
@@ -10766,36 +10726,6 @@
 	)
 	(wire
 		(pts
-			(xy 134.61999999999998 54.61) (xy 132.08 54.61)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9736fddd-7d6d-403f-9317-a6ecc1232102")
-	)
-	(wire
-		(pts
-			(xy 134.61999999999998 57.15) (xy 132.08 57.15)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "da61f7b1-ab8c-4280-b21f-e187ca741d9a")
-	)
-	(wire
-		(pts
-			(xy 134.61999999999998 59.69) (xy 132.08 59.69)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "07625fb8-1b2a-4abb-8767-12fc981c24c1")
-	)
-	(wire
-		(pts
 			(xy 134.61999999999998 62.23) (xy 132.08 62.23)
 		)
 		(stroke
@@ -10843,16 +10773,6 @@
 			(type default)
 		)
 		(uuid "90e5e0e7-14e4-41cb-af60-2393dad96d3d")
-	)
-	(wire
-		(pts
-			(xy 147.32 59.69) (xy 149.86 59.69)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "faf294f8-7b30-4e61-bb79-0aac266f3c85")
 	)
 	(wire
 		(pts
@@ -11648,6 +11568,49 @@
 		)
 		(uuid "5fc2c8bc-c56f-488d-84ef-62b9ac48eda3")
 	)
+	(text "J5 = TRIG/GPIO (D-6L-12a): only the bank-2 half is wired. Pin 10 TRIG in (ball J16, PCLKT2_1), 4 LED out, 7 MRK0 / 8 MRK1 scope markers. Pins 1-3, 9 n.c."
+		(exclude_from_sim no)
+		(at 40 33 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3dc8b514-35dc-4fb2-ada2-8e3232dab76a")
+	)
+	(no_connect
+		(at 147.32 59.69)
+		(uuid "709d8982-6384-4e4f-82ba-3a35724d1837")
+	)
+	(no_connect
+		(at 134.62 59.69)
+		(uuid "43fe3006-562b-494c-b12c-2a2826b038f5")
+	)
+	(no_connect
+		(at 134.62 57.15)
+		(uuid "a829fcdc-ac44-4c91-ac80-a767ee31a460")
+	)
+	(no_connect
+		(at 134.62 54.61)
+		(uuid "69338412-addd-4421-b15a-3df149d2773f")
+	)
+	(no_connect
+		(at 336.55 250.19)
+		(uuid "8c477be0-adf1-4569-a421-8db64fd57a64")
+	)
+	(no_connect
+		(at 336.55 247.65)
+		(uuid "d2eff95e-76f0-4d01-ab6c-a6b726b5bd2a")
+	)
+	(no_connect
+		(at 336.55 245.11)
+		(uuid "af0d39e3-7e3f-42f6-bb39-1427e9545982")
+	)
+	(no_connect
+		(at 336.55 242.57)
+		(uuid "9ba39c94-de55-481a-9f66-4da7ca3334ef")
+	)
 	(no_connect
 		(at 336.55 97.79)
 		(uuid "6574d3ac-ad16-42cb-aa1a-300d531fe6fe")
@@ -12152,90 +12115,6 @@
 			(justify right)
 		)
 		(uuid "1f9820c8-8765-477c-be08-94d0d4b5d32c")
-	)
-	(wire
-		(pts
-			(xy 336.55 242.57) (xy 331.47 242.57)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "49683ee4-9e72-4d72-b69b-a704cf4284dc")
-	)
-	(global_label "PMODB_2"
-		(shape bidirectional)
-		(at 331.47 242.57 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "fd3c3746-bd55-4237-a688-7a29bc421820")
-	)
-	(wire
-		(pts
-			(xy 336.55 245.11) (xy 331.47 245.11)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "28b25a61-d635-441e-a2db-2c4898f0d2f2")
-	)
-	(global_label "PMODB_1"
-		(shape bidirectional)
-		(at 331.47 245.11 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "9467bb5e-16a0-49fe-a776-7b3ab79f1d12")
-	)
-	(wire
-		(pts
-			(xy 336.55 247.65) (xy 331.47 247.65)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "62b053a3-3ee2-4f3a-82ac-f0dbfc6a74b0")
-	)
-	(global_label "PMODB_3"
-		(shape bidirectional)
-		(at 331.47 247.65 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "e3f56c9e-ced0-431b-b075-d980729e38d4")
-	)
-	(wire
-		(pts
-			(xy 336.55 250.19) (xy 331.47 250.19)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e36351d3-19dd-4566-a6df-44380cb9b728")
-	)
-	(global_label "PMODB_9"
-		(shape bidirectional)
-		(at 331.47 250.19 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "f9ad5c7e-39f4-46cc-9593-dbe4890a6882")
 	)
 	(wire
 		(pts

@@ -1797,3 +1797,31 @@ What was found:
 3. **DONE / PROGRAMN / INITN to the north-east.** L6 is almost empty from x 59 to 72 between y 5 and 34, so the long run north is easy. Getting there from the balls is the hard part:
    - same east crossing as JTAG (L3 highway, then L6 north of R4x);
    - DONE's and PROGRAMN's old L6 fan-outs run *south* to y 39.15. DONE's is useless; PROGRAMN's serves only its U2 / U3 branch.
+
+#### Decision D-6L-12a (2026-12-23, your choice, option 2): Pmod B shrinks to a 4-pin TRIG/GPIO port ✅
+- **What:** J5 keeps only its bank-2 half, Pmod pins 7, 8, 10 and 4 (balls H15, J15, J16, K16). The bank-3 half (pins 1, 2, 3, 9; balls K12, K13, L13, L12) is freed.
+  - Schematic: those labels became no-connect flags on U5 and J5.
+  - LPF: 8 lines gone.
+  - Board: the 8 pads carry their schematic `unconnected-…` nets.
+- **Gates:** ERC is the 2 old warnings; DRC 0 errors, parity 0; unconnected 76 → 72.
+- **Roles** (net names stay `PMODB_n`, so no LPF or board rename churn; the roles are on silk and in a schematic note):
+
+| J5 pin | Ball | Role | Why this pin |
+|---|---|---|---|
+| 10 | J16, **PCLKT2_1** (true side) | **TRIG in** | Only one of the four is a dedicated clock input. A trigger edge then has a short, characterised path into the global clock network or a capture register, so its latency is the same in every place-and-route. That matters for a measurement pin. It also sits beside GND (pin 11) for the probe ground |
+| 4 | K16 | **LED out** | Next to GND (pin 5) and +3V3 (pin 6) on the same row, so an LED + resistor plug-in needs no long wire |
+| 7, 8 | H15, J15 | **MRK0, MRK1** (scope markers) | Two adjacent pins: one 2-channel probe clip, ground on pin 11 |
+
+- **Alternatives:**
+  1. Drop Pmod B entirely: loses the thesis measurement pins.
+  2. Re-pin it north on bank 1: the LED / FTDI corridor is already the most crowded.
+  3. Keep the bank-3 half instead: it leaves the field *below* the bank-2 half and has to cross it at J5, which was the original 5-of-8 problem.
+- **Cost:**
+  - J5 is no longer a full Pmod host. A standard 8-signal Pmod module won't work on it; a 1×6 Pmod in the bottom row (pins 7–12) gets only 3 of its 4 signals.
+  - Pin 1's PCLKT ball is free but unused (balls K13 / L13 are GR_PCLK3_0/1, now spare).
+- **Gain:** 4 fewer lines through the east corner, which leaves the exits for LINK. The 4 kept lines only need the bank-2 exit band next to Pmod A.
+- **Silk** (`scripts/j5_silk.py`, top side, 1.0 mm text per the house rule, 0.8 mm character width so two pins fit per row):
+  - "TRIG/GPIO" runs vertically beside J5's pins 1–3, the only free silk next to the socket.
+  - The pin legend "10:TRIG 4:LED / 7:MRK0 8:MRK1 / 1-3,9: n.c." sits in the strip between J4's and J5's housings.
+  - J4's reference moved from that strip to above J4's housing, so the strip reads as J5's.
+  - DRC: no new silk warnings (378 baseline).
