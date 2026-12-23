@@ -1971,3 +1971,39 @@ Reproduce: `bash scripts/link6.sh <pvenv python> ecp5-cam.kicad_pcb` (steps in `
   - **Cost:** about 4 mm of 0.25 mm L1 for a sense pin. The L6 VBUS_F pour keeps carrying the real current from F1's vias to the +5V path; check that before keeping it.
 
 **J5 TRIG/GPIO (PMODB_7 / 8 / 10 / 4)** shares this corner and is not routed. With LINK in place, its way out is north of LINK's L1 band: balls H15 / J15 / J16 / K16, under Pmod A's L3. LED0's L6 run at y 25.8–27.0 and x 59.7 bounds it from the north-east.
+
+#### South group, part 1 (2026-12-23): config + FTDI control 7/8 ✅; JTAG / EEPROM CS / FT_REF / PG_3V3 open (B-SOUTH-1)
+Reproduce: `bash scripts/south_rest6.sh <pvenv python> ecp5-cam.kicad_pcb`, run after `link6.sh`.
+
+- **U7 dog-bones** (`south_u7pins6.py`). U7 is an LQFP-64 at 0.5 mm pitch. A via doesn't fit between two of its pins, and the router can't leave pins 59/61/62/63/14 without one.
+  - U7 has no exposed pad, so the bottom-row pins (FT_PWRSAV_N, EE_DATA, EE_CLK, EE_CS) dog-bone **inward**, under the package, to 0.45 / 0.2 vias (allowed in the FT_DECAP area). They are staggered so every stub keeps 0.2 mm from its neighbours' vias.
+  - Pin 14 (FT_RESET_N) goes outward. Its only reachable via spot is (52.45, 44.3).
+  - To clear that stub, **C96's +1V8_FT drop via moves from (52.85, 44.95) to (53.05, 45.0)**. It is the same 0.6 / 0.3 via, with the same 0.4 mm L1 and L6 tracks and a 0.1 mm shorter feed, so the rail is not necked.
+- **Routed:** PROGRAMN, INITN, DONE, EE_DATA, FT_RESET_N, EE_CLK, JTAG_TDO.
+  - That's 7 of the 8 that each close alone. The order is the best of 18 tried (6 hand-picked + 12 random). Typical result 5–6/8; one order 7/8.
+  - FT_PWRSAV_N is partly routed (1 of 4 pads open).
+- **GND return vias** (`gndret6.py`, 14 new). Every via of these nets that changes between L1/L3 and L6 gets a GND via within 1.2 mm.
+  - Spots are kept 0.5 mm from the board edge and ≥ 0.1 mm (mask dam) from every pad. Without the dam, solder wicks into the via, so the script checks for it.
+- **Exception: 5 layer changes without a GND via within ~1 mm.**
+  - The vias: DONE (33.4, 38.6) 2.24 mm; FT_RESET_N (61.9, 38.0) 1.90 mm; PROGRAMN (40.0, 33.6) 1.83 mm, (60.45, 17.45) 1.64 mm, (24.05, 47.6) 1.38 mm. No free spot exists closer.
+  - **Cost: negligible.** These are static or one-shot lines. DONE and INITN are open-drain with pull-ups, PROGRAMN is a button, and FT_RESET_N is held by R44, so their edges are slow (pull-up RC, tens of ns or more). A 2 mm return detour on an edge that slow adds no measurable ringing or radiation.
+  - The rule exists for the fast buses (FIFO, SDRAM, clocks), and those all meet it.
+- **Gates:** DRC 0 errors, parity 0, viapad 0 / 0 / 0, 27 unconnected (all Default).
+
+**Still open (B-SOUTH-1):**
+
+| Net | Status |
+|---|---|
+| JTAG_TCK, JTAG_TDI, JTAG_TMS | 4 / 3 / 3 items |
+| TCK_GATE_IN | 2 items |
+| TCK_OE_N | 3 items |
+| EE_CS | 2 items |
+| FT_REF | 1 item |
+| FT_PWRSAV_N | 1 item |
+| PG_3V3 | 3 items |
+
+- **JTAG:** the J2 / U13 / R33–R36 side routes partly, but the run east to R41 / R42 / R40 (x 55.8) is walled off by FIFO_D1–D3 and LINK.
+- **EE_CS:** after EE_DATA / EE_CLK, no lane remains west to U8.
+- **FT_REF:** R43 sits at (58.7, 36.8), east of the LINK / FIFO band.
+- **PG_3V3:** the PSU corner; U1 / U2 / U3 are packed.
+- **Next lever:** fixed lanes (as for SDRAM) for the JTAG trio on L6 under U7, from R40–R42 / R99 to J2. Alternatively, move R40–R42 / R99 west of U7, which is a placement change.
