@@ -1,4 +1,4 @@
-# ecp5-cam status: 6-layer routing (autonomous run, updated 2026-12-23, after the north group)
+# ecp5-cam status: 6-layer routing (autonomous run, updated 2026-12-23, after LINK and the south group part 1)
 
 Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records, with alternatives and costs, are in `requirements.md` under "6-layer migration" and "6-layer routing". This page summarises them. **Stopped before the pre-export review and the quiz, as instructed.**
 
@@ -12,6 +12,8 @@ Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records,
 | `review/north_leds.png` | Charlieplexed LED row D7–D10, R86–R90 (top silk + pads) | `silkview.py` (scratch helper) |
 | `review/floorplan_6layer.png` | Board outline and parts, BGA field, one arrow per bus | `scripts/render_escape6.py ecp5-cam.kicad_pcb review/floorplan_6layer.png` |
 | `review/fanout_6layer.png` | The BGA field and band | `scripts/render_region.py ecp5-cam.kicad_pcb review/fanout_6layer.png 26 15 55 42` |
+| `review/link_6layer.png` | LINK FPGA side: TX / RX south under U7 and between J1's legs, SCK / MOSI / MISO over FIFO_D1's wall; CS_N unrouted (highlighted) | `scripts/render_region.py ecp5-cam.kicad_pcb review/link_6layer.png 40 26 70 60 LINK_TX,LINK_RX,LINK_SCK,LINK_MOSI,LINK_MISO,LINK_CS_N` |
+| `review/south_jtag_6layer.png` | South part 1: U7 dog-bones, EEPROM / FTDI control, JTAG cluster (highlighted) | `scripts/render_region.py ecp5-cam.kicad_pcb review/south_jtag_6layer.png 14 30 66 60 JTAG_TCK,…,FT_PWRSAV_N` |
 | `review/fifo_l1l3l6.png`, `review/l4_power_6layer.png` | FIFO stage; L4 power | (unchanged from the last update) |
 
 (Run every script with the python that has pcbnew + shapely + matplotlib.)
@@ -29,7 +31,11 @@ Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records,
 | `563a435` | **South step 2b:** INITN → R23 | DRC 0, parity 0, viapad 0; **76 unconnected, all Default class: no Power / Clock / USB open** |
 | `be8d7cd` | **Pmod B → 4-pin TRIG/GPIO (D-6L-12a, your option 2):** bank-3 half freed, J5 silk legend "TRIG/GPIO", 10:TRIG 4:LED 7:MRK0 8:MRK1 | ERC 2 old warnings, DRC 0, parity 0; 72 |
 | `cc8be55` | **LINK, connector side:** R80–R85 → J6 (6 short L1 runs) | DRC 0, parity 0, viapad 0; 66 |
-| `ba977fc` | **North group (D-6L-13):** 4 LEDs charlieplexed on 3 lines, button shares BTN_USER; BTN_USER, LED1, BTN_SW routed | ERC 2 old warnings, DRC 0, parity 0, viapad 0; **60 unconnected, all Default** |
+| `ba977fc` | **North group (D-6L-13):** 4 LEDs charlieplexed on 3 lines, button shares BTN_USER; BTN_USER, LED1, BTN_SW routed | ERC 2 old warnings, DRC 0, parity 0, viapad 0; 60 |
+| `3547883` | **FTDI UART removed (D-6L-14):** channel B isn't available in 245 sync FIFO (FTDI AN_130), so BDBUS0–3 are NC, TP18 / TP19 are gone, and commands go in-band over the FIFO. **LED0 routed** in the freed space: north group complete | ERC 2 old warnings, DRC 0, parity 0, viapad 0; 53 |
+| `c494494`, `f83af31` | **LINK, FPGA side, 5/6:** TX, RX, SCK, MOSI, MISO; Pmod A layer changes moved north. CS_N open (**B-LINK-2**) | DRC 0, parity 0, viapad 0; 48 |
+| `fd55770` | **South part 1:** U7 dog-bones; DONE, PROGRAMN, INITN, JTAG_TDO, EE_DATA, EE_CLK, FT_RESET_N; GND return vias (`gndret6.py`) | DRC 0, parity 0, viapad 0; 27 |
+| `251b736` | **South: JTAG cluster** local links round J2 / U13 / R91–R93 | DRC 0, parity 0, viapad 0; **23 unconnected, all Default** |
 
 ### SDRAM stage, in short (D-6L-8a…g)
 - **U10 stays where it is.** The orientation study compared rotations, bottom side and a 3 mm move; the current placement has the fewest crossings (59 on one layer, 16 split over two layers; the others score 74–659 and 14–376). You approved keeping it.
@@ -73,22 +79,50 @@ Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records,
 - **Why 220R:** two resistors per lit LED, 440 Ω → 3.4 mA, at 1/4 duty when scanned.
 - **Cost:** firmware scanning; a faint D9 ghost while the button is held (fix in firmware).
 - **Layout:** D8 / D10 turned 180°, so each node is one straight L1 line. The cathode GND vias are gone, R90 sits next to R89, and GND return vias are added at the L6 hops.
-- **Routed:** BTN_USER (45 mm), LED1 (40 mm), BTN_SW (20 mm). **LED0 is open (B-NORTH-1).** The corridor past the clock lane holds 2 lanes, and every free bank-1 ball was tried. Until it's routed, D7 / D8 stay dark; D9 / D10 and the button work.
+- **Routed:** BTN_USER (45 mm), LED1 (40 mm), BTN_SW (20 mm), and **LED0 (44 mm, B-NORTH-1 closed)** once the UART was gone.
+  - LED0's route: L1 → L6 under the power loop → north at x 59.7 → R86, with GND return vias at both hops.
 
-## Open: what is left (60 unconnected items, all Default class)
-| Group | Nets | State |
+### FTDI UART removed (D-6L-14), in short
+- **Why:** FTDI AN_130, from your answer. In 245 synchronous FIFO mode, channel A takes over all of the FT2232H's resources, so channel B can't be used.
+- **What changed:**
+  - FTDI_TXD / RXD / RTS_N / CTS_N, TP18 and TP19 are removed from the schematic and board.
+  - U7 pins 38–41 (BDBUS0–3) and U5 A13 / A14 / B13 / B14 now have schematic no-connects.
+  - The ftdi_* entries are out of the LPF (99 user I/O).
+  - `scripts/uart_remove6.py` does the board side.
+- **JTAG is not affected:** it uses channel A pins 16–19 (see below).
+
+### LINK, FPGA side, in short (B-LINK-1 → 5/6; `scripts/link6.sh`)
+- **TX / RX** run L1 → L3 down the field's east strip, under U7's east pins, and between J1's shell legs to R84 / R85. RX is a fixed lane on TX's inside, because the strip and the leg gap hold exactly those two lines.
+- **SCK / MOSI / MISO** run L1 east at y 29.5–30.4 → L3 over FIFO_D1's wall → south-east through the via field → R80–R82.
+- **Pmod A rework:** PMODA_10 / PMODA_4 change layer north of the LINK band. Each is 3–4 mm shorter.
+- **Every layer change is L1 ↔ L3,** so the return stays on L2 and no GND via is needed.
+- **CS_N is open (B-LINK-2).** The east corner holds 3 SPI lanes beside TX / RX.
+  - Tried: 24 orders, re-pins to all 8 free bank-3 balls, and an L3 variant with MISO's end moved. Best result 3/4 every time.
+  - **An L6 path exists** (DRC 0 in a trial), but it cuts off a stub of the L6 VBUS_F pour, the 2 mm piece that feeds U9's VBUS sense pin. **Decision needed**, see the open table.
+
+### South group part 1, in short (`scripts/south_rest6.sh`, after `link6.sh`)
+- **U7 dog-bones** (`south_u7pins6.py`). U7 is an LQFP at 0.5 mm pitch, so no via fits between its pins.
+  - It has no exposed pad, so pins 59 / 61 / 62 / 63 dog-bone **inward**, to 0.45 / 0.2 vias under the package.
+  - Pin 14 (FT_RESET_N) goes outward. For that, C96's +1V8_FT drop via moved 0.2 mm, with the same via and track widths, so the rail is not necked.
+- **Routed:** DONE, PROGRAMN, INITN, JTAG_TDO, EE_DATA, EE_CLK, FT_RESET_N (the best of 18 orders), plus FT_PWRSAV_N partly and the JTAG cluster round J2 / U13.
+- **`gndret6.py`** adds a GND via within 1.2 mm of every L1/L3 ↔ L6 via of the routed nets: 16 vias, ≥ 0.5 mm from the edge and ≥ 0.1 mm (mask dam) from every pad.
+- **Exception:** 5 layer changes on DONE / PROGRAMN / FT_RESET_N have no GND via spot within 1.38–2.24 mm. These are static or one-shot lines with slow pull-up edges, so the cost is negligible; recorded in requirements.md.
+
+## Open: what is left (23 unconnected items, all Default class)
+| Group | Nets | State / what I'd do next |
 |---|---|---|
-| North: LED0 (**B-NORTH-1**) | 1 | Options: (a) move D7 / D8 + R86 + a second LED1 resistor just north of the field; (b) re-test on L1 along y 22.4 if the FTDI UART goes |
-| FTDI UART | 4 | **Waiting on the datasheet check** (see below), then either: caps C98–C106 to the bottom under U7 + TP18 / TP19 next to U7 + route, or remove the UART |
-| LINK, FPGA side (**B-LINK-1**) | 6 | 3–5/6 greedy. Fixed-lane plan in requirements.md: TX / RX south under U7; SCK / MOSI / MISO / CS through the L3 band north of FIFO_D1's via |
-| J5 TRIG/GPIO | 4 | Part of B-LINK-1: shares the east corner. Plan: PMODB_7 / 8 on the band, PMODB_10 / 4 on L6 with GND vias |
-| South, rest (**B-SOUTH-1**) | DONE, PROGRAMN, JTAG ×4, TCK_GATE_IN, TCK_OE_N, EE ×3, FT_PWRSAV_N, FT_RESET_N, FT_REF, PG_3V3, INITN → TP8 | Fixed-lane plan: U7 pin dog-bones → L6; JTAG east needs the R4x corner reworked |
+| **JTAG east (B-SOUTH-1)** | JTAG_TDI, JTAG_TMS, TCK_GATE_IN (FPGA / J2 side → R41 / R42 / R40 at x 55.8); JTAG_TCK, TCK_OE_N cluster leftovers | **This blocks programming over USB** (J2 works for an external probe once the cluster closes). The crossing is walled: LINK TX / RX on L3, the FIFO drops on L1, TDO and +1V8_FT on L6. Two levers, both placement / lane decisions: **(a)** move R40 / R41 / R42 / R99 (the 33 Ω FIFO_D0–D3 → JTAG series resistors) to U7's west side, next to U13 / J2. The FIFO_D0–D3 tees then become L6 dog-bones under U7, and the JTAG side becomes local. **(b)** Fixed L6 lanes under U7's body from R40–R42 to J2. I'd try (a): it shortens every JTAG line and leaves the FIFO bus as it is. |
+| **LINK_CS_N (B-LINK-2)** | 1 | L6 path ready. It needs U9's VBUS sense pin (pin 5) re-tied to VBUS_F by a ~4 mm L1 link, because the CS lane cuts the 2 mm L6 stub that feeds it now. The sense pin carries µA, and the main VBUS_F current path (F1 → L6 pour) is not touched. |
+| EE_CS | 2 | After EE_DATA / EE_CLK, no lane is left west to U8. With lever (a) above, the freed corridor may take it |
+| FT_PWRSAV_N, FT_REF | 1 + 1 | FT_REF's R43 sits east of the LINK band (12 kΩ reference resistor: it should sit at pin 6). Moving R43 next to U7 pin 6 is the clean fix |
+| PG_3V3 | 3 | In the PSU corner, U1 → U2 → U3 power-good chain. Not tried yet in this run |
+| J5 TRIG/GPIO | 4 | Shares the east corner with LINK. Its way out is north of LINK's L1 band, under Pmod A's L3. Not tried after LINK |
 
-**The JTAG path doesn't use FT2232H channel B** (checked on the board netlist). TCK / TDI / TDO / TMS come from U7 pins 16–19 (channel A, FIFO_D0–D3) through R40 / R41 / R99 / R42. TCK is gated by U13, and U13's enable TCK_OE_N comes from the FPGA (FT_TCK_OFF, R92) or JP1. So sync-FIFO mode on channel A and JTAG (MPSSE, also channel A, selected at run time) share pins by design; that was decided earlier. The UART is the only thing that needs channel B.
+**The JTAG path doesn't use FT2232H channel B** (checked on the board netlist). TCK / TDI / TDO / TMS come from U7 pins 16–19 (channel A, FIFO_D0–D3) through R40 / R41 / R99 / R42. TCK is gated by U13, and U13's enable TCK_OE_N comes from the FPGA (FT_TCK_OFF, R92) or JP1. So sync-FIFO mode on channel A and JTAG (MPSSE, also channel A, selected at run time) share pins by design; that was decided earlier. The UART was the only thing that needed channel B, and it is removed (D-6L-14).
 
 ## Still to do before export
 1. Close the open groups (above).
-2. **Return vias still missing:** the 4 clock vias with no legal spot; 5 FIFO vias (listed in requirements.md). CCLK no longer needs one: it stays on L1 / L3.
+2. **Return vias still missing:** the 4 clock vias with no legal spot; 5 FIFO vias (listed in requirements.md); the 5 slow south vias (exception above). CCLK no longer needs one: it stays on L1 / L3.
 3. Silk pass:
    - the bus 0R row's reference fields overlap;
    - C130 / TP20 / J5-ref overlaps;
@@ -114,3 +148,8 @@ Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records,
 | `gen_lpf.py` | btn_user DRIVE=8 |
 | `fr_subset.py` | Optional `XMX=` Java heap |
 | `route_stage6.py` | Also `PADBOX=` (route only the pads in a box) |
+| `uart_remove6.py` | D-6L-14: FTDI UART copper, TP18 / TP19 removed, U7 / U5 pads re-netted to unconnected |
+| `link6.py`, `link6.sh` | LINK FPGA side (TX via HOLD, RX fixed lane, Pmod A rework, SPI) |
+| `south_u7pins6.py` | U7 dog-bones + C96's +1V8_FT via move |
+| `south_rest6.sh` | South part 1 + JTAG cluster (after `link6.sh`) |
+| `gndret6.py` | GND return via next to every L1/L3 ↔ L6 signal via of the given nets (edge and mask-dam checks) |
