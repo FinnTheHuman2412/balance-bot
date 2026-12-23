@@ -1687,3 +1687,54 @@ Gates: DRC 0 errors, schematic parity 0, via-in-pad 0/0/0, ERC the 2 old warning
 - **North (LED0–3, BTN_USER, FTDI UART):** 2 of 9, with 27–44 mm detours (not kept).
 - **South (CFG_0/1/2, CCLK, INITN, DONE, PROGRAMN, FLASH_*, JTAG_*, TCK_*, EE_CLK / CS / DATA, PG_3V3, FT_PWRSAV_N):** the config fan-out ends at y 39.2, right against U7's top pins and the FIFO bus. The greedy trial closed 2 of 12. U6's flash nets and the five parked pull-ups (R21, R23, R25, R29, R32) belong to this group.
 - **Proposed next step** (same method that closed the SDRAM): draw Pmod B / LINK as fixed lanes with `lanesolve.py`, Pmod B's bank-3 half on L1 at J5. Then plan the south group's channels between U7's pins and the FIFO bus by hand before any routing.
+
+#### 6-layer routing, rest stage part b, south step 1 (2026-12-23): flash U6, CCLK, flash / CCLK pull-ups ✅
+Order per your instruction: south first (the board can't boot without the flash). Step 1 = U6 + CCLK + their pull-ups; step 2 = CFG / INITN / DONE / PROGRAMN; step 3 = JTAG; step 4 = EEPROM and the FTDI housekeeping nets.
+
+**Result:** FLASH_CLK, FLASH_CS_N, FLASH_IO0–3, CCLK, U6's +3V3 / GND, and pull-ups R25 / R29 / R30 / R31 / R32 / R28 are all connected. Gates: DRC 0 errors, schematic parity 0, via-in-pad 0/0/0. 82 unconnected (was 100). **No Clock open is left.** The two remaining Power opens are the parked R21 / R23 (step 2). Reproduce: `<pvenv> scripts/south_flash6.py ecp5-cam.kicad_pcb ecp5-cam.kicad_pcb` on the part-a board.
+
+**Decision D-6L-10a: fixed lanes (`scripts/south_flash6.py` + `lanesolve.py`), not the greedy router.**
+- The greedy trial closed 3 of 9 nets, and FLASH_IO1 took a 26 mm detour round the south.
+- **Ball side.** The dog-bone sites are forced: the +2V5A feed on L6 at x 38.1 rules out every site on x 38.4. With the sites fixed, the lines leave south on L3 in the order CCLK, IO3, IO1, IO0, IO2, CS, which is also the order they peel off west. Nothing crosses.
+- **Field corner, three L3 bands between the cap via rows.**
+  - upper: FLASH_CLK, which starts at R26, west of the corridor;
+  - middle: IO3 / IO1 / IO0 at 0.4 mm pitch, so they leave the field at the 0.2 / 0.2 house rule without re-spacing;
+  - lower, outside the field: IO2 / CS.
+- **U6 side.** Each lane runs straight to its own via inside U6's body outline, then a short L1 stub goes to its pin. A lane passes only the vias of lanes that end further east, at ≥ 0.6 mm (0.7 mm next to the clock). Lanes are parallel, so any order works.
+- **Layer changes are L1 ↔ L3 only** on the signal paths. Both layers reference L2, so no return via is needed. This also clears the "CCLK return via missing" item from the clock list: CCLK no longer touches L6.
+- **CCLK crosses the x 37.6 via column on L3 at y 30.8** and comes down at x 36.8. Under the corridor, L6 holds the +2V5A feed and the pads of C148 (DNP bottom decap), so no via fits there.
+
+**Decision D-6L-10b: R26 (CCLK 33 Ω) moved to the driver.**
+- It sat at (30.24, 42.45), about 11 mm from ball N9; the FLASH_CLK side ran back up to U6.6. It now sits at (36.7, 36.6), 5 mm of track from the ball.
+- *Why:* a source termination only damps the reflection if it is in series right at the driver (CLAUDE.md, "Series termination").
+- *Limit:* U5's courtyard reaches y 36.05 (the 14 mm package overhangs the ball array), so no part sits closer.
+
+**Decision D-6L-10c: pull-up placement.**
+
+| Part | Where | How it connects | Alternatives tried |
+|---|---|---|---|
+| R25 (CCLK 1k) | (39.25, 37.1), vertical | 2 mm L1 run east from R26.1 | Beside R26 (pads hit the courtyard or C60's via); east slot (CCLK could not reach it) |
+| R29 (IO0 10k) | (40.3, 37.1), vertical | IO0 comes down from ball T8 on L1 (x 39.6) | Under T8 (inside U5's courtyard) |
+| R32 (IO3 10k) | (36.3, 37.8) | L1 over its own L3 lane, one tap via | — |
+| R30 / R31 (IO1 / IO2 10k) | Swapped places west of U6 | Short L6 stubs from the U6 vias, IO1 north and IO2 south of CS's via | Unswapped, the two stubs cross |
+| R28 (CS 4.7k) | Unchanged | Straight L1 from pin 1 | — |
+
+R25 / R29 share one +3V3 via at (38.95, 39.0); R32 shares the existing (37.6, 37.6). These are 0.3 mm L1 stubs in the field, like every decap there.
+
+**Exception E-6L-4: the R30 / R31 L6 stubs have no GND via within 1 mm at the U6 end** (the nearest are 1.4 / 2.0 mm).
+- The rule exists for a signal's return current. These stubs only carry a 10 kΩ pull-up's ≤ 0.33 mA plus their own charging current; the IO1 / IO2 signal path stays L3 → L1.
+- *Cost:* a stub of ~6 mm on L6, < 40 ps, at a quad-SPI data line (≤ 50 MHz here). Negligible.
+
+**Decision D-6L-10d: C60's GND link replaced.**
+- C60 (+2V5A decap) reached GND through a 4 mm, 0.15 mm L1 trace to (37.6, 34.4). That trace walled off the corridor.
+- It now has its own GND via next to its pad at (38.45, 37.6).
+- *Why it is better anyway:* the decap's current loop is the cap → via → plane path, and a 4 mm trace adds ~4 nH to it.
+
+**Also:**
+- U6 pin 8 (+3V3) and pin 4 (GND) each get a via at the pin (0.5 mm stubs, Power class).
+- An orphan GND via at (26.6, 40.3) was deleted (it sat in IO2's L6 path).
+- The stray 4-layer FLASH_CS_N route, which ran north into the SDRAM band, is gone.
+
+**Reserved for step 2:**
+- the L1 spot right below ball T9 (40.0–40.4, 34.2–34.9), INITN's only exit (both its dog-bone sites hold PROGRAMN / CFG_2); IO0's L1 run passes it at 0.125 mm;
+- the JTAG L1 lines at x 41.2–42.0.

@@ -14,7 +14,8 @@ Holds (no copper, any layer) keep later stages' corridors free; the +2V5 L4 trun
 usage: <pvenv> scripts/route_stage6.py src.kicad_pcb dst.kicad_pcb STAGE NET1,NET2,...
   STAGE: cam | sdram | rest (selects the holds). env: STRIP=0 keeps the old fan-out; ROUTE=0 strips only; TURN (default 0.05);
   LC=l1,l3,l6 layer costs; VBAND=0 drops the camera's vertical-only band; L6=0 forbids L6; ONLY=L1 routes on L1 alone; WIN (search window margin round the pads, default 4 mm); VIA (via cost, default 1.0); FIELD_L6=0 keeps L6 out of the field;
-  NOVIA=x0,y0,x1,y1;... no via centres in the boxes; ESTRIP=1 field vias in the east ball-free strip; HOLD=... extra no-copper boxes.
+  NOVIA=x0,y0,x1,y1;... no via centres in the boxes; ESTRIP=1 field vias in the east ball-free strip; HOLD=... extra no-copper boxes;
+  PADBOX=x0,y0,x1,y1 routes only the pads inside the box.
 """
 import os
 import sys
@@ -169,9 +170,14 @@ if STAGE == 'cam' and os.environ.get('VBAND', '1') == '1':
 VIA = float(os.environ.get('VIA', '1.0'))
 
 
-def padlist(n):                                   # on-board pads only (parts parked off the board are placed later)
+PB = tuple(map(float, os.environ['PADBOX'].split(','))) if os.environ.get('PADBOX') else (0, 0, 80, 60)
+
+
+def padlist(n):                                   # on-board pads only (parts parked off the board are placed later);
+    # PADBOX=x0,y0,x1,y1 limits this call to the pads in the box (a net joined in two groups, e.g. INITN's pull-up now,
+    # its far test point with the north group)
     return [(T(p.GetX()), T(p.GetY())) for f in b.GetFootprints() for p in f.Pads()
-            if p.GetNetname() == n and 0 < T(p.GetX()) < 80 and 0 < T(p.GetY()) < 60]
+            if p.GetNetname() == n and PB[0] < T(p.GetX()) < PB[2] and PB[1] < T(p.GetY()) < PB[3]]
 
 
 def done_(n):

@@ -64,29 +64,37 @@ class Layer:
         self.items.append((g, net, net in self.clock, g.intersects(self.fr)))
         self.tree = None
 
-    def ok(self, seg, w, net, field):
+    def ok(self, seg, w, net, field, why=None):
+        """True if seg (width w) clears everything; why: a list that gets (net, gap, need, bounds) of the blockers"""
         if self.tree is None:
             self.tree = STRtree([i[0] for i in self.items])
+        good = True
         for k in self.tree.query(seg.buffer(w / 2 + 0.31)):
             g, n, clk, fld = self.items[k]
             if n == net:
                 continue
             need = 0.10 if (field or fld) else (0.30 if (clk and n not in self.quiet) else 0.20)
-            if seg.distance(g) < need + w / 2 - EPS:
-                return False
-        return True
+            gap = seg.distance(g) - w / 2
+            if gap < need - EPS:
+                if why is None:
+                    return False
+                good = False
+                why.append((n, round(gap, 3), need, tuple(round(v, 2) for v in g.bounds)))
+        return good
 
 
 def split(a, b):
-    """split segment a-b at the field's west edge; returns [(a, b, in_field)]"""
+    """split segment a-b where it crosses any edge of the field box; returns [(a, b, in_field)]"""
     (x0, y0), (x1, y1) = a, b
-    X = FIELD[0]
-    if (x0 - X) * (x1 - X) < 0:
-        t = (X - x0) / (x1 - x0)
-        m = (X, y0 + (y1 - y0) * t)
-        return split(a, m) + split(m, b)
-    xm, ym = (x0 + x1) / 2, (y0 + y1) / 2
-    return [(a, b, in_field_pt(xm, ym))]
+    ts = []
+    for X in (FIELD[0], FIELD[2]):
+        if (x0 - X) * (x1 - X) < 0:
+            ts.append((X - x0) / (x1 - x0))
+    for Y in (FIELD[1], FIELD[3]):
+        if (y0 - Y) * (y1 - Y) < 0:
+            ts.append((Y - y0) / (y1 - y0))
+    pts = [a] + [(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t) for t in sorted(ts)] + [b]
+    return [(p, q, in_field_pt((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)) for p, q in zip(pts, pts[1:])]
 
 
 def segs_ok(L, pts, net):
