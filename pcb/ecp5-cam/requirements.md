@@ -2006,4 +2006,9 @@ Reproduce: `bash scripts/south_rest6.sh <pvenv python> ecp5-cam.kicad_pcb`, run 
 - **EE_CS:** after EE_DATA / EE_CLK, no lane remains west to U8.
 - **FT_REF:** R43 sits at (58.7, 36.8), east of the LINK / FIFO band.
 - **PG_3V3:** the PSU corner; U1 / U2 / U3 are packed.
+- **JTAG cluster (local links round J2 / U13 / R33–R36 / R91–R93):** routed where they close, plus 2 GND return vias. Gates: DRC 0, parity 0, viapad 0 / 0 / 0, **23 unconnected**.
+- **Eastward JTAG runs (TDI, TMS, TCK_GATE_IN → R41 / R42 / R40): time-box reached.** All 6 orders and cost settings tried fail, including with L6 preferred.
+  - On L3, LINK TX / RX (x 48.9–50.6) cut the way north–south.
+  - On L1, the FIFO drops from the field to U7's top pins (x 42.5–50) do.
+  - L6 between them holds JTAG_TDO's lane and +1V8_FT's feed.
 - **Next lever:** fixed lanes (as for SDRAM) for the JTAG trio on L6 under U7, from R40–R42 / R99 to J2. Alternatively, move R40–R42 / R99 west of U7, which is a placement change.
