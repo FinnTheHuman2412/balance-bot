@@ -1661,3 +1661,29 @@ The Pmod / LINK side is mostly an ordering problem: most nets route alone and fa
 - **TP17 (SDRAM_CLK probe):** a bare pad on the bottom, on the L6 clock run under U10's body. No stub, ~0.3 pF. Probing is from the bottom. It is a pad, not a part, so the top-only assembly rule (R29) still holds.
 
 **Exception E-6L-3: one 0.6 mm via slot at exactly the clearance limit** (R55's +3V3 via between two L3 lanes, 0.200 mm copper gap each side). DRC passes; no margin for a later nudge.
+
+#### 6-layer routing, rest stage part a (2026-12-23): ⏳ time-boxed, partial
+**Result:** 19 of about 80 rest-stage nets are routed and committed:
+- the 11 local nets that touch no BGA ball (LED0–3_A, LED_PWR, LED_DONE_A / K, EE_DO, FB_1V1 / 2V5 / 3V3);
+- Pmod A, 8 of 8, on L3.
+
+Gates: DRC 0 errors, schematic parity 0, via-in-pad 0/0/0, ERC the 2 old warnings. 100 unconnected (was 126). The same 10 Power / Clock opens as after the SDRAM stage, all at U6 / CCLK / the five parked CFG and flash pull-ups. Reproduce: `scripts/stage_rest6a.sh <pvenv> ecp5-cam.kicad_pcb`, then `gen_lpf.py`.
+
+**Decision D-6L-9a: east balls permuted into connector order (`pinmap/bank2_pmod.map`, `bank3_link.map`; FPGA side + LPF only).**
+- On L3, each line meets its THT connector from the west. Top to bottom at each connector the order is pin 7 (above pin 1), 1, 8 (through the 1–2 gap), 2, 9, 3, 10, 4. Each gap between 2.54 mm pads holds one 0.2 mm track.
+- The balls are re-ordered so the field exits come out in that order, with the LINK lines after them in R80…R85 order.
+- **Bank 2:** Pmod A plus Pmod B 4 / 7 / 8 / 10 stay on the same 12 balls in the new order.
+- **Bank 3:** Pmod B 1 / 2 / 9 / 3 move to K12 / K13 / L12 / L13; LINK moves to L14 … N16. FIFO balls are untouched.
+- All are LVCMOS33 GPIO in their own bank. `gen_lpf.py` diff: 22 LOCATE lines.
+
+**Decision D-6L-9b: east layer change on field vias in the ball-free strip, not at the field edge (route_stage6.py `ESTRIP` / `NOVIA`).**
+- A house via just outside the edge needs 0.8 mm per line, so 22 lines would need 18 mm of edge for a 9 mm bus. In the 4 mm strip east of ball column 16, staggered 0.45 / 0.2 vias (the BGA_FIELD rule) fit, and the lines leave the field on L3 at 0.4 mm pitch.
+- The strip vias stay off the +1V1 L4 arm that runs from the field to C58 (y 27.6–30.4). The first trial cut it, and +1V1 at C58 / C53 went open.
+- Pmod A on L3 references L2 all the way, with no plane change and no return vias.
+
+**Blocker B-REST-1 (recorded per the 2-hour time-box): Pmod B, LINK, the north group and the south config group don't close with the greedy router.**
+- **Pmod B:** every one of 8 orders and cost variants stops at 5 of 8. Each line routes alone, so this is ordering, not geometry. At J5, the bank-3 lines (1, 2, 9, 3) leave the field below the bank-2 lines (7, 8, 10, 4) but have to interleave with them at the pins. That needs one group on each layer at the connector, or a planned lane drawing.
+- **LINK:** 6–7 of 12 (including the `_C` links). The lines detour around the R80–R85 column and wall each other off.
+- **North (LED0–3, BTN_USER, FTDI UART):** 2 of 9, with 27–44 mm detours (not kept).
+- **South (CFG_0/1/2, CCLK, INITN, DONE, PROGRAMN, FLASH_*, JTAG_*, TCK_*, EE_CLK / CS / DATA, PG_3V3, FT_PWRSAV_N):** the config fan-out ends at y 39.2, right against U7's top pins and the FIFO bus. The greedy trial closed 2 of 12. U6's flash nets and the five parked pull-ups (R21, R23, R25, R29, R32) belong to this group.
+- **Proposed next step** (same method that closed the SDRAM): draw Pmod B / LINK as fixed lanes with `lanesolve.py`, Pmod B's bank-3 half on L1 at J5. Then plan the south group's channels between U7's pins and the FIFO bus by hand before any routing.

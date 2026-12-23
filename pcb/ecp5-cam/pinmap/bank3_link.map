@@ -1,0 +1,4 @@
+# bank 3 (U5 unit 6), rest stage: Pmod B 1/2/9/3 on the northern balls, then LINK in R80..R85 order (SCK at the top)
+# OLD=NEW: the ball that carried OLD now carries NEW. Same bank, all LVCMOS33 GPIO; FIFO balls untouched.
+LINK_CS_N=PMODB_1,LINK_MISO=PMODB_2,LINK_RX=PMODB_9,PMODB_1=PMODB_3,PMODB_2=LINK_SCK,PMODB_9=LINK_MOSI,
+PMODB_3=LINK_MISO,LINK_TX=LINK_CS_N,LINK_SCK=LINK_TX,LINK_MOSI=LINK_RX

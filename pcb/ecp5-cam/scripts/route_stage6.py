@@ -13,7 +13,8 @@ the bare ball to its far pad(s) in one search:
 Holds (no copper, any layer) keep later stages' corridors free; the +2V5 L4 trunk keeps its no-via strip (D-6L-6a).
 usage: <pvenv> scripts/route_stage6.py src.kicad_pcb dst.kicad_pcb STAGE NET1,NET2,...
   STAGE: cam | sdram | rest (selects the holds). env: STRIP=0 keeps the old fan-out; ROUTE=0 strips only; TURN (default 0.05);
-  LC=l1,l3,l6 layer costs; VBAND=0 drops the camera's vertical-only band; L6=0 forbids L6; ONLY=L1 routes on L1 alone; WIN (search window margin round the pads, default 4 mm); VIA (via cost, default 1.0); FIELD_L6=0 keeps L6 out of the field.
+  LC=l1,l3,l6 layer costs; VBAND=0 drops the camera's vertical-only band; L6=0 forbids L6; ONLY=L1 routes on L1 alone; WIN (search window margin round the pads, default 4 mm); VIA (via cost, default 1.0); FIELD_L6=0 keeps L6 out of the field;
+  NOVIA=x0,y0,x1,y1;... no via centres in the boxes; ESTRIP=1 field vias in the east ball-free strip; HOLD=... extra no-copper boxes.
 """
 import os
 import sys
@@ -107,6 +108,11 @@ for (ax, ay, h0), (bx, by, h1) in zip(ISL, ISL[1:]):
     if ay == by:
         blk_ &= ~((Y - ay) >= 0.55)
     NR.via_block |= blk_
+# NOVIA=x0,y0,x1,y1;... : no via centres in these boxes (this call only). Rest stage, east: vias just outside the field
+# edge need 0.8 mm each and spread 22 lines over 18 mm; blocking them makes the lines change layer on the in-field
+# dog-bone sites and leave the field on L3 at 0.4 mm pitch.
+for bx_ in [tuple(map(float, h.split(','))) for h in os.environ.get('NOVIA', '').split(';') if h]:
+    NR.via_block |= (X >= bx_[0]) & (X <= bx_[2]) & (Y >= bx_[1]) & (Y <= bx_[3])
 
 # field vias: the diagonal dog-bone sites only (centre of each 2 x 2 block of balls)
 u5 = [(T(p.GetX()), T(p.GetY())) for p in b.FindFootprintByReference('U5').Pads()]
@@ -120,6 +126,10 @@ for x in xs[:-1]:
 # no ball there, so no pad to wick into; the router checks 0.10 mm copper clearance and 0.5 mm hole to hole)
 if STAGE == 'cam':
     NR.field_via |= (Y > FIELD[1] + 0.3) & (Y < min(ys) - 0.55)
+# ... and, with ESTRIP=1, in the ball-free strip east of ball column 16 (rest stage: 22 east lines change layer there,
+# staggered at 0.45 / 0.2, instead of at 0.8 mm spacing on the field edge)
+if os.environ.get('ESTRIP') == '1':
+    NR.field_via |= (X > max(xs) + 0.55) & (X < FIELD[2] - 0.3) & (Y > FIELD[1] + 0.3) & (Y < FIELD[3] - 0.3)
 
 
 def box(bxs):

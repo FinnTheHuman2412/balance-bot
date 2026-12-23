@@ -1,0 +1,5 @@
+# bank 2 (U5 unit 5), rest stage: Pmod A + Pmod B 4/7/8/10 balls in the order the lines meet J4 / J5 from the west
+# (top to bottom: pin 7 above pin 1, then 1, 8 through the 1-2 gap, 2, 9, 3, 10, 4), so the east fan is planar.
+# OLD=NEW: the ball that carried OLD now carries NEW. Same bank, all LVCMOS33 Pmod GPIO (pcb/CLAUDE.md ball rule).
+PMODA_10=PMODA_7,PMODA_4=PMODA_1,PMODA_3=PMODA_8,PMODA_9=PMODA_2,PMODB_4=PMODA_9,PMODA_2=PMODA_3,
+PMODA_8=PMODA_10,PMODB_8=PMODA_4,PMODB_10=PMODB_7,PMODA_7=PMODB_8,PMODA_1=PMODB_10,PMODB_7=PMODB_4
