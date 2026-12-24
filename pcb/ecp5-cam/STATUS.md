@@ -26,7 +26,9 @@ Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records,
 - R33 to the bottom beside J2 (`r33_6.py`): GND pad on J2.2, TCK pad stubbed to TCK's own L6 run 1.4 mm away; FIFO_WR_N didn't need to move.
 - R35, R91, R40-R42, R99 removed (`sch_rm6.py` schematic, `board_rm6.py` board + DRC-driven dangling passes: FIFO_D0-D3 tees, old R33 / R35 / R91 stubs). U13.2 -> GND (L1 link to its own pin 3).
 - Gates: DRC 0 (7 warnings, silk), parity 0, ERC 2 old, viapad 0, **0 unconnected**. LPF unchanged.
-- Next: 3D check (after `kicad-packages3d` install), BOM + LCSC stock check, fab outputs (Gerbers, drill, CPL, BOM). Stop before ordering.
+- 3D check: rendered top / bottom (review/3d_*.png): no collisions; X1, SW1/SW2, J1 have no model in KiCad's library (courtyards DRC-clean).
+- BOM / LCSC (snapshot 2026-12-05): 61 lines, 197 placements; 34 Basic, 8 Preferred, 19 unique Extended (setup fee each). All in stock at >= 2x the need for 5 boards; U5 ECP5 only 153: confirm live.
+- **Fab outputs exported** to `fab/ecp5-cam_revA/` (Gerbers L1-L6 + mask / paste / silk / edge, PTH / NPTH drill, JLC BOM + CPL, ORDER_NOTES.md, gerbers zip). **Not ordered.** To check at upload: JLC Gerber viewer layer by layer, CPL rotations in the placement preview, two-sided assembly (bottom = R33, R43 only) or hand-solder those two.
 
 ## NEXT (your decisions, 2026-12-24, round 3) — do in this order
 1. Drop TP8 (INITN probe = R23 pad 2). Then apply `scripts/jtag6.py` (lifts INITN TP8 leg + TDO loop, draws the 4-lane L3 bundle).
