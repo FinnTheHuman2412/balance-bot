@@ -18,6 +18,16 @@ Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records,
 
 (Run every script with the python that has pcbnew + shapely + matplotlib.)
 
+## Rev B items
+- **USB JTAG (FT2232H channel A -> ECP5 TAP).** Rev A is J2-only. Removed for rev A: R40 / R41 / R42 / R99 (33R / 100R FTDI -> TCK_GATE_IN / TDI / TMS / TDO), R91 (0R DNP TCK_GATE bypass); U13's input (TCK_GATE_IN) tied to GND, and JP1 bridged so the gate stays closed. Rev B: restore those parts and nets (git 022a2e5 schematic), and make room by moving LINK TX/RX off L3 under U7 (they wall every L3 path east of the JTAG lanes); the x 54 FIFO_D0-D3 vias are gone now, which frees the R4x pocket.
+- R35 (TDI 4.7k pull-up) removed: the ECP5's internal pull-up holds TDI.
+
+## Round 4 (your decisions 2026-12-24): R33, drops, J2-only -> 0 unconnected
+- R33 to the bottom beside J2 (`r33_6.py`): GND pad on J2.2, TCK pad stubbed to TCK's own L6 run 1.4 mm away; FIFO_WR_N didn't need to move.
+- R35, R91, R40-R42, R99 removed (`sch_rm6.py` schematic, `board_rm6.py` board + DRC-driven dangling passes: FIFO_D0-D3 tees, old R33 / R35 / R91 stubs). U13.2 -> GND (L1 link to its own pin 3).
+- Gates: DRC 0 (7 warnings, silk), parity 0, ERC 2 old, viapad 0, **0 unconnected**. LPF unchanged.
+- Next: 3D check (after `kicad-packages3d` install), BOM + LCSC stock check, fab outputs (Gerbers, drill, CPL, BOM). Stop before ordering.
+
 ## NEXT (your decisions, 2026-12-24, round 3) — do in this order
 1. Drop TP8 (INITN probe = R23 pad 2). Then apply `scripts/jtag6.py` (lifts INITN TP8 leg + TDO loop, draws the 4-lane L3 bundle).
 **Progress (round 3):**

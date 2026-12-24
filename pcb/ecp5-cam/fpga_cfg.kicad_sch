@@ -10413,92 +10413,6 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 519.43 224.79 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "f56f0a65-847d-47a1-acb6-469cfed4ad2f")
-		(property "Reference" "R35"
-			(at 523.24 224.79 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "4.7k"
-			(at 523.24 226.314 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 517.652 224.79 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 519.43 224.79 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 519.43 224.79 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C25900"
-			(at 519.43 224.79 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "37d66ccd-0f11-4c4d-befb-ac6d001c3fb3")
-		)
-		(pin "2"
-			(uuid "228fdae0-9fe2-4521-85f2-2a06d32493a2")
-		)
-		(instances
-			(project "ecp5-cam"
-				(path "/20d62fd7-a1de-4050-a78b-45470f94f106/2edc5585-fde4-4a20-864e-68450da35f72"
-					(reference "R35")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
 		(at 539.75 224.79 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -11400,26 +11314,6 @@
 		(uuid "c832002a-437d-4957-a21f-2d4abd8fa12b")
 	)
 	(global_label "+3V3"
-		(at 519.43 218.44 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "8b8f75ac-3c95-40c4-b0f9-a06d02cb88d3")
-	)
-	(global_label "JTAG_TDI"
-		(at 519.43 231.14 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "5fec47d0-33fe-4d33-b57c-0611679a92c5")
-	)
-	(global_label "+3V3"
 		(at 539.75 218.44 90)
 		(effects
 			(font
@@ -11868,26 +11762,6 @@
 			(type default)
 		)
 		(uuid "d9841554-76e0-42e1-a711-71113ef2110a")
-	)
-	(wire
-		(pts
-			(xy 519.43 220.98) (xy 519.43 218.44)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d5a7db86-4727-4a30-b5ac-1aaa0649ebb4")
-	)
-	(wire
-		(pts
-			(xy 519.43 228.6) (xy 519.43 231.14)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "df5c35dc-0851-4601-9914-28124abb567f")
 	)
 	(wire
 		(pts
