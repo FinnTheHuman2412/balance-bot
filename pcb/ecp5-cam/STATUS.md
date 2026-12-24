@@ -18,6 +18,16 @@ Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records,
 
 (Run every script with the python that has pcbnew + shapely + matplotlib.)
 
+## NEXT (your decisions, 2026-12-24, round 3) — do in this order
+1. Drop TP8 (INITN probe = R23 pad 2). Then apply `scripts/jtag6.py` (lifts INITN TP8 leg + TDO loop, draws the 4-lane L3 bundle).
+2. JP1 -> 3-pad SMD solder jumper, normally closed: pads 1-2 (GND, TCK_OE_N) bridged by a thin cuttable trace; place beside R93. Schematic + footprint + LCSC (none needed, no part).
+3. J2: do NOT re-order if it's a standard pinout (check: 1 +3V3, 2 GND, 3 TCK, 4 TDI, 5 TDO, 6 TMS; match the cable). Route TDI round the x 36.4 via column instead (or nudge a +3V3 decap via 0.05 mm).
+4. FTDI side: redraw FIFO_D1-D3 branches (vias at x 54.0) to open a 4-lane L6 crossing to R40-R42 / R99. **Time-box 1 h**; if it fails record and keep J2-only.
+5. +2V5A bottom caps with filled via-in-pad: bottom already has SMT parts (C140-C148, R43) -> allowed by your rule; do it if a spot fits.
+6. J5 pins 4 / 7 / 8: silk "NC", remove PMODB_4 / 7 / 8 from schematic net names + LPF (gen_lpf.py).
+7. Clean the 9 dangling stubs (JTAG finger tails resolve with step 1; DONE / FIFO_D3 / FIFO_D4 / GND stub / VBUS_F via (46.6, 58.9)).
+8. Finish the pre-export review (checklist below), report. Never export.
+
 ## Current work (2026-12-24, your decisions after the review start)
 Your order: 1 JTAG, 2 J5 (c) else (a), 3 +2V5A, 4 +2V5 TP, 5 silk, then continue the review.
 
