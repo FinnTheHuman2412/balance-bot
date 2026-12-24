@@ -1,4 +1,4 @@
-# ecp5-cam status: 6-layer routing (autonomous run, updated 2026-12-23, after LINK and the south group part 1)
+# ecp5-cam status: 6-layer routing (autonomous run, updated 2026-12-24, after the three approved changes and the last routing pass)
 
 Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records, with alternatives and costs, are in `requirements.md` under "6-layer migration" and "6-layer routing". This page summarises them. **Stopped before the pre-export review and the quiz, as instructed.**
 
@@ -35,7 +35,9 @@ Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records,
 | `3547883` | **FTDI UART removed (D-6L-14):** channel B isn't available in 245 sync FIFO (FTDI AN_130), so BDBUS0–3 are NC, TP18 / TP19 are gone, and commands go in-band over the FIFO. **LED0 routed** in the freed space: north group complete | ERC 2 old warnings, DRC 0, parity 0, viapad 0; 53 |
 | `c494494`, `f83af31` | **LINK, FPGA side, 5/6:** TX, RX, SCK, MOSI, MISO; Pmod A layer changes moved north. CS_N open (**B-LINK-2**) | DRC 0, parity 0, viapad 0; 48 |
 | `fd55770` | **South part 1:** U7 dog-bones; DONE, PROGRAMN, INITN, JTAG_TDO, EE_DATA, EE_CLK, FT_RESET_N; GND return vias (`gndret6.py`) | DRC 0, parity 0, viapad 0; 27 |
-| `251b736` | **South: JTAG cluster** local links round J2 / U13 / R91–R93 | DRC 0, parity 0, viapad 0; **23 unconnected, all Default** |
+| `251b736` | **South: JTAG cluster** local links round J2 / U13 / R91–R93 | DRC 0, parity 0, viapad 0; 23 |
+| `3e7698c` | **Your three approved changes:** U9 pin 5 (VBUS clamp) → 0.5 mm link to F1; LINK_CS_N routed (B-LINK-2 closed, 137 mm, E-6L-6); R43 at U7 pin 6 (bottom side). R40–R42 west move tried and not done (see below) | DRC 0, parity 0, viapad 0; 21 |
+| `5b6f925` | **PG_3V3:** U1 → R5, U1 → U2 EN (escape under the SOT-563) | DRC 0, parity 0, viapad 0; **19 unconnected, all Default** |
 
 ### SDRAM stage, in short (D-6L-8a…g)
 - **U10 stays where it is.** The orientation study compared rotations, bottom side and a 3 mm move; the current placement has the fewest crossings (59 on one layer, 16 split over two layers; the others score 74–659 and 14–376). You approved keeping it.
@@ -98,7 +100,17 @@ Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records,
 - **Every layer change is L1 ↔ L3,** so the return stays on L2 and no GND via is needed.
 - **CS_N is open (B-LINK-2).** The east corner holds 3 SPI lanes beside TX / RX.
   - Tried: 24 orders, re-pins to all 8 free bank-3 balls, and an L3 variant with MISO's end moved. Best result 3/4 every time.
-  - **An L6 path exists** (DRC 0 in a trial), but it cuts off a stub of the L6 VBUS_F pour, the 2 mm piece that feeds U9's VBUS sense pin. **Decision needed**, see the open table.
+  - **Closed in `3e7698c`** (your approval). U9 pin 5 is the USBLC6's **VBUS clamp**, not a sense pin as I had written (your correction): it carries the ESD clamp current.
+    - It now has its own 0.5 mm link to F1 pad 2's via: L1 → via → L6, 6.6 mm. L1 all the way is impossible because the USB pair wraps the pin.
+    - CS_N's only route is 137 mm, round the north / east edge on L6 (exception E-6L-6: no timing effect on a chip select; alternatives in requirements.md).
+
+### Your three changes (2026-12-24), in short
+- **U9 VBUS clamp link:** 0.5 mm, as short as the USB pair allows. Limit: one 0.2 mm-drill via under U9; a 0.6 mm via doesn't fit between its pins.
+- **R43 (12k REF):** on the bottom side under U7's pin-6 corner, with its own GND via. The top side beside pin 6 is full, and the board already has bottom-side parts.
+- **R40 / R41 / R42 / R99 west: not done.**
+  - Only 3 0402 spots exist west of U7; C98–C106 keep the strip at the supply pins, as you asked.
+  - All 6 assignments to those spots route 0 of 8: the pocket is boxed in by the field corner, J2 and U13.
+  - **The FTDI JTAG driver pins (16–19) are at U7's north-east corner,** where the resistors already sit, 4–5 mm away. "Series R at the driver" is already true; moving them west would put them at the far end.
 
 ### South group part 1, in short (`scripts/south_rest6.sh`, after `link6.sh`)
 - **U7 dog-bones** (`south_u7pins6.py`). U7 is an LQFP at 0.5 mm pitch, so no via fits between its pins.
@@ -108,15 +120,13 @@ Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records,
 - **`gndret6.py`** adds a GND via within 1.2 mm of every L1/L3 ↔ L6 via of the routed nets: 16 vias, ≥ 0.5 mm from the edge and ≥ 0.1 mm (mask dam) from every pad.
 - **Exception:** 5 layer changes on DONE / PROGRAMN / FT_RESET_N have no GND via spot within 1.38–2.24 mm. These are static or one-shot lines with slow pull-up edges, so the cost is negligible; recorded in requirements.md.
 
-## Open: what is left (23 unconnected items, all Default class)
-| Group | Nets | State / what I'd do next |
+## Open: what is left (19 unconnected items, all Default class; proposals in requirements.md)
+| Item | Blocker | Proposal (needs your OK) |
 |---|---|---|
-| **JTAG east (B-SOUTH-1)** | JTAG_TDI, JTAG_TMS, TCK_GATE_IN (FPGA / J2 side → R41 / R42 / R40 at x 55.8); JTAG_TCK, TCK_OE_N cluster leftovers | **This blocks programming over USB** (J2 works for an external probe once the cluster closes). The crossing is walled: LINK TX / RX on L3, the FIFO drops on L1, TDO and +1V8_FT on L6. Two levers, both placement / lane decisions: **(a)** move R40 / R41 / R42 / R99 (the 33 Ω FIFO_D0–D3 → JTAG series resistors) to U7's west side, next to U13 / J2. The FIFO_D0–D3 tees then become L6 dog-bones under U7, and the JTAG side becomes local. **(b)** Fixed L6 lanes under U7's body from R40–R42 to J2. I'd try (a): it shortens every JTAG line and leaves the FIFO bus as it is. |
-| **LINK_CS_N (B-LINK-2)** | 1 | L6 path ready. It needs U9's VBUS sense pin (pin 5) re-tied to VBUS_F by a ~4 mm L1 link, because the CS lane cuts the 2 mm L6 stub that feeds it now. The sense pin carries µA, and the main VBUS_F current path (F1 → L6 pour) is not touched. |
-| EE_CS | 2 | After EE_DATA / EE_CLK, no lane is left west to U8. With lever (a) above, the freed corridor may take it |
-| FT_PWRSAV_N, FT_REF | 1 + 1 | FT_REF's R43 sits east of the LINK band (12 kΩ reference resistor: it should sit at pin 6). Moving R43 next to U7 pin 6 is the clean fix |
-| PG_3V3 | 3 | In the PSU corner, U1 → U2 → U3 power-good chain. Not tried yet in this run |
-| J5 TRIG/GPIO | 4 | Shares the east corner with LINK. Its way out is north of LINK's L1 band, under Pmod A's L3. Not tried after LINK |
+| **JTAG east** (TDI, TMS, TCK_GATE_IN → R41 / R42 / R40, plus TCK / TCK_OE_N cluster leftovers) | All three layers walled at the crossing between the FPGA / J2 side and the R4x corner | Move LINK TX / RX one lane west under U7, to open an L3 gap at x ≈ 50 for 3 JTAG lanes (changes committed LINK routing) |
+| PG_3V3 → U3 EN | U3's EN and PROGRAMN pins share its single under-package escape | Move U3's FB divider R8 / R9 ≈ 0.6 mm, so PROGRAMN gets a via spot north and EN takes the gap |
+| EE_CS → R47, FT_PWRSAV_N → R50 | Dog-bone vias enclosed (L3 under U7, +1V8_FT pour on L6) | Cross the +1V8_FT pour. Tried: closes U7 → U8, but necks pin 64's supply to ≈ 0.6 mm; add a second +1V8_FT feed via at pin 64 first |
+| J5 TRIG/GPIO (4) | H15 has no escape; the other three escapes are enclosed on L3 / L6 | Within-bank (bank 2) re-pin to field-edge balls with open escapes, after a ball search |
 
 **The JTAG path doesn't use FT2232H channel B** (checked on the board netlist). TCK / TDI / TDO / TMS come from U7 pins 16–19 (channel A, FIFO_D0–D3) through R40 / R41 / R99 / R42. TCK is gated by U13, and U13's enable TCK_OE_N comes from the FPGA (FT_TCK_OFF, R92) or JP1. So sync-FIFO mode on channel A and JTAG (MPSSE, also channel A, selected at run time) share pins by design; that was decided earlier. The UART was the only thing that needed channel B, and it is removed (D-6L-14).
 
@@ -153,3 +163,6 @@ Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records,
 | `south_u7pins6.py` | U7 dog-bones + C96's +1V8_FT via move |
 | `south_rest6.sh` | South part 1 + JTAG cluster (after `link6.sh`) |
 | `gndret6.py` | GND return via next to every L1/L3 ↔ L6 signal via of the given nets (edge and mask-dam checks) |
+| `vbus_clamp6.py`, `cs_escape6.py`, `r43_6.py`, `pg6.py`, `final6a.sh` | The three approved changes + CS_N + PG_3V3 (run `final6a.sh` after `south_rest6.sh`) |
+| `prune6.py`, `jtag_west6.py` | Dangling-copper prune (T-junction and width aware); the R40–R42 west-move trial |
+| `rast.py` | Opt-in `PASSZ=` lets the router cross named pours (experiment, not used by any committed step) |
