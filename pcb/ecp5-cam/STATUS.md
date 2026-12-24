@@ -20,6 +20,10 @@ Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records,
 
 ## NEXT (your decisions, 2026-12-24, round 3) — do in this order
 1. Drop TP8 (INITN probe = R23 pad 2). Then apply `scripts/jtag6.py` (lifts INITN TP8 leg + TDO loop, draws the 4-lane L3 bundle).
+**Progress (uncommitted, in work):** TP8 removed from fpga_cfg.kicad_sch (ERC unchanged, 2 old). `scripts/tp8_drop6.py` drops it on the board. jtag6.py part 1 applies DRC-clean in scratch (k1 -> k2). jtag6.py part 2 (interior -> J2, appended) had clearance blocks: diagonals need x+y spacing >= 0.57 (use 0.6: TDI 87.5, TMS 88.1, TDO 88.7, the SE side of GND via 38.57,48.17); TDO's y 51.45 lane hits JP1 pad 1, which goes once JP1 is SMD.
+**JP1 finding:** no clear spot for SolderJumper-3_P1.3mm within 10 mm of R93 except JP1's own area (36.6-36.8, 53.5-54.1, rot 90). Plan: SMD jumper there; GND / +3V3 pads via straight to L2 / L4; TCK_OE_N needs one via + link west (L6 through +5V pour or L3).
+**Conflict to flag:** JP1's default is "no shunt = AUTO" (R93 holds the gate open, the FPGA closes it in FIFO mode). A cuttable bridge 1-2 would force the gate open for good (FIFO mode then walks the TAP); 2-3 would block USB JTAG. So the default is left OPEN (no bridge, no soldering needed); the Bridged12 footprint is a one-line swap if you still want it.
+**Tooling note:** pvenv pcbnew breaks after FootprintLoad or b.Remove(footprint) in the same process; scratchpad/csv.py shadowed stdlib (renamed csv_kit_old.py).
 2. JP1 -> 3-pad SMD solder jumper, normally closed: pads 1-2 (GND, TCK_OE_N) bridged by a thin cuttable trace; place beside R93. Schematic + footprint + LCSC (none needed, no part).
 3. J2: do NOT re-order if it's a standard pinout (check: 1 +3V3, 2 GND, 3 TCK, 4 TDI, 5 TDO, 6 TMS; match the cable). Route TDI round the x 36.4 via column instead (or nudge a +3V3 decap via 0.05 mm).
 4. FTDI side: redraw FIFO_D1-D3 branches (vias at x 54.0) to open a 4-lane L6 crossing to R40-R42 / R99. **Time-box 1 h**; if it fails record and keep J2-only.
