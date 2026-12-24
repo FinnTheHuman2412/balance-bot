@@ -2054,3 +2054,46 @@ Reproduce: `bash scripts/final6a.sh <pvenv python> ecp5-cam.kicad_pcb`, after `s
 | JTAG_TCK / TDI / TMS, TCK_GATE_IN, TCK_OE_N (east legs to R40–R42 and cluster leftovers) | Every layer at the crossing is walled (LINK TX / RX on L3, FIFO drops on L1, TDO + the +1V8_FT / +5V pours on L6). The west move doesn't work (above) | Re-run the TX / RX L3 lanes one lane further west under U7 to open an L3 gap at x ≈ 50 for 3 lanes. That changes committed LINK routing, so ask first |
 | EE_CS → R47, FT_PWRSAV_N → R50 | Their U7 dog-bone vias are enclosed by L3 lines under U7, and by the +1V8_FT pour on L6 | Let them cross the +1V8_FT pour. Tried: EE_CS U7 → U8 closes, but the pour feeding U7 pin 64 is then necked to ≈ 0.6 mm. Not kept: needs your OK, or a second +1V8_FT via at pin 64 first |
 | J5 TRIG/GPIO (PMODB_7 / 8 / 10 / 4) | H15 has no legal escape via. J15 / J16 / K16 have escape vias, but they are enclosed on L3 / L6 (Pmod A L3 runs, LINK band) | Within-bank re-pin (bank 2, LVCMOS33, allowed by the rules) to balls on the field edge with an open escape. Needs a ball search like the CS one |
+
+#### Four approved changes and the last routing pass (2026-12-24): 19 → 15 unconnected
+
+Approved: (1) shift LINK TX / RX one lane west under U7 for a JTAG gap; (2) move R8 / R9 ≈ 0.6 mm, FB node short and away from SW; (3) a second +1V8_FT via at U7 pin 64, then let EE_CS and FT_PWRSAV_N cross the pour; (4) re-pin J5 TRIG/GPIO to free bank-2 edge balls. Script chain: `scripts/final6b.sh` (after `final6a.sh`).
+
+- **(2) U3 feedback divider turned round, PG_3V3 closed** (`u3fb6.py`, b592543).
+  - R8 (15k) turned so its FB pad faces U3; R9 (4.7k) beside it at (22.3, 43.94), clear of L2's courtyard; DNP C10 next to R8. One row per node: FB at y ≈ 44.5, the +2V5 sense row at y 43.6.
+  - **FB node: was ≈ 6 mm with two vias and an L3 detour, now ≈ 2.5 mm of L1, no vias,** on the far side of U3 from its SW pin and the inductor's SW pad. The sense line taps the inductor's output pad (quiet DC) at 0.25 mm: it carries µA.
+  - That frees (24.05, 45.35) for PROGRAMN's via; EN leaves inward under the package like U2's, then L3 at y 47.15 to U2's PG via. PROGRAMN's L6 link to U2 is redrawn round the new via. GND return via added (22.65, 45.35).
+  - R28's +3V3 via (22.02, 43.14) was where R9's GND pad now sits: R28 ties on L1 to R31.1 next door, which has its own +3V3 via (both are pull-ups). Alternative rejected: a new via between R28 and R31 leaves < 0.1 mm mask web.
+- **(3) FT_PWRSAV_N closed by moving R50, not by crossing the pour** (`pwrsav6.py`).
+  - R50 (10k, PWRSAV# divider to GND) sat 11 mm west of R49, on the south edge, which is a wall on every layer (JP1's PTH pads, the y 59 GND stitching row, VBUS_F / +5V pours on L6, TMS / TDO lanes). No 0402 spot exists beside R49.
+  - The divider node is static DC and the FT2232H input draws no current, so the pull-down works from any point of the net. R50 now sits on the net's east branch at (59.3, 35.4), beside its via (60.45, 36.0); its GND pad ties on L1 to the GND pad / via pair at (59.7–60.4, 36.81).
+  - **Cost:** R50 is no longer beside R49 on the board, which a reviewer would expect of a divider. To be noted in the silk pass / schematic note.
+- **(3) EE_CS out of U7 through a 1.1 mm notch, not a cut** (`ee_cs6.py` + router, `r47_6.py`).
+  - The router's earlier crossing cut the +1V8_FT pour diagonally from pin 63's inward via to the pour's west edge. The south half (VREGOUT pin 49, VCORE pin 64) then reached the north half (pins 12 / 37) through a ≈ 0.6 mm neck.
+  - Now EE_CS stays on L1 across U7's empty interior (no exposed pad; L1 references L2 GND), west along y 50.0, to a 0.45 / 0.2 via at (42.0, 50.0) just inside the pour's west edge. On L6 it leaves west at once: a 1.1 mm notch ending at the edge. Every VCORE / VREGOUT via keeps its full connection.
+  - **The second +1V8_FT via at pin 64 was therefore not added:** the pour round pin 64's via is no longer touched, so it would add a hole and nothing else. Your condition (no necked feed) is met without it.
+  - From (40.5, 50.0) the router continues on L6 / L3 to U8 (31 mm); GND return vias at both layer changes.
+  - **R47 (EECS 10k pull-up) moved to U8,** across its pins 5 (CS) and 6 (VCC), which are neighbours: two L1 drops < 1 mm. Like R50 it sat on the south-edge wall; a pull-up only sets the DC level, so it works anywhere on the net, and at the EEPROM is the natural place. Its old +3V3 stub and via are removed; one GND stitching via at (17.29, 53.65) gave way (the GND via 0.7 mm away remains).
+- **Gates:** DRC 0 errors, parity 0, viapad 0 / 0 / 0, **15 unconnected** (all Default class). Commits b592543, d26e53f, 33be161.
+
+**(1) JTAG east: not done, and the TX / RX shift was not made, because it cannot help** (time-boxed; this group was also worked in earlier sessions).
+- The JTAG lines run from the west (balls at x 41–42, J2 / U13 at x 33–37) to R40–R42 at x 55.76, east of U7's north-east corner. LINK TX / RX run north → south-east between the two (L3, x 48.9–50.85). So the JTAG lines must cross TX / RX by a layer change *wherever* TX / RX run: moving them one lane west moves the wall, it doesn't open it.
+- The analysis behind the old proposal was wrong in two places:
+  - "No via spot within 0.8 mm of the R4x pads" is out of date: each JTAG pad now has a house via spot straight east at x 56.46 with a 0.1 mm mask web.
+  - The real walls are on **L6**, in the one band where the lines can pass under TX / RX (north of the +1V8_FT pour, y 39.5–44): **JTAG_TDO's own east leg** (L6 y 42.3) and **FT_RESET_N's L6 diagonal** (53.6, 44.2) → (59.75, 38.0), which fences the R4x vias off from the band.
+- Tried (scratch only): vias at the R4x pads + TDO's east leg lifted, then the router in two orders: TDO re-routes (16 mm), TDI / TMS / TCK_GATE_IN still 0. The router can't fit four lines plus FIFO_D1 / D3's L6 jogs in that band by itself.
+- The west cluster leftovers (TCK R33 / ball link, TDI J2 ↔ R35, TMS L3 piece, TCK_GATE_IN U13 ↔ R91, TCK_OE_N ×2): router 0 / 5 even at zero margin. They need a cluster-level fixed-lane redesign round J2 / U13 / R91–R93 / JP1.
+- **Why it matters:** JTAG is how the flash gets its first bitstream. Without it the board can't be brought up (unless the flash is pre-programmed).
+- **Proposal:** fixed lanes (lanekit) for the four east lines TDO / TDI / TMS / TCK_GATE_IN together: L1 stubs to vias at x 56.46 → L3 west inside the R4x pocket → via → L6 band under TX / RX at 0.4 mm pitch → via → L3 under U7's west half. FT_RESET_N's L6 diagonal is redrawn round the pocket's south end (it's a slow reset line). Then the west cluster as fixed lanes.
+
+**(4) J5 TRIG/GPIO: not done** (time-boxed).
+- Routed 14 of the 20 free bank-2 balls (B15, B16, C14, D14, E14, E16, F14, G13, G14, H13, H14, J14, K14, K15) plus J15, each re-pinned in a scratch copy and routed alone: **none reaches J5 directly.** The flood map puts the other six (F12, F13, G12, H12, J12, J13, deeper in the field) in the same sealed pocket.
+- A flood fill of the router's free-space map shows the bank-2 pocket (field east strip, x 44–55, y 15–32) sealed from J5 on all three layers: Pmod A's L3 runs to J4 (PMODA_4 / 3 / 9 / 10), LINK MOSI / MISO (L3), and DONE / INITN / PROGRAMN / +2V5A (L6) heading north-east. Lifting PMODA_4 completely (including its fan-out) is not enough.
+- A route exists only the long way: one line closed at **107 mm**, west across the field, up L6 at x 33, along the north edge on L3, and down the east side. Not kept: it crosses the camera area and the field twice.
+- One trap worth recording: a flood that "ignores" a net also deletes that net's pads, so it can show false openings next to them (it did, twice: J4 pin 4 and R99's TDO pad). Lift copper for real before trusting a flood.
+- **Options:**
+  - (a) accept the north-around route for the 4 lines (≈ 100–110 mm each, slow bench signals; exception like E-6L-6);
+  - (b) rip and redraw the lower Pmod A lanes and the DONE / INITN / PROGRAMN L6 runs to leave a 4-lane corridor south-east (large rework of committed copper);
+  - (c) move the TRIG/GPIO header (or 4 test pads + GND) to a spot the bank-2 pocket can reach on L1 / L3 (east of the field, ≈ x 52–58, y 15–28). ⏳ Room not yet checked: that area is dense. This is a placement change: J5 becomes a 6-pin header or pads there.
+
+**Still open after this run (15 items, all Default class):** JTAG east 3 + the JTAG cluster leftovers 8 (11 items), J5 4.
