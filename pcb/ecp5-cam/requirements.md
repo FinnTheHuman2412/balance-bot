@@ -1966,9 +1966,7 @@ Reproduce: `bash scripts/link6.sh <pvenv python> ecp5-cam.kicad_pcb` (steps in `
   - DRC 0 in a trial, **but the lane cuts the L6 VBUS_F pour.** The short VBUS_F stub (57.28, 48.57) → (60.0, 47.0) ends up on an island cut off from F1's vias. That would neck a power path.
   - Fix: tie that stub to the rest of VBUS_F another way (it's a 2 mm stub to the VBUS_F via (57.28, 48.57)) and re-test.
 - **(b) L3, tried and failed.** I moved MISO's end to a via at (64.35, 51.65) beside R82, which frees R83's west side. CS still can't follow MOSI through the fence gap on L3: below y 46, the vias CC1 (60.5, 47.45) and GND (61.15, 47.75) leave room for one lane only, and MOSI takes it. The greedy router also fails: 0/1 with three settings.
-- **So (a) is the way.** The stub it cuts only feeds U9's VBUS_F pin (the USBLC6's supply-sense pin, microamps), so it carries no load current.
-  - **Proposed fix:** give U9 pin 5 its own short L1 link to VBUS_F (F1 pad 2 / via (62.5, 45.0)), or move that stub's via, then lay CS on L6 as in (a).
-  - **Cost:** about 4 mm of 0.25 mm L1 for a sense pin. The L6 VBUS_F pour keeps carrying the real current from F1's vias to the +5V path; check that before keeping it.
+- **So (a) is the way.** ~~The stub it cuts only feeds U9's VBUS_F pin (the USBLC6's supply-sense pin, microamps).~~ **Corrected by you:** USBLC6 pin 5 is the **VBUS clamp rail** of the TVS array. During an ESD strike it carries the clamp current, amps for nanoseconds, so its link to VBUS_F is a power path: short, ≥ 0.5 mm, direct.
 
 **J5 TRIG/GPIO (PMODB_7 / 8 / 10 / 4)** shares this corner and is not routed. With LINK in place, its way out is north of LINK's L1 band: balls H15 / J15 / J16 / K16, under Pmod A's L3. LED0's L6 run at y 25.8–27.0 and x 59.7 bounds it from the north-east.
 
@@ -2012,3 +2010,33 @@ Reproduce: `bash scripts/south_rest6.sh <pvenv python> ecp5-cam.kicad_pcb`, run 
   - On L1, the FIFO drops from the field to U7's top pins (x 42.5–50) do.
   - L6 between them holds JTAG_TDO's lane and +1V8_FT's feed.
 - **Next lever:** fixed lanes (as for SDRAM) for the JTAG trio on L6 under U7, from R40–R42 / R99 to J2. Alternatively, move R40–R42 / R99 west of U7, which is a placement change.
+
+#### B-LINK-2 closed, U9 clamp link, R43 (2026-12-24, your approval of the three changes)
+Reproduce: `bash scripts/final6a.sh <pvenv python> ecp5-cam.kicad_pcb`, after `south_rest6.sh`.
+
+- **U9 pin 5 (VBUS clamp) → VBUS_F** (`vbus_clamp6.py`).
+  - **Not on L1, as you asked, because it can't be done there:** the USB pair wraps round pin 5 on L1. D+ leaves pin 6 and turns down x 59.75; D− leaves pin 4 and turns down x 59.25. Breaking the pair to let VBUS through is worse than one via.
+  - **What was built:**
+    - L1 0.5 mm from pin 5's centre line to the 0.45 / 0.2 via under U9's body (0.5 mm L1 length);
+    - **L6 0.5 mm**, 6.6 mm long, straight to F1 pad 2's via (62.5, 45.0), which is the connector side of the fuse output. It replaces the old 0.25 mm stub that ended at the pour's edge.
+    - The diagonal keeps 0.7 mm from CC1's via and 0.83 mm from the +3V3 via.
+  - **Cost / limit:** the ESD current passes one 0.2 mm-drill via. A 0.6 / 0.3 via doesn't fit between U9's pins (0.96 mm gap). For an 8 kV contact discharge (≈ 30 A for a few ns), a 0.2 mm barrel is fine thermally. Its ≈ 0.5 nH adds ≈ 15 V of overshoot at a 1 ns edge, part of the USBLC6's datasheet clamp budget in any layout with a via.
+- **LINK_CS_N routed** (`cs_escape6.py` + router), **137 mm. Exception E-6L-6.**
+  - PROGRAMN's L6 run along y 30.8 had taken the old escape spot. The only legal via round ball M15 is now (45.6, 31.2), the ball-square centre.
+  - From there, the only route the router finds goes L3 north-west through the field, then L6 round the north and east edges to R83.
+  - **Cost:**
+    - ≈ 0.9 ns of delay, ≈ 0.7 ns more than SCK. SPI CS setup / hold are tens of ns, so there's no timing effect.
+    - CS changes state once per transaction, so its edge count and radiated energy are tiny.
+    - It runs over solid L5 GND the whole way, ≥ 3 mm from the edge. There are GND return vias at both L3/L1 ↔ L6 changes.
+  - **Alternative if you'd rather not have it:** give up LINK CS on the FPGA (3-wire SPI with CS from the other board), or a bank-3 re-pin after the Pmod B half is fully dropped.
+- **R43 (FT2232H REF, 12k 1 %) next to U7 pin 6, on the bottom side** (`r43_6.py`).
+  - There's no top-side room beside pin 6: the USB pair is north, OSC / +3V3_PHY south. The board is already assembled on both sides (C140–C148), so the bottom costs nothing extra.
+  - Path: pin 6 → 1.7 mm inward L1 stub → via (49.5, 49.1) → R43 under U7's corner → its own GND via (47.05, 49.1) beside pad 2, the short GND return.
+  - The +1V8_FT L6 feed now ends 0.4 mm earlier, still inside its pour.
+- **R40 / R41 / R42 / R99 to U7's west side: tried, not done.**
+  - There is room for 3 0402s west of U7: the pocket between the field corner, J2 and U13. The west strip itself is held by C98–C106, which stay at the supply pins as you asked.
+  - All 6 assignments of R40–R42 to those spots route **0 of 8** nets: the pocket is boxed in by the field corner, J2 and U13, so no track gets out.
+  - **Correction to the reason for the move:** U7's FTDI JTAG driver pins are 16–19, at U7's **north-east** corner, where the resistors already sit (4–5 mm away). Moving them west would have put them at the *far* end of the FTDI line.
+  - With these edge rates every JTAG line is electrically short (< t_r / 6 ≈ 50 mm), so placement along the line hardly matters. It doesn't argue for the west side either.
+  - So R40–R42 / R99 stay where they are. The blocker is still the JTAG-side crossing (below).
+- **Gates:** DRC 0 errors, parity 0, viapad 0 / 0 / 0, **21 unconnected** (all Default).
