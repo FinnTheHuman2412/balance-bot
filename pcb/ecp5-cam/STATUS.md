@@ -28,7 +28,7 @@ Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records,
 - Gates: DRC 0 (7 warnings, silk), parity 0, ERC 2 old, viapad 0, **0 unconnected**. LPF unchanged.
 - 3D check: rendered top / bottom (review/3d_*.png): no collisions; X1, SW1/SW2, J1 have no model in KiCad's library (courtyards DRC-clean).
 - BOM / LCSC (snapshot 2026-12-05): 61 lines, 197 placements; 34 Basic, 8 Preferred, 19 unique Extended (setup fee each). All in stock at >= 2x the need for 5 boards; U5 ECP5 only 153: confirm live.
-- **Fab outputs exported** to `fab/ecp5-cam_revA/` (Gerbers L1-L6 + mask / paste / silk / edge, PTH / NPTH drill, JLC BOM + CPL, ORDER_NOTES.md, gerbers zip). **Not ordered.** To check at upload: JLC Gerber viewer layer by layer, CPL rotations in the placement preview, two-sided assembly (bottom = R33, R43 only) or hand-solder those two.
+- **Fab outputs exported** to `fab/ecp5-cam_revA/` (Gerbers L1-L6 + mask / paste / silk / edge, PTH / NPTH drill, JLC BOM + CPL, ORDER_NOTES.md, gerbers zip). **Not ordered.** Decided: two-sided assembly (R43 can't move to the top: nearest top spot 5.9 mm from U7 pin 6; R33 stays bottom), JLC fits J2-J6 through-hole. At upload: Gerber viewer layer by layer, rotation + pin-1 checklists in ORDER_NOTES.md.
 
 ## NEXT (your decisions, 2026-12-24, round 3) — do in this order
 1. Drop TP8 (INITN probe = R23 pad 2). Then apply `scripts/jtag6.py` (lifts INITN TP8 leg + TDO loop, draws the 4-lane L3 bundle).
