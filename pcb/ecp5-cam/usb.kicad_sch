@@ -13711,7 +13711,7 @@
     )
   )
     (symbol (lib_id "Connector_Generic:Conn_01x03") (at 360.68 320.04 0) (unit 1)
-    (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
     (uuid "bc5b2601-5bd4-410f-8b67-50e8a21a6733")
     (property "Reference" "JP1"
       (at 360.68 325.12 0)
@@ -13733,7 +13733,7 @@
     				)
     			)
     )
-    (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
+    (property "Footprint" "Jumper:SolderJumper-3_P1.3mm_Open_Pad1.0x1.5mm"
       (at 360.68 320.04 0)
       (hide yes)
       (show_name no)
@@ -13766,7 +13766,7 @@
     				)
     			)
     )
-    (property "LCSC" "C2937625" (at 360.68 320.04 0)
+    (property "LCSC" "" (at 360.68 320.04 0)
       (effects (font (size 1.27 1.27)) (hide yes))
     )
     (pin "1" (uuid "c5ad18db-97b3-487d-b0e0-96466719017e"))

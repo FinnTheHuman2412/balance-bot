@@ -95,3 +95,27 @@ for net, (vx, vy) in (('JTAG_TMS', (42.0, 35.4)), ('JTAG_TDI', (41.6, 36.2)), ('
 c, g, ty = COL['JTAG_TDO'], GAP['JTAG_TDO'], TURN['JTAG_TDO']   # TDO keeps its in-field route + diagonal
 K.run('L3', 'JTAG_TDO', [(45.55, 38.55), (c, ty), (g, ty), (g, END_Y)], w=0.2)
 K.save(dst)
+
+# --- 3. interior -> J2 (part 2). J2 keeps its pinout (3 TCK, 4 TDI, 5 TDO, 6 TMS: it must match the cable). -----
+# TCK: straight west at y 46.9 through the window between U7's left +1V8_FT / +3V3 decap vias, into J2.3.
+# TDI / TMS / TDO: west at y 47.3 / 47.7 / 48.1 (between the +1V8_FT 41.375,46.25 and +3V3 41.075,48.75 vias),
+# then a 45 deg diagonal SE of GND via (38.572, 48.165), below the decap column, to the south window (y >= 50.4).
+# Diagonals 0.6 apart in x + y (0.42 mm centre to centre), on the SE side of GND via (38.57, 48.17).
+# TMS crosses under TDO on L6 (via at 34.0, 50.85) to J2.6; TDI comes back up between two GND vias to J2.4.
+K2 = Kit(dst)
+K2.remove('JTAG_TDO', segs=[((44.7, 44.2), (44.7, 44.7)), ((44.7, 44.7), (41.25, 48.15)), ((41.25, 48.15), (39.4, 48.15)),
+                           ((39.4, 48.15), (36.25, 51.3)), ((36.25, 51.3), (33.95, 51.3)), ((33.95, 51.3), (33.5, 51.75))])
+K2.run('L3', 'JTAG_TCK', [(45.85, 44.6), (45.85, 46.9), (33.6, 46.9)], w=0.2)
+diag = lambda c, y: (round(c - y, 3), y)               # point on the 45 deg line x + y = c
+K2.run('L3', 'JTAG_TDI', [(46.25, 44.6), (46.25, 47.3), diag(87.5, 47.3), diag(87.5, 50.45), (35.5, 50.45),
+                          (35.5, 49.4), (33.6, 49.4)], w=0.2)
+K2.run('L3', 'JTAG_TMS', [(46.65, 44.6), (46.65, 47.7), diag(88.1, 47.7), diag(88.1, 50.85), (34.0, 50.85)], w=0.2)
+K2.via('JTAG_TMS', 34.0, 50.85, field=False)
+K2.run('L6', 'JTAG_TMS', [(34.0, 50.85), (34.0, 53.7), (33.4, 54.3)], w=0.2)
+K2.run('L3', 'JTAG_TDO', [(47.05, 44.6), (47.05, 48.1), diag(88.7, 48.1), diag(88.7, 51.45), (34.3, 51.45),
+                          (33.7, 52.05)], w=0.2)
+# JP1 (bottom SMD solder jumper at 29.95, 51.65, jp1_smd6.py): three short L6 stubs to existing through vias.
+K2.run('L6', 'TCK_OE_N', [(29.95, 51.65), (29.3, 51.65), (28.55, 50.9), (28.55, 50.85)], w=0.2)
+K2.run('L6', '+3V3', [(29.95, 50.35), (29.25, 50.35), (28.7, 49.803)], w=0.3)
+K2.run('L6', 'GND', [(29.95, 52.95), (30.5, 52.95), (31.193, 53.65)], w=0.3)
+K2.save(dst)

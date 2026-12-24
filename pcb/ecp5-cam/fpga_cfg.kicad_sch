@@ -8967,80 +8967,6 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 369.57 250.19 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "3065978d-97c9-44df-9aac-012a647512f3")
-		(property "Reference" "TP8"
-			(at 369.57 246.38 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TP_INITN"
-			(at 369.57 244.856 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 374.65 250.19 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 374.65 250.19 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "test point"
-			(at 369.57 250.19 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "6d737e34-da15-4101-a0f7-60341701b5c2")
-		)
-		(instances
-			(project "ecp5-cam"
-				(path "/20d62fd7-a1de-4050-a78b-45470f94f106/2edc5585-fde4-4a20-864e-68450da35f72"
-					(reference "TP8")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
 		(at 389.89 250.19 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -9343,16 +9269,6 @@
 		)
 		(uuid "8ff0f729-3dc1-4ad5-9ff6-34ff440116bd")
 	)
-	(global_label "INITN"
-		(at 369.57 252.73 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "01345824-a410-47eb-918d-f1d9c427c0c0")
-	)
 	(global_label "DONE"
 		(at 389.89 252.73 270)
 		(effects
@@ -9592,16 +9508,6 @@
 			(type default)
 		)
 		(uuid "924de1e5-1423-4645-aa8e-f7028bc0a0fe")
-	)
-	(wire
-		(pts
-			(xy 369.57 250.19) (xy 369.57 252.73)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f1471d1c-2f27-4fa4-b050-c5f2929d54da")
 	)
 	(wire
 		(pts
