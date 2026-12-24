@@ -2122,3 +2122,8 @@ Approved: (1) shift LINK TX / RX one lane west under U7 for a JTAG gap; (2) move
 - **R35 (TDI pull-up), R91 (0R DNP bypass): unrouted.** The ECP5's internal 75k pull-up holds TDI; R91 is DNP. Proposal: drop both from the schematic.
 - **+2V5A bottom caps: not added** (see STATUS): pads leave 0.035-0.065 mm for the only in-field link between the two balls; G11's spot overlaps C144.
 - **Dangling copper removed** (`stubs6.py`).
+
+#### Rev A release (2026-12-24, tag `rev-A`)
+- **Bottom silk name block** is your text: "ECP5 Readout Lab / rev A · 2026-12 / F. E. Gjøsteen · UiO" (`namesilk6.py`). Exception to pcb/CLAUDE.md, which asks for `balance-bot` on silk: the board is labelled as a standalone lab board. Cost: nothing electrical; the board's link to this repo is only through this README and the git tag.
+- **Assembly:** both sides (R33, R43 on the bottom; R43 can't move to the top: nearest spot 5.9 mm from U7 pin 6); JLC fits J2-J6 through-hole.
+- **Fab files:** `scripts/fab_export6.sh` → `fab/ecp5-cam_revA/`; settings and checklists in its `ORDER_NOTES.md`. Not ordered.
