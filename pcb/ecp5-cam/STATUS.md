@@ -19,8 +19,23 @@ Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records,
 (Run every script with the python that has pcbnew + shapely + matplotlib.)
 
 ## Current work (2026-12-24, your decisions after the review start)
-Order: 1. JTAG (top priority): fixed lanes TDO / TDI / TMS / TCK_GATE_IN with vias beside R40–R42, FT_RESET_N's L6 diagonal re-routed, then the J2 / U13 links. 2. J5: check (c), moving the header where bank 2 can reach; if no room, (a) long routes as a recorded exception (over solid GND, ≥ 0.5 mm from the edge, away from clocks). Not (b). 3. +2V5A: C59 / C60 links ≥ 0.3 mm, or caps closer. 4. A test point on the main +2V5 rail. 5. Silk pass. Then continue the pre-export review.
-Progress: quiz answer logged (f86502a).
+Your order: 1 JTAG, 2 J5 (c) else (a), 3 +2V5A, 4 +2V5 TP, 5 silk, then continue the review.
+
+| Step | State |
+|---|---|
+| Quiz | logged (f86502a) |
+| 1 JTAG | **time-boxed, board unchanged.** `scripts/jtag6.py` (committed, not applied) draws a DRC-clean 4-lane L3 bundle balls -> U7 interior; needs 3 decisions first (below) |
+| 2 J5 | (c) no room anywhere for the 15 x 16 mm Pmod courtyard. (a): TRIG (PMODB_10) routed, 112 mm, 14 vias (9ce5143, E-6L-7). PMODB_4 / 7 / 8: no route at any length |
+| 3 +2V5A | widened to 0.3 mm everywhere outside the BGA field (0ba915a). Inside the field 0.10 mm is forced by the 0.8 mm pitch; a bottom cap at the ball via needs via-in-pad (decision below) |
+| 4 TP on +2V5 | TP21, bottom, on U3's L6 +2V5 trunk (0ba915a); TP4 renamed TP_2V5A |
+| 5 silk | in progress |
+
+**JTAG decisions needed (findings, details in requirements.md):**
+- The ball fingers (TCK / TDI / TMS) end in a closed cell. Opening it means lifting INITN's 40 mm L3 / L6 leg to TP8 (NE corner). Move TP8 next to R23 (only a 1.0 mm pad fits, 3-4 mm L1 link) or drop it (probe R23.2).
+- JP1 (TCK_GATE jumper) is sealed on all layers: VBUS_F 0.8 mm loop (L1), EE_CLK / EE_DATA (L3), +5V pour (L6). Proposal: replace it by a 3-pad SMD solder jumper beside R93.
+- TDI has no window west through U7's left decap vias (x 36.4 column, 0.01 mm short); J2's pin order (TCK, TDI, TDO, TMS) also crosses the bundle order. Proposal: re-order J2's pins in the schematic (silk labels follow).
+- East half (R40-R42 / R99): the FIFO_D1-D3 jog vias at x 54 wall the R4x pocket on every layer. Needs those three FIFO branches redrawn.
+- Bring-up note: ball <-> J2 alone (external JTAG cable) is enough to program the board; the FTDI side can follow.
 
 ## Done (each committed with DRC + gates)
 | Commit | Step | Gates |
@@ -42,6 +57,8 @@ Progress: quiz answer logged (f86502a).
 | `251b736` | **South: JTAG cluster** local links round J2 / U13 / R91–R93 | DRC 0, parity 0, viapad 0; 23 |
 | `3e7698c` | **Your three approved changes:** U9 pin 5 (VBUS clamp) → 0.5 mm link to F1; LINK_CS_N routed (B-LINK-2 closed, 137 mm, E-6L-6); R43 at U7 pin 6 (bottom side). R40–R42 west move tried and not done (see below) | DRC 0, parity 0, viapad 0; 21 |
 | `5b6f925` | **PG_3V3:** U1 → R5, U1 → U2 EN (escape under the SOT-563) | DRC 0, parity 0, viapad 0; 19 |
+| `9ce5143` | **J5 TRIG** as a long route (E-6L-7) | DRC 0, parity 0, viapad 0; 14 |
+| `0ba915a` | **+2V5A** 0.3 mm outside the field; **TP21** on +2V5 | DRC 0, parity 0, viapad 0, ERC 2 old; 14 |
 | `b592543` | **Approved change 2:** U3 FB divider turned round (R8 / R9 / C10): FB node 2.5 mm, no vias; PROGRAMN via north of U3; **PG_3V3 → U3 EN closed** | DRC 0, parity 0, viapad 0; 18 |
 | `d26e53f`, `33be161` | **Approved change 3:** FT_PWRSAV_N closed (R50 to the net's east branch); **EE_CS closed** through a 1.1 mm notch in the +1V8_FT pour (no neck); R47 at U8 | DRC 0, parity 0, viapad 0; **15 unconnected, all Default** |
 
