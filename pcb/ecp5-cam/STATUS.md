@@ -150,6 +150,36 @@ Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records,
    - LED / button legend (which LED is which charlieplex pair).
 4. **Pre-export review + quiz:** started 2026-12-24 (see "Pre-export review" below). It can't pass while items 1–3 are open.
 
+## Pre-export review (started 2026-12-24; CLAUDE.md checklist)
+✅ pass · ❌ fail · ⏳ not yet done · — not applicable. Nothing is exported in any case.
+
+| Item | Result |
+|---|---|
+| ERC | ✅ 0 errors; the 2 known warnings are two 0.025 mm wire stubs (cosmetic) |
+| Decoupling per pin + bulk per rail | ✅ per the decoupling tables in requirements.md (unchanged since the SDRAM stage) |
+| Footprints / LCSC | ✅ every fitted part has an LCSC number; C4 / C7 / C10 are DNP by design; FID / H / TP aren't placed parts |
+| Schematic ↔ board sync | ✅ parity 0 |
+| House rules + net classes | ✅ loaded (6-layer section of CLAUDE.md) |
+| Zones refilled, DRC 0, **0 unrouted** | ❌ DRC 0 errors, but **15 unconnected** (JTAG 11, J5 4) |
+| Courtyards | ✅ DRC courtyard check 0 |
+| Outline / copper to edge | ✅ one closed rectangle; edge clearance enforced by DRC (0) |
+| GND planes L2 / L5 solid | ✅ no tracks on L2 / L4 / L5; each GND plane fills as one piece, no holes in its main outline |
+| Return vias at L1/L3 ↔ L6 changes | ⏳ the listed exceptions remain (4 clock, 5 FIFO, 5 slow south, PG by U1) |
+| Decaps ≤ 2 mm with GND via | ✅ per the SDRAM / supply_vias stages |
+| Power / clock width ≥ class | ❌ as a literal rule: 438 Power and 30 Clock segments are narrower. Breakdown: 137 are BGA-field fan-out (0.1 mm by the field rule), 152 are pad stubs ≤ 1.5 mm at fine-pitch pins, 149 others. The others are low-current branches (pull-ups, camera rails at mA, VCORE jogs at 0.3–0.4 mm), **except +2V5A**: its decaps C59 / C60 reach balls G11 / L7 over 0.1 mm runs, ≈ 7 mm of them outside the field. DC drop is negligible, but ≈ 1 nH/mm sits between each decap and its ball. To fix: widen it where the field rule allows, and add a per-net current table that waives the rest |
+| Motor / IMU zoning | — camera board, no motor or IMU |
+| Hot loops | ✅ buck loops reviewed at placement (requirements.md, power section) |
+| Thermal reliefs | ✅ zone defaults (spokes); no exposed thermal pads here |
+| Mounting holes vs `cad/` | ✅ per placement record |
+| Connectors at edges | ✅ |
+| Test points | ⚠️ all rails but **+2V5** (U3's output) have one (TP4 is +2V5A, after FB1); +1V8_FT and +3V3_CAM have none. Key signals covered except JTAG (on J2) |
+| Fiducials | ✅ FID1–3 |
+| Pin 1 / polarity | ⏳ silk pass |
+| 3D check | ⏳ |
+| Silkscreen: labels, board name / rev / date, no silk on pads, text ≥ 1.0 mm | ❌ text heights ✅ (none < 1.0 mm), but DRC shows 199 silk overlaps and 152 silk-over-copper: the silk pass hasn't been done |
+| Outputs (Gerbers, drill, BOM / CPL, viewer) | — not produced: never export without an explicit go |
+| Quiz | asked in the report of 2026-12-24; logged in `pcb/QUIZ_LOG.md` once answered |
+
 ## Scripts added or changed in this run (in `scripts/`)
 | Script | Purpose |
 |---|---|
