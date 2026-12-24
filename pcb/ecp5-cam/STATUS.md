@@ -264,3 +264,11 @@ Your order: 1 JTAG, 2 J5 (c) else (a), 3 +2V5A, 4 +2V5 TP, 5 silk, then continue
 | `prune6.py`, `jtag_west6.py` | Dangling-copper prune (T-junction and width aware); the R40–R42 west-move trial |
 | `rast.py` | Opt-in `PASSZ=` lets the router cross named pours (experiment, not used by any committed step) |
 | `u3fb6.py`, `pwrsav6.py`, `ee_cs6.py`, `r47_6.py`, `final6b.sh` | The four approved changes (run `final6b.sh` after `final6a.sh`) |
+
+## Pre-order review fixes (2026-12-24, tag `rev-A` moved here)
+- **Gateware: run `ft_clk` (FT2232H CLKOUT, 60 MHz, ball P11 = PR47C/LRC_GPLL0T_IN) through a PLL (EHXPLLL).** P11 is a dedicated PLL input, not a PCLK pin: used directly as a clock it reaches the clock tree through general routing (extra, variable delay). The PLL also lets you phase-shift the FIFO sampling clock to centre the 60 MHz data window.
+- **FT2232H EEPROM:** already matches FTDI's reference circuit, no change: U8 DI direct to EEDATA, DO → R45 2.2k → EEDATA, R46 10k DO → +3V3, R47/R48 10k on CS/CLK. (The review's "missing pull-up" was a reviewer error: it looked at EE_DATA, the pull-up is on EE_DO.) Bring-up: program the blank 93LC56B with FT_Prog, channel A = 245 FIFO, before sync-FIFO mode works.
+- **LPF:** `cam_sioc` / `cam_siod` now `OPENDRAIN=ON` (`gen_lpf.py`); R65/R66 2.2k pull up to +2V8 (U4), so the camera's SCCB pins never see 3.3 V.
+- **J3 silk:** arrow + "CAM" (module stands up past the top edge, lens out) and "3V3" / "PWDN" at the pin-1 / pin-18 ends (`j3silk6.py`). ⏳ Still confirm with a real module that its 3V3 pin reaches the "3V3" end when it stands up (D24 item 2); if not, it must hang down instead: the end labels win.
+- **ERC 0:** removed the empty cap slot in `fpga_cfg.kicad_sch` (two 2.54 mm wire stubs on +3V3 / GND labels, `erc_stubs6.py`).
+- Gates: DRC 0 errors, parity 0, 0 unconnected, ERC 0, viapad 0/0/0. Fab files re-exported (`fab_export6.sh`).

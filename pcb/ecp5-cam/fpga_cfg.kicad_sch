@@ -17295,26 +17295,6 @@
 		)
 		(uuid "7ded1cd4-83dc-471c-bb08-3677fd871284")
 	)
-	(global_label "+3V3"
-		(at 400.05 393.7 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "18a0ebec-c864-4caf-91ac-60a968613b66")
-	)
-	(global_label "GND"
-		(at 400.05 406.4 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "d8f2fb6d-5dee-4ed6-9e04-9bc447808a53")
-	)
 	(wire
 		(pts
 			(xy 299.72 370.84) (xy 299.72 368.3)
@@ -17494,26 +17474,6 @@
 			(type default)
 		)
 		(uuid "0c292d18-9d0c-4556-9d46-213dcabd2714")
-	)
-	(wire
-		(pts
-			(xy 400.05 396.24) (xy 400.05 393.7)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9d7cb53d-5789-4a5a-b65c-928c679d3574")
-	)
-	(wire
-		(pts
-			(xy 400.05 403.86) (xy 400.05 406.4)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a64b1c4b-df8a-4181-94b0-4229462703df")
 	)
 	(text "C140-C148: BACK-SIDE fallback decoupling under U5, NOT FITTED (D-SIDE condition 5). C149 dropped 2026-12-08: no via-safe spot.\nHand-solder only if the TP_1V1 power-virus ripple test fails (> +/-20 mV)."
 		(exclude_from_sim no)

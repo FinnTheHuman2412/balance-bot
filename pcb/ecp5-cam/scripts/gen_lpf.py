@@ -55,6 +55,8 @@ def attrs(n):
         return 'IO_TYPE=LVCMOS33 SLEWRATE=SLOW DRIVE=4 PULLMODE=DOWN'   # TCK gate: high = off; DOWN agrees with R93
     if n in ('CAM_XCLK_F',):
         return 'IO_TYPE=LVCMOS33 SLEWRATE=SLOW DRIVE=4'      # ~25 mm to U11, no series R at the ball (no top-side spot): slow edges instead
+    if n in ('CAM_SIOC', 'CAM_SIOD'):
+        return 'IO_TYPE=LVCMOS33 OPENDRAIN=ON PULLMODE=NONE'   # SCCB: the ball only pulls low; R65/R66 2.2k pull up to +2V8, so the camera never sees 3.3 V
     if n.startswith('CAM_') or n.startswith('FTDI_') or n == 'CLK_25M':
         return 'IO_TYPE=LVCMOS33 PULLMODE=NONE'              # inputs / externally pulled
     if n == 'BTN_USER':
