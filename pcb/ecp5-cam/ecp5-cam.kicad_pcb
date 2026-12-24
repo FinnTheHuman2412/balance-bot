@@ -1827,8 +1827,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R35"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "4e4dd0bb-c137-4fda-b6c7-731b4fd3dfa2")
 			(effects
 				(font
@@ -1977,7 +1978,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C114"
-			(at 0 -1.16 0)
+			(at -3 0 0)
 			(layer "F.SilkS")
 			(uuid "533e9e7b-25e4-466e-8209-f90a05cab9e1")
 			(effects
@@ -2127,8 +2128,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R12"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "2a906c0c-8ca8-48ed-93a4-f93507a1ab9d")
 			(effects
 				(font
@@ -2277,7 +2279,7 @@
 		(descr "Through hole straight pin header, 2x05, 2.54mm pitch, double rows")
 		(tags "Through hole pin header THT 2x05 2.54mm double row")
 		(property "Reference" "J6"
-			(at 1.27 -2.38 0)
+			(at 5 0 0)
 			(layer "F.SilkS")
 			(uuid "f9de8955-863e-40b6-9b08-aa0999314727")
 			(effects
@@ -2882,7 +2884,7 @@
 		(descr "SOT, 6 Pin (https://home.jeita.or.jp/tsc/std-pdf/ED-7500A.pdf#page=170, JEDEC MO-203, variant AB, https://www.jedec.org/document_search?search_api_views_fulltext=MO-203), generated with kicad-footprint-generator ipc_gullwing_generator.py")
 		(tags "SOT TO_SOT_SMD SC-88 SOT-363 SC-70-6 US6 UMT6 S-Mini6 TSSOP6")
 		(property "Reference" "U12"
-			(at 0 -1.95 90)
+			(at -3.71231 3.71231 0)
 			(layer "F.SilkS")
 			(uuid "addb42ca-b23e-47d8-aef9-2ea73acc0fd4")
 			(effects
@@ -3186,8 +3188,9 @@
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C76"
-			(at 0 -1.43 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "82cfee5d-07c9-4771-acea-c4f6dfa77003")
 			(effects
 				(font
@@ -3486,8 +3489,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C103"
-			(at 0 -1.16 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "82e0263e-ada0-4f34-98e7-8f5312b11109")
 			(effects
 				(font
@@ -3636,8 +3640,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R48"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "56dacdef-6af1-46ca-ad56-b8d493455dd4")
 			(effects
 				(font
@@ -3786,8 +3791,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R81"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "03e1a26f-886a-452f-8991-7c7daedc7ce7")
 			(effects
 				(font
@@ -3939,6 +3945,7 @@
 		(property "Reference" "FID1"
 			(at 0 -1.95 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "f0aa91d7-f011-4ed5-b406-e111148f0c17")
 			(effects
 				(font
@@ -5066,7 +5073,7 @@
 		(at 151.6 157.3 90)
 		(descr "SMD3225/4, Crystal, 3.2x2.5mm package, SMD, generated with kicad-footprint-generator make_crystal.py, http://www.txccrystal.com/images/pdf/7m-accuracy.pdf")
 		(property "Reference" "Y1"
-			(at 0 -2.45 90)
+			(at 2.540669 -1.05238 0)
 			(layer "F.SilkS")
 			(uuid "26ea335f-822d-42c8-a458-930708e42e1d")
 			(effects
@@ -5383,8 +5390,9 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C8"
-			(at 0 -1.68 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "02a0c853-1c52-424d-93d0-d62a21bde9a0")
 			(effects
 				(font
@@ -5533,8 +5541,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R87"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "1aa19d39-2cf5-4e98-b251-6939d73e1773")
 			(effects
 				(font
@@ -5683,7 +5692,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C72"
-			(at 0 -1.16 0)
+			(at 0 -1.75 0)
 			(layer "F.SilkS")
 			(uuid "6f4aa437-8774-4df3-be60-f9d29eef0c00")
 			(effects
@@ -5833,7 +5842,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C10"
-			(at 0 -1.16 270)
+			(at -0.861038 -2.078728 0)
 			(layer "F.SilkS")
 			(uuid "ccfc29df-8577-41aa-8d6f-ae457160aac3")
 			(effects
@@ -5971,8 +5980,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R71"
-			(at 0 -1.17 270)
+			(at -1.148051 -2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "476003b9-0559-4e1b-836d-8922d4e0b695")
 			(effects
 				(font
@@ -6121,7 +6131,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP4"
-			(at 0 -1.648 0)
+			(at 1.767766 1.767766 0)
 			(layer "F.SilkS")
 			(uuid "bc8b553b-0bbf-4457-b8d5-b20ee3fa656e")
 			(effects
@@ -6221,8 +6231,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R2"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "4a9e9d12-427c-4c3e-bd08-2d6508b5ca7a")
 			(effects
 				(font
@@ -6371,7 +6382,7 @@
 		(descr "Abracon ASE, Miniature Crystal Clock Oscillator, 3.2x2.5mm package, SMD, generated with kicad-footprint-generator make_crystal.py, http://www.abracon.com/Oscillators/ASEseries.pdf")
 		(tags "SMD SMT crystal oscillator")
 		(property "Reference" "X1"
-			(at 0 -2.45 0)
+			(at -3 0 0)
 			(layer "F.SilkS")
 			(uuid "734c70a0-276a-4fda-a331-dc44245e3ca2")
 			(effects
@@ -6549,8 +6560,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R40"
-			(at 0 -1.17 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "4586b020-927c-4146-9629-1e102349e363")
 			(effects
 				(font
@@ -6699,8 +6711,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R32"
-			(at 0 -1.17 180)
+			(at -2.771638 1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "49fb3661-875f-46ce-a351-3364189c3ed0")
 			(effects
 				(font
@@ -6849,8 +6862,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C42"
-			(at 0 -1.16 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "46e9d649-6463-4b6d-addb-98580c8dda25")
 			(effects
 				(font
@@ -6999,7 +7013,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R41"
-			(at 0 -1.17 0)
+			(at -2.121321 -2.121321 90)
 			(layer "F.SilkS")
 			(uuid "2e089d0d-1989-4074-8435-52bc334ce104")
 			(effects
@@ -7437,8 +7451,9 @@
 		(descr "LED SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "LED")
 		(property "Reference" "D9"
-			(at 0 -1.43 90)
+			(at 2.296101 5.543277 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "1089f91a-9823-4a1d-b168-9d8430b25a7f")
 			(effects
 				(font
@@ -7636,7 +7651,7 @@
 		(descr "LED SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "LED")
 		(property "Reference" "D7"
-			(at 0 -1.43 90)
+			(at -4.619397 1.913417 0)
 			(layer "F.SilkS")
 			(uuid "17e23de9-de46-44a6-8824-cbd5b7878819")
 			(effects
@@ -7835,8 +7850,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C96"
-			(at 0 -1.16 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "7727cfbc-35bd-4338-933b-f8ce2887e1d4")
 			(effects
 				(font
@@ -7985,7 +8001,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R37"
-			(at 0 -1.17 180)
+			(at 1.61679 0.669697 90)
 			(layer "F.SilkS")
 			(uuid "80297ad6-aca4-492a-8515-bd7be63cfa4f")
 			(effects
@@ -8135,7 +8151,7 @@
 		(descr "SOT, 6 Pin (JEDEC MO-178 Var AB https://www.jedec.org/document_search?search_api_views_fulltext=MO-178), generated with kicad-footprint-generator ipc_gullwing_generator.py")
 		(tags "SOT TO_SOT_SMD")
 		(property "Reference" "U9"
-			(at 0 -2.4 0)
+			(at 2.200429 5.312307 0)
 			(layer "F.SilkS")
 			(uuid "5c8c4804-e05d-48c0-9a75-6ce0a9abde7b")
 			(effects
@@ -8479,7 +8495,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C113"
-			(at 0 -1.16 90)
+			(at 0 -2.5 0)
 			(layer "F.SilkS")
 			(uuid "1292db6a-77fb-405d-9259-6d7d7e81aab4")
 			(effects
@@ -8629,8 +8645,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R82"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "5ff2120e-0de2-4343-ba1d-84a8dd58c4ff")
 			(effects
 				(font
@@ -9079,7 +9096,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R22"
-			(at 0 -1.17 180)
+			(at 2.5 0 0)
 			(layer "F.SilkS")
 			(uuid "7c3906b1-4ae3-4c37-b2a6-ecce9127e8f1")
 			(effects
@@ -9229,7 +9246,7 @@
 		(descr "D_SOD-123F")
 		(tags "D_SOD-123F")
 		(property "Reference" "D6"
-			(at -0.127 -1.905 90)
+			(at 3.926489 -1.626405 0)
 			(layer "F.SilkS")
 			(uuid "f2924564-77fe-411d-8f80-471c810af7e5")
 			(effects
@@ -9519,7 +9536,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C62"
-			(at 0 -1.16 90)
+			(at 3 0 0)
 			(layer "F.SilkS")
 			(uuid "3f67ce18-f89a-4e95-87ad-946beeff72ab")
 			(effects
@@ -9670,8 +9687,9 @@
 		(descr "Mounting Hole 3.2mm, M3, generated by kicad-footprint-generator mountinghole.py")
 		(tags "mountinghole M3")
 		(property "Reference" "H4"
-			(at 0 -4.15 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "fd625144-5418-4465-900d-978a6d64f116")
 			(effects
 				(font
@@ -9851,8 +9869,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C93"
-			(at 0 -1.16 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "abb4cf0d-6802-4582-ba26-5dc2a8b134f2")
 			(effects
 				(font
@@ -10001,7 +10020,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C130"
-			(at 0 -1.16 0)
+			(at 0 2.5 0)
 			(layer "F.SilkS")
 			(uuid "bc12ffd9-0b6d-4594-9dcb-6e54924c75b4")
 			(effects
@@ -10152,8 +10171,9 @@
 		(descr "Mounting Hole 3.2mm, M3, generated by kicad-footprint-generator mountinghole.py")
 		(tags "mountinghole M3")
 		(property "Reference" "H5"
-			(at 0 -4.15 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "c6bb42c4-ea96-4341-89eb-ad6785179890")
 			(effects
 				(font
@@ -10333,8 +10353,9 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C120"
-			(at 0 -1.68 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "ad58d85b-9f8a-4727-ac3a-286b9b0e247e")
 			(effects
 				(font
@@ -10484,7 +10505,7 @@
 		(descr "Pmod host connector: 2x06 2.54 mm right-angle female socket (8.5 mm), pad n = Pmod pin n per Digilent Pmod Interface Specification (doc 510-002) Fig. 2. Derived from KiCad PinSocket_2x06_P2.54mm_Horizontal with pads renumbered (stock pad 11 = Pmod 1, pad 1 = Pmod 6). Mating face toward -X. Pin 1 square.")
 		(tags "Through hole angled socket strip THT 2x06 2.54mm double row")
 		(property "Reference" "J5"
-			(at -5.65 -2.77 180)
+			(at -1.767766 -1.767766 0)
 			(layer "F.SilkS")
 			(uuid "741c7a54-73f6-4812-acac-7aadfa26659d")
 			(effects
@@ -11514,7 +11535,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C51"
-			(at 0 -1.16 0)
+			(at -0.478355 -1.15485 0)
 			(layer "F.SilkS")
 			(uuid "241a5098-242c-4d2c-bddb-0feabef8cfee")
 			(effects
@@ -11664,8 +11685,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C12"
-			(at 0 -1.16 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "9c7805e0-d937-40c1-8794-1051ef7b3cc8")
 			(effects
 				(font
@@ -11817,6 +11839,7 @@
 		(property "Reference" "FID2"
 			(at 0 -1.95 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "8c9df328-0f48-4d91-b83e-3228ea46c135")
 			(effects
 				(font
@@ -11914,7 +11937,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R56"
-			(at 0 -1.17 90)
+			(at 1.75 0 0)
 			(layer "F.SilkS")
 			(uuid "115ad9cf-06fb-457b-bc7c-e8c4920532e8")
 			(effects
@@ -12214,8 +12237,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R74"
-			(at 0 -1.17 270)
+			(at -1.148051 -2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "80a52f7f-82a6-4b49-95d2-37990f6d313e")
 			(effects
 				(font
@@ -12364,7 +12388,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R97"
-			(at 0 -1.17 90)
+			(at 1.590991 1.59099 90)
 			(layer "F.SilkS")
 			(uuid "6a1d2118-fad6-4144-a0f8-db2f6e11ee07")
 			(effects
@@ -12514,7 +12538,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP3"
-			(at 0 -1.648 0)
+			(at 2.5 0 0)
 			(layer "F.SilkS")
 			(uuid "6e66b73d-f6c9-4c9f-b9ed-0c05fe21f1ed")
 			(effects
@@ -12614,8 +12638,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R10"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "3acb925c-c656-4fa4-a40e-055be89778e3")
 			(effects
 				(font
@@ -12764,7 +12789,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R47"
-			(at 0 -1.17 0)
+			(at -2.5 0 0)
 			(layer "F.SilkS")
 			(uuid "7ca750c2-b355-4793-8c30-0801f7a252db")
 			(effects
@@ -12914,7 +12939,7 @@
 		(descr "Diode SMA (DO-214AC)")
 		(tags "Diode SMA (DO-214AC)")
 		(property "Reference" "D2"
-			(at 0 -2.5 90)
+			(at 4.157458 -1.722076 0)
 			(layer "F.SilkS")
 			(uuid "baffd382-2a52-435a-be97-640748eae465")
 			(effects
@@ -13194,7 +13219,7 @@
 		(descr "LED SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "LED")
 		(property "Reference" "D5"
-			(at 0 -1.43 90)
+			(at -4.619397 -1.913418 0)
 			(layer "F.SilkS")
 			(uuid "ef6b9d46-965f-4867-a1cd-0105a0ebca9b")
 			(effects
@@ -13393,8 +13418,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R80"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "eeeb46c7-b96d-4485-a162-8f69b7703e77")
 			(effects
 				(font
@@ -13543,8 +13569,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R5"
-			(at 0 -1.17 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "0dc4cd51-068c-4086-ac2d-e9b0d19d3b49")
 			(effects
 				(font
@@ -13693,8 +13720,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C91"
-			(at 0 -1.16 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "3a440b07-5331-4f2f-9dd5-f5330f3bee22")
 			(effects
 				(font
@@ -13843,7 +13871,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R53"
-			(at 0 -1.17 0)
+			(at -0.478355 1.154849 0)
 			(layer "F.SilkS")
 			(uuid "42df5f2b-936b-4d48-8056-6af784508e9a")
 			(effects
@@ -13993,8 +14021,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R78"
-			(at 0 -1.17 270)
+			(at -1.148051 -2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "fb05b55e-2416-4420-b016-8e72a8d8e8ac")
 			(effects
 				(font
@@ -14143,8 +14172,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C13"
-			(at 0 -1.16 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "51c58e50-de25-412b-86f2-52c87da04d9e")
 			(effects
 				(font
@@ -14440,8 +14470,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C101"
-			(at 0 -1.16 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "d3b9c571-2d9f-49cc-b6f1-73c7cc6ae37b")
 			(effects
 				(font
@@ -14740,8 +14771,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R100"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "8ecf221c-ad75-4b35-bbb4-5bf770e1cc7a")
 			(effects
 				(font
@@ -14890,7 +14922,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C50"
-			(at 0 -1.16 90)
+			(at 1.5 0 0)
 			(layer "F.SilkS")
 			(uuid "8f4e7b75-3e73-4d60-b4da-d0c4b94c22b8")
 			(effects
@@ -15040,7 +15072,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C115"
-			(at 0 -1.16 0)
+			(at 1.06066 -1.060661 0)
 			(layer "F.SilkS")
 			(uuid "24f229f5-717c-420f-b7d7-609fae8b7e4c")
 			(effects
@@ -15190,7 +15222,7 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C2"
-			(at 0 -1.68 0)
+			(at 0.669696 1.616789 0)
 			(layer "F.SilkS")
 			(uuid "3e57a046-7915-4758-b50b-4d1c912cbf9c")
 			(effects
@@ -15340,7 +15372,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP2"
-			(at 0 -1.648 0)
+			(at 0 1.75 0)
 			(layer "F.SilkS")
 			(uuid "d08f7869-906d-44d0-8214-5212dbca12fb")
 			(effects
@@ -15440,7 +15472,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R46"
-			(at 0 -1.17 90)
+			(at 1.05238 -2.540669 90)
 			(layer "F.SilkS")
 			(uuid "bdccb14f-9a4b-41f9-a8ea-cac1cce62d12")
 			(effects
@@ -15740,8 +15772,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R86"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "43907c7f-c014-4128-9b7a-c2bf0b7a54ff")
 			(effects
 				(font
@@ -15890,7 +15923,7 @@
 		(descr "SOT, 6 Pin (https://www.jedec.org/system/files/docs/MO-293B.pdf), generated with kicad-footprint-generator ipc_gullwing_generator.py")
 		(tags "SOT TO_SOT_SMD JEDEC-MO-293-UAAD Texas-DRL-6")
 		(property "Reference" "U1"
-			(at 0 -1.65 0)
+			(at -2.25 0 0)
 			(layer "F.SilkS")
 			(uuid "c3af8758-c0e4-486c-8987-166b9278fadd")
 			(effects
@@ -16194,7 +16227,7 @@
 		(descr "Inductor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "inductor")
 		(property "Reference" "FB5"
-			(at 0 -1.43 90)
+			(at 0 3.75 0)
 			(layer "F.SilkS")
 			(uuid "7c5c8f3e-dfe7-4dfa-9bfe-32a1e7a3d0bb")
 			(effects
@@ -16344,7 +16377,7 @@
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C117"
-			(at 0 -1.43 0)
+			(at -2.078729 -0.861038 90)
 			(layer "F.SilkS")
 			(uuid "7e56ec1d-bf89-4d93-aedf-1ba889ebea31")
 			(effects
@@ -16494,8 +16527,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R88"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "af01f894-6262-43dc-bc39-7603bf68b944")
 			(effects
 				(font
@@ -16644,7 +16678,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP5"
-			(at 0 -1.648 0)
+			(at 0 3 0)
 			(layer "F.SilkS")
 			(uuid "0f999e30-67c6-4120-a324-cfb9fda66299")
 			(effects
@@ -16744,8 +16778,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C63"
-			(at 0 -1.16 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "4d9dd46e-7ac7-4069-96f8-51de55e7e688")
 			(effects
 				(font
@@ -16894,8 +16929,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R8"
-			(at 0 -1.17 270)
+			(at -1.148051 -2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "e1b06ffa-dde8-4d35-ac9f-a15f6f542e3e")
 			(effects
 				(font
@@ -17044,7 +17080,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C64"
-			(at 0 -1.16 90)
+			(at 0.765367 1.847759 0)
 			(layer "F.SilkS")
 			(uuid "babbd250-9022-47b8-8e88-f847dc68d8d7")
 			(effects
@@ -17194,7 +17230,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP1"
-			(at 0 -1.648 0)
+			(at 0 1.75 0)
 			(layer "F.SilkS")
 			(uuid "66a512ab-88a4-4214-b525-42ca09bfe94c")
 			(effects
@@ -17294,8 +17330,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R34"
-			(at 0 -1.17 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "4d618e42-d8ca-4fbf-8b06-e3822031ed42")
 			(effects
 				(font
@@ -17444,7 +17481,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C71"
-			(at 0 -1.16 90)
+			(at -3 -0.000001 0)
 			(layer "F.SilkS")
 			(uuid "db195510-e717-4be5-8bec-e4996e637a4a")
 			(effects
@@ -17594,8 +17631,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R44"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "191268f8-b217-4614-9859-8c9d6060dca4")
 			(effects
 				(font
@@ -17744,8 +17782,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R36"
-			(at 0 -1.17 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "bf797c33-41d2-4f66-8876-e915caa17993")
 			(effects
 				(font
@@ -17894,7 +17933,7 @@
 		(descr "Inductor SMD 1008 (2520 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: https://ecsxtal.com/store/pdf/ECS-MPI2520-SMD-POWER-INDUCTOR.pdf), generated with kicad-footprint-generator")
 		(tags "inductor")
 		(property "Reference" "L3"
-			(at 0 -2.05 90)
+			(at 1.435063 3.464548 0)
 			(layer "F.SilkS")
 			(uuid "db3d9600-5a0f-44ed-8e49-0059f86b1c38")
 			(effects
@@ -18044,7 +18083,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C69"
-			(at 0 -1.16 0)
+			(at 1.59099 1.59099 90)
 			(layer "F.SilkS")
 			(uuid "ae679e2c-c6ed-4adc-ba00-f463445744a8")
 			(effects
@@ -18194,7 +18233,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R55"
-			(at 0 -1.17 0)
+			(at 0 1.25 0)
 			(layer "F.SilkS")
 			(uuid "3c0227e9-d53c-4302-aec2-6bdfe8e18103")
 			(effects
@@ -18344,8 +18383,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R7"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "c58bfa70-0151-4cfd-aa92-3c2b6c36a117")
 			(effects
 				(font
@@ -18494,8 +18534,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R33"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "e93f977c-67e4-4e4c-b64d-01f73180ef5a")
 			(effects
 				(font
@@ -18645,8 +18686,9 @@
 		(descr "Mounting Hole 3.2mm, M3, generated by kicad-footprint-generator mountinghole.py")
 		(tags "mountinghole M3")
 		(property "Reference" "H2"
-			(at 0 -4.15 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "09403c82-7cc1-48ff-919b-96dde5bdef5a")
 			(effects
 				(font
@@ -18826,8 +18868,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R66"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "549d908d-3d75-4501-b6a5-f60c046f06f8")
 			(effects
 				(font
@@ -18976,7 +19019,7 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C1"
-			(at 0 -1.68 0)
+			(at 0.669696 1.616789 0)
 			(layer "F.SilkS")
 			(uuid "fbcf8260-58f2-43d3-88cf-f9cc491ad992")
 			(effects
@@ -19126,7 +19169,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R63"
-			(at 0 -1.17 0)
+			(at 0 2.5 0)
 			(layer "F.SilkS")
 			(uuid "90e3831c-4c61-49d5-a632-9215e21f3de8")
 			(effects
@@ -19276,8 +19319,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C95"
-			(at 0 -1.16 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "fc73c329-320c-4735-962b-7b7fe8d4bcf6")
 			(effects
 				(font
@@ -19576,7 +19620,7 @@
 		(descr "SOT, 6 Pin (https://www.jedec.org/system/files/docs/MO-293B.pdf), generated with kicad-footprint-generator ipc_gullwing_generator.py")
 		(tags "SOT TO_SOT_SMD JEDEC-MO-293-UAAD Texas-DRL-6")
 		(property "Reference" "U3"
-			(at 0 -1.65 0)
+			(at -3.535534 3.535533 90)
 			(layer "F.SilkS")
 			(uuid "4febb0fa-4874-4290-a9e0-2187ae211674")
 			(effects
@@ -19880,8 +19924,9 @@
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C57"
-			(at 0 -1.43 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "588ae6a3-e27a-4b2e-a0e4-ffb7c9b8042a")
 			(effects
 				(font
@@ -20030,8 +20075,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R77"
-			(at 0 -1.17 270)
+			(at -1.148051 -2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "1597d0b5-6e93-48ba-93ac-2ea9d2749269")
 			(effects
 				(font
@@ -20447,8 +20493,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R95"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "5b3c1ea1-80a0-4dd3-bc48-68f88e38ed01")
 			(effects
 				(font
@@ -20597,8 +20644,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R27"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "1852d2da-fe31-422d-a6e9-a063ea405927")
 			(effects
 				(font
@@ -20747,7 +20795,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP7"
-			(at 0 -1.648 0)
+			(at 2.474873 2.474873 0)
 			(layer "F.SilkS")
 			(uuid "cca1cdbc-a4bd-4e2e-9730-e4f5646281c4")
 			(effects
@@ -20847,7 +20895,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C66"
-			(at 0 -1.16 90)
+			(at 0 -2.250001 0)
 			(layer "F.SilkS")
 			(uuid "8f0ef003-0f2a-4421-b4c6-9d4bb5db207f")
 			(effects
@@ -20997,8 +21045,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R83"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "0154472a-7df6-4898-a1c7-dd6daf159bbe")
 			(effects
 				(font
@@ -21297,8 +21346,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C41"
-			(at 0 -1.16 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "6ef24c7e-0412-415d-a58e-fd00e45059b9")
 			(effects
 				(font
@@ -21447,8 +21497,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R84"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "4db91560-870a-408d-88df-2ab9e6bb4880")
 			(effects
 				(font
@@ -21597,7 +21648,7 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C3"
-			(at 0 -1.68 90)
+			(at -0.956708 2.309698 0)
 			(layer "F.SilkS")
 			(uuid "3b28e38a-1e96-44be-a717-a0e272130e8f")
 			(effects
@@ -21747,7 +21798,7 @@
 		(descr "LED SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "LED")
 		(property "Reference" "D10"
-			(at 0 -1.43 270)
+			(at 0 -3.5 0)
 			(layer "F.SilkS")
 			(uuid "41277b21-fbd5-4ea3-acfb-450be3aad1e9")
 			(effects
@@ -21946,7 +21997,7 @@
 		(descr "Inductor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "inductor")
 		(property "Reference" "FB4"
-			(at 0 -1.43 180)
+			(at 5.312308 2.20043 0)
 			(layer "F.SilkS")
 			(uuid "dec264fe-c6e8-485d-bec6-de40afa72c84")
 			(effects
@@ -22096,7 +22147,7 @@
 		(descr "Diode SMA (DO-214AC)")
 		(tags "Diode SMA (DO-214AC)")
 		(property "Reference" "D1"
-			(at 0 -2.5 0)
+			(at -2.651651 -2.651651 0)
 			(layer "F.SilkS")
 			(uuid "52ec0531-1676-43a8-a4f8-0c1d48a6dc9e")
 			(effects
@@ -22376,8 +22427,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C110"
-			(at 0 -1.16 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "5bebb6ef-5187-4cf0-adff-27a67360b029")
 			(effects
 				(font
@@ -22526,7 +22578,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP14"
-			(at 0 -1.648 0)
+			(at 0 1.75 0)
 			(layer "F.SilkS")
 			(uuid "6f40e61c-f276-4afc-baf3-598e7ebeb180")
 			(effects
@@ -22626,8 +22678,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R76"
-			(at 0 -1.17 270)
+			(at -1.148051 -2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "e391fd7e-2010-4543-903b-cb7c1170863b")
 			(effects
 				(font
@@ -22776,8 +22829,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R30"
-			(at 0 -1.17 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "35b1b949-9a2b-46e5-8ad9-c581380961e4")
 			(effects
 				(font
@@ -22926,8 +22980,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C68"
-			(at 0 -1.16 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "6affdd10-7d5c-4f4e-802a-6aaad7f6811e")
 			(effects
 				(font
@@ -23077,8 +23132,9 @@
 		(descr "Mounting Hole 3.2mm, M3, generated by kicad-footprint-generator mountinghole.py")
 		(tags "mountinghole M3")
 		(property "Reference" "H1"
-			(at 0 -4.15 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "df5af33a-92e4-42ef-ae84-e2f0c74433be")
 			(effects
 				(font
@@ -23258,7 +23314,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C55"
-			(at 0 -1.16 90)
+			(at 1.5 0 0)
 			(layer "F.SilkS")
 			(uuid "fadb4a6d-3116-4929-8dbd-1ad9f76439c5")
 			(effects
@@ -23408,8 +23464,9 @@
 		(descr "D_SOD-123F")
 		(tags "D_SOD-123F")
 		(property "Reference" "D3"
-			(at -0.127 -1.905 90)
+			(at 2.296101 5.543277 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "173346c9-43c4-4ecf-8ca3-3f24d5d0adb6")
 			(effects
 				(font
@@ -23848,8 +23905,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R89"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "66e5dfe8-6b1f-47f6-9e0a-29d431e3f8f2")
 			(effects
 				(font
@@ -23998,7 +24056,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R25"
-			(at 0 -1.17 90)
+			(at 0 3 0)
 			(layer "F.SilkS")
 			(uuid "9f389480-17e1-45f4-a740-2e7c67eaf2bf")
 			(effects
@@ -24148,7 +24206,7 @@
 		(descr "SMD Tactile Switch, http://www.helloxkb.com/public/images/pdf/TS-1187A-X-X-X.pdf")
 		(tags "SPST Tactile Switch")
 		(property "Reference" "SW1"
-			(at 0 -3.75 90)
+			(at 0 0.5 0)
 			(layer "F.SilkS")
 			(uuid "6efc1878-4e3f-4eca-b631-6cb7469f4326")
 			(effects
@@ -24836,7 +24894,7 @@
 		(descr "LQFP, 64 Pin (https://www.analog.com/media/en/technical-documentation/data-sheets/ad7606_7606-6_7606-4.pdf), generated with kicad-footprint-generator ipc_gullwing_generator.py")
 		(tags "LQFP QFP")
 		(property "Reference" "U7"
-			(at 0 -7.4 180)
+			(at -0.5 0 0)
 			(layer "F.SilkS")
 			(uuid "5a0d936a-0ccb-402d-a062-425e5a2c1b58")
 			(effects
@@ -25744,7 +25802,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R60"
-			(at 0 -1.17 0)
+			(at -2.771639 1.14805 0)
 			(layer "F.SilkS")
 			(uuid "8a78710b-e079-455d-b7d9-47ad47afe3e9")
 			(effects
@@ -25894,7 +25952,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R65"
-			(at 0 -1.17 90)
+			(at -0.478354 -1.15485 90)
 			(layer "F.SilkS")
 			(uuid "f1da1f30-7100-4815-9228-14e80a198a36")
 			(effects
@@ -26044,7 +26102,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C121"
-			(at 0 -1.16 0)
+			(at 0 -2.75 0)
 			(layer "F.SilkS")
 			(uuid "02600ffc-3e5a-4047-9659-54ec6dee0a7f")
 			(effects
@@ -26194,8 +26252,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R79"
-			(at 0 -1.17 270)
+			(at -1.148051 -2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "26ab17c1-3ab2-4128-a1cf-0f25d6093d4c")
 			(effects
 				(font
@@ -26344,7 +26403,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R54"
-			(at 0 -1.17 0)
+			(at -2.5 0 0)
 			(layer "F.SilkS")
 			(uuid "0f64eb58-7680-4fe5-8fa0-2f4c033ade07")
 			(effects
@@ -26494,7 +26553,7 @@
 		(descr "SOT, 3 Pin (JEDEC TO-236 Var AB https://www.jedec.org/document_search?search_api_views_fulltext=TO-236), generated with kicad-footprint-generator ipc_gullwing_generator.py")
 		(tags "SOT TO_SOT_SMD")
 		(property "Reference" "Q1"
-			(at 0 -2.4 0)
+			(at 1.767766 1.767766 0)
 			(layer "F.SilkS")
 			(uuid "32b977d2-a257-47d2-b238-541e2240007f")
 			(effects
@@ -26864,8 +26923,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R70"
-			(at 0 -1.17 270)
+			(at -1.148051 -2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "c51e9025-ce08-4175-a81e-41fe6ec99f28")
 			(effects
 				(font
@@ -27014,7 +27074,7 @@
 		(descr "Through hole straight pin header, 1x03, 2.54mm pitch, single row")
 		(tags "Through hole pin header THT 1x03 2.54mm single row")
 		(property "Reference" "JP1"
-			(at 0 -2.38 0)
+			(at 5.543277 -2.296101 0)
 			(layer "F.SilkS")
 			(uuid "b811938f-47fe-4ef8-ab8c-df2d64ec0e0b")
 			(effects
@@ -27254,8 +27314,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C65"
-			(at 0 -1.16 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "d4912839-1567-476b-a7a6-7ff725be72da")
 			(effects
 				(font
@@ -27404,7 +27465,7 @@
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C75"
-			(at 0 -1.43 90)
+			(at 0.861038 2.078728 0)
 			(layer "F.SilkS")
 			(uuid "671cd577-329e-43fd-adf3-25a91a63d1fa")
 			(effects
@@ -27554,8 +27615,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R42"
-			(at 0 -1.17 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "d33309cd-6b18-4323-b657-ab2500c0df4a")
 			(effects
 				(font
@@ -27854,8 +27916,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R62"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "6884a2ac-c40c-402c-9851-71a5c2996d49")
 			(effects
 				(font
@@ -28004,8 +28067,9 @@
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C61"
-			(at 0 -1.43 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "97c23b95-74da-482f-af67-67ad383ef02a")
 			(effects
 				(font
@@ -28304,8 +28368,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C116"
-			(at 0 -1.16 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "cfdb3db1-4fec-476e-ae9a-cba312f27db6")
 			(effects
 				(font
@@ -28454,7 +28519,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C99"
-			(at 0 -1.16 0)
+			(at -1.060661 -1.060661 0)
 			(layer "F.SilkS")
 			(uuid "242032ff-4a92-46a8-a5c5-b54097bac8dd")
 			(effects
@@ -28604,8 +28669,9 @@
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C58"
-			(at 0 -1.43 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "667f69b3-e3aa-4863-85f1-25d1bbb0b436")
 			(effects
 				(font
@@ -28754,7 +28820,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP15"
-			(at 0 -1.648 0)
+			(at 0.956708 2.309698 0)
 			(layer "F.SilkS")
 			(uuid "7d24b482-de63-499f-8b56-27512309bd2f")
 			(effects
@@ -28854,7 +28920,7 @@
 		(descr "Inductor SMD 1008 (2520 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: https://ecsxtal.com/store/pdf/ECS-MPI2520-SMD-POWER-INDUCTOR.pdf), generated with kicad-footprint-generator")
 		(tags "inductor")
 		(property "Reference" "L2"
-			(at 0 -2.05 0)
+			(at 1.817746 4.388427 0)
 			(layer "F.SilkS")
 			(uuid "36e2d47c-c7c0-483e-bb80-7841ef12538e")
 			(effects
@@ -29004,7 +29070,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C122"
-			(at 0 -1.16 0)
+			(at -1.767767 1.767766 0)
 			(layer "F.SilkS")
 			(uuid "79e5aa1e-70ab-47e9-8a55-b300d6dda155")
 			(effects
@@ -29157,6 +29223,7 @@
 		(property "Reference" "FID3"
 			(at 0 -1.95 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "19495b4b-b2b3-479e-b964-e129b07a4218")
 			(effects
 				(font
@@ -29254,8 +29321,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R99"
-			(at 0 -1.17 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "72360dc4-2c84-4d7e-b519-4b2d0474faaf")
 			(effects
 				(font
@@ -29554,7 +29622,7 @@
 		(descr "SMD Tactile Switch, http://www.helloxkb.com/public/images/pdf/TS-1187A-X-X-X.pdf")
 		(tags "SPST Tactile Switch")
 		(property "Reference" "SW2"
-			(at 0 -3.75 90)
+			(at 0 0.5 0)
 			(layer "F.SilkS")
 			(uuid "827cfb9e-6a77-45e3-8849-8f65302ddf31")
 			(effects
@@ -30043,7 +30111,7 @@
 		(descr "Fuse SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "fuse")
 		(property "Reference" "F1"
-			(at 0 -1.83 90)
+			(at -3 0 0)
 			(layer "F.SilkS")
 			(uuid "5d680a7c-aa8d-44fe-9535-93d07cb289ed")
 			(effects
@@ -30193,7 +30261,7 @@
 		(descr "SOT, 6 Pin (https://www.jedec.org/system/files/docs/MO-293B.pdf), generated with kicad-footprint-generator ipc_gullwing_generator.py")
 		(tags "SOT TO_SOT_SMD JEDEC-MO-293-UAAD Texas-DRL-6")
 		(property "Reference" "U2"
-			(at 0 -1.65 0)
+			(at 0 4.25 0)
 			(layer "F.SilkS")
 			(uuid "b88b514b-7265-4ab9-8498-3b472ea9efe2")
 			(effects
@@ -30497,8 +30565,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R1"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "b09e64e8-1821-4476-9c9c-e8f2ea1b7d7e")
 			(effects
 				(font
@@ -30647,7 +30716,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C52"
-			(at 0 -1.16 0)
+			(at -0.478355 1.154849 0)
 			(layer "F.SilkS")
 			(uuid "27957722-eb65-4a49-a613-8fa92e2818e7")
 			(effects
@@ -33233,7 +33302,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP8"
-			(at 0 -1.648 0)
+			(at 6 0 0)
 			(layer "F.SilkS")
 			(uuid "51641949-8256-41f9-adb6-800c9d0718aa")
 			(effects
@@ -33333,8 +33402,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R24"
-			(at 0 -1.17 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "ca55e0c0-140e-4687-8fb4-12c548b61ccd")
 			(effects
 				(font
@@ -33483,8 +33553,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C105"
-			(at 0 -1.16 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "b44bf62d-7db1-47f8-95ca-34f85edf2402")
 			(effects
 				(font
@@ -34023,8 +34094,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C102"
-			(at 0 -1.16 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "75f21c9a-d55e-4812-ab68-31a4f26e151a")
 			(effects
 				(font
@@ -34173,7 +34245,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R28"
-			(at 0 -1.17 90)
+			(at 1.237437 1.237436 90)
 			(layer "F.SilkS")
 			(uuid "707dbc0a-9414-4410-8aab-e99aac75051f")
 			(effects
@@ -34323,7 +34395,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C67"
-			(at 0 -1.16 0)
+			(at -2.5 0 0)
 			(layer "F.SilkS")
 			(uuid "2aa9a783-1772-464f-93c6-6ed924020107")
 			(effects
@@ -34473,7 +34545,7 @@
 		(descr "Inductor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "inductor")
 		(property "Reference" "FB2"
-			(at 0 -1.43 0)
+			(at 2.771638 -1.148051 0)
 			(layer "F.SilkS")
 			(uuid "ac5b135e-b3ea-4e72-bfbd-586af645b99e")
 			(effects
@@ -34623,8 +34695,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R98"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "7b7b6b40-8ddb-4c3d-b9d7-0e107bcbffb0")
 			(effects
 				(font
@@ -34773,7 +34846,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C123"
-			(at 0 -1.16 90)
+			(at 3 0 0)
 			(layer "F.SilkS")
 			(uuid "f2625fc9-b0ee-4aa9-ab78-a3b36ae8029b")
 			(effects
@@ -34923,7 +34996,7 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C9"
-			(at 0 -1.68 90)
+			(at 0 1.75 90)
 			(layer "F.SilkS")
 			(uuid "f72d9d7b-4ffc-4078-ac2c-ba537b846836")
 			(effects
@@ -35073,8 +35146,9 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C6"
-			(at 0 -1.68 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "d4589e1a-70d8-48aa-908e-affa0bea4bdc")
 			(effects
 				(font
@@ -35223,8 +35297,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C104"
-			(at 0 -1.16 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "347c030f-e973-4d43-a797-bded7449a8cb")
 			(effects
 				(font
@@ -35373,8 +35448,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R85"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "f8f4fb42-7d01-4f3b-94ec-7ae288359b26")
 			(effects
 				(font
@@ -35523,8 +35599,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R29"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "53621d86-d342-4ba0-bf13-bec8e5837ba1")
 			(effects
 				(font
@@ -35673,8 +35750,9 @@
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C80"
-			(at 0 -1.43 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "51c81df2-6c0e-4613-8a57-6db609c02305")
 			(effects
 				(font
@@ -35823,7 +35901,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C53"
-			(at 0 -1.16 90)
+			(at 1.500001 0 0)
 			(layer "F.SilkS")
 			(uuid "cb7306d0-dc98-4758-860d-584f5e2da471")
 			(effects
@@ -36073,8 +36151,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C94"
-			(at 0 -1.16 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "85075844-aa6f-49fc-b7a6-4b44ceb612e8")
 			(effects
 				(font
@@ -36223,8 +36302,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R92"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "fbd5899b-87e4-4762-abd1-c8d591a530ed")
 			(effects
 				(font
@@ -36373,8 +36453,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R64"
-			(at 0 -1.17 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "a8247e3f-d0b2-43c8-92eb-7b44ab4ed159")
 			(effects
 				(font
@@ -36523,7 +36604,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C59"
-			(at 0 -1.16 0)
+			(at 0.478354 1.154849 0)
 			(layer "F.SilkS")
 			(uuid "c2e796a0-3eb5-49d2-b4f6-f23f28f5cd16")
 			(effects
@@ -36673,7 +36754,7 @@
 		(descr "SOT, 6 Pin (JEDEC MO-178 Var AB https://www.jedec.org/document_search?search_api_views_fulltext=MO-178), generated with kicad-footprint-generator ipc_gullwing_generator.py")
 		(tags "SOT TO_SOT_SMD")
 		(property "Reference" "U8"
-			(at 0 -2.4 90)
+			(at 0 -2.75 0)
 			(layer "F.SilkS")
 			(uuid "170157f8-88bd-4e9e-bad7-9d59aa67696c")
 			(effects
@@ -37167,8 +37248,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R6"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "1bd0926e-080e-42d9-9295-ba4b5cdcf186")
 			(effects
 				(font
@@ -37317,7 +37399,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R75"
-			(at 0 -1.17 270)
+			(at 1.767766 -1.767766 0)
 			(layer "F.SilkS")
 			(uuid "806d7eeb-c5c7-4b49-97ce-fd8f5930fda7")
 			(effects
@@ -37467,8 +37549,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C150"
-			(at 0 -1.16 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "337e0778-7cdb-417e-b5df-cbefc4130eb2")
 			(effects
 				(font
@@ -37617,8 +37700,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R49"
-			(at 0 -1.17 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "205c8f5e-5272-4b94-bfb9-06146db7c8bc")
 			(effects
 				(font
@@ -37767,7 +37851,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C90"
-			(at 0 -1.16 90)
+			(at -1.14805 2.771638 0)
 			(layer "F.SilkS")
 			(uuid "87d0759e-9426-46f5-b102-7e8cba113daf")
 			(effects
@@ -37917,7 +38001,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C92"
-			(at 0 -1.16 0)
+			(at -2.5 0 0)
 			(layer "F.SilkS")
 			(uuid "176abebc-84a6-4df9-9428-fe986aedbadc")
 			(effects
@@ -38067,7 +38151,7 @@
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C81"
-			(at 0 -1.43 0)
+			(at -0.765367 -1.84776 0)
 			(layer "F.SilkS")
 			(uuid "1c01515b-f889-4193-8dee-676801548052")
 			(effects
@@ -38217,7 +38301,7 @@
 		(descr "SOT, 3 Pin (JEDEC TO-236 Var AB https://www.jedec.org/document_search?search_api_views_fulltext=TO-236), generated with kicad-footprint-generator ipc_gullwing_generator.py")
 		(tags "SOT TO_SOT_SMD")
 		(property "Reference" "U4"
-			(at 0 -2.4 0)
+			(at 2.75 0 0)
 			(layer "F.SilkS")
 			(uuid "c30b6793-c5ba-40a1-b424-ab050ce32fcd")
 			(effects
@@ -38587,8 +38671,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R11"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "3cddae2a-7e85-4168-b041-bbbc7ec48df3")
 			(effects
 				(font
@@ -38737,7 +38822,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R45"
-			(at 0 -1.17 90)
+			(at 1.05238 -2.540669 90)
 			(layer "F.SilkS")
 			(uuid "b3946baa-17f9-440f-9fe3-775a4156b634")
 			(effects
@@ -38887,8 +38972,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R93"
-			(at 0 -1.17 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "0a2fc0e7-d854-42d2-8023-e47c0f19c31e")
 			(effects
 				(font
@@ -39037,8 +39123,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R96"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "19584442-7f8a-4961-9bdc-402a53128726")
 			(effects
 				(font
@@ -39187,8 +39274,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R73"
-			(at 0 -1.17 270)
+			(at -1.148051 -2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "dc4a5ce9-ae5b-4db7-a70a-a09af12019ae")
 			(effects
 				(font
@@ -39337,7 +39425,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R26"
-			(at 0 -1.17 180)
+			(at 1.148051 -2.771638 0)
 			(layer "F.SilkS")
 			(uuid "f42757f2-d5d7-4c73-b6b1-b4d12c0f74d3")
 			(effects
@@ -39487,8 +39575,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R91"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "f1d2d6e3-8a71-4455-99b5-56e712860c73")
 			(effects
 				(font
@@ -39637,8 +39726,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C54"
-			(at 0 -1.16 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "09ee2994-e305-47c5-b92f-57df4a94e97c")
 			(effects
 				(font
@@ -39787,7 +39877,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R4"
-			(at 0 -1.17 90)
+			(at 0.765367 1.847759 0)
 			(layer "F.SilkS")
 			(uuid "13ce26bf-31c6-41d1-ae53-c994f3690df4")
 			(effects
@@ -39937,8 +40027,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C106"
-			(at 0 -1.16 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "f0781658-1a8e-4d50-97f4-ce25ba7f1ca8")
 			(effects
 				(font
@@ -40087,7 +40178,7 @@
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C79"
-			(at 0 -1.43 0)
+			(at 0 -1.25 0)
 			(layer "F.SilkS")
 			(uuid "46bc15da-aea3-4d55-a406-c5cf09c97844")
 			(effects
@@ -40237,7 +40328,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R23"
-			(at 0 -1.17 0)
+			(at 0 2 90)
 			(layer "F.SilkS")
 			(uuid "522ce272-e5ad-47e5-a55f-5036f0e67a34")
 			(effects
@@ -40525,8 +40616,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C97"
-			(at 0 -1.16 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "e6b5ee6d-73f3-4836-808b-ce47411109b5")
 			(effects
 				(font
@@ -40675,8 +40767,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C131"
-			(at 0 -1.16 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "9bf16537-8eb7-4b74-9a15-0fe96277bca9")
 			(effects
 				(font
@@ -40825,7 +40918,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C60"
-			(at 0 -1.16 90)
+			(at 0 2 0)
 			(layer "F.SilkS")
 			(uuid "a51ec589-47e5-48b4-a952-aa16fb3cb49a")
 			(effects
@@ -40975,8 +41068,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R9"
-			(at 0 -1.17 90)
+			(at 1.148051 2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "37219e0e-b859-4bf3-b666-3e00382cf1f1")
 			(effects
 				(font
@@ -41125,7 +41219,7 @@
 		(descr "Inductor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "inductor")
 		(property "Reference" "FB3"
-			(at 0 -1.43 0)
+			(at -2.75 0 0)
 			(layer "F.SilkS")
 			(uuid "ce6a97d5-4fe4-42dc-83fb-620792c5967c")
 			(effects
@@ -41275,7 +41369,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C100"
-			(at 0 -1.16 90)
+			(at 0 -2.5 0)
 			(layer "F.SilkS")
 			(uuid "ae9014c4-0f92-4e64-9472-bba3d3344cc2")
 			(effects
@@ -41425,7 +41519,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP12"
-			(at 0 -1.648 0)
+			(at -0.669697 -1.61679 0)
 			(layer "F.SilkS")
 			(uuid "5ec06a42-3e81-4b03-9341-a479a70fd7ec")
 			(effects
@@ -41525,8 +41619,9 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R72"
-			(at 0 -1.17 270)
+			(at -1.148051 -2.771638 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "d168b21d-928b-4a8d-9d8c-7b7e770ca3c4")
 			(effects
 				(font
@@ -41825,7 +41920,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R3"
-			(at 0 -1.17 90)
+			(at -1.14805 -2.771639 0)
 			(layer "F.SilkS")
 			(uuid "5833e097-09b0-4190-a9d4-7d95229ad351")
 			(effects
@@ -41976,7 +42071,7 @@
 		(descr "Through hole angled socket strip, 2x09, 2.54mm pitch, 8.51mm socket length, double cols (from Kicad 4.0.7), script generated")
 		(tags "Through hole angled socket strip THT 2x09 2.54mm double row")
 		(property "Reference" "J3"
-			(at -5.65 -2.77 270)
+			(at 1.847759 -0.765366 0)
 			(layer "F.SilkS")
 			(uuid "b71309bb-b37c-4afb-a17b-94b7e66169cb")
 			(effects
@@ -43300,7 +43395,7 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C5"
-			(at 0 -1.68 0)
+			(at 0 3 0)
 			(layer "F.SilkS")
 			(uuid "c38af4ff-3d25-437a-831e-e181a6cd4b67")
 			(effects
@@ -43450,7 +43545,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R61"
-			(at 0 -1.17 0)
+			(at -1.05238 2.540668 0)
 			(layer "F.SilkS")
 			(uuid "93cef4b1-aa1b-402b-a83b-ca59b642abba")
 			(effects
@@ -43600,7 +43695,7 @@
 		(descr "Inductor SMD 1008 (2520 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: https://ecsxtal.com/store/pdf/ECS-MPI2520-SMD-POWER-INDUCTOR.pdf), generated with kicad-footprint-generator")
 		(tags "inductor")
 		(property "Reference" "L1"
-			(at 0 -2.05 0)
+			(at -0.765367 -1.84776 0)
 			(layer "F.SilkS")
 			(uuid "1fa722a5-5271-47d6-b173-6569a249e135")
 			(effects
@@ -43750,7 +43845,7 @@
 		(descr "SOT, 5 Pin (JEDEC MO-178 Var AA https://www.jedec.org/document_search?search_api_views_fulltext=MO-178), generated with kicad-footprint-generator ipc_gullwing_generator.py")
 		(tags "SOT TO_SOT_SMD")
 		(property "Reference" "U13"
-			(at 0 -2.4 90)
+			(at 2.540669 -1.05238 0)
 			(layer "F.SilkS")
 			(uuid "89eef672-113a-4be5-8607-169565e8d13a")
 			(effects
@@ -44136,7 +44231,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R94"
-			(at 0 -1.17 180)
+			(at -1.414213 1.414214 0)
 			(layer "F.SilkS")
 			(uuid "7cb67b91-dde6-4b7e-9e35-bdf582ffc74f")
 			(effects
@@ -44286,7 +44381,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP20"
-			(at 0 -1.648 0)
+			(at -3.464549 -1.435063 90)
 			(layer "F.SilkS")
 			(uuid "f2b52df0-89a3-4ab0-9380-0b0289aa365c")
 			(effects
@@ -44386,7 +44481,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP16"
-			(at 0 -1.648 0)
+			(at 0.669696 -1.61679 0)
 			(layer "F.SilkS")
 			(uuid "c486624b-daa6-4afb-a670-6825f56c0107")
 			(effects
@@ -44486,8 +44581,9 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C98"
-			(at 0 -1.16 0)
+			(at 2.771638 -1.148051 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "ab2043f1-796c-42b8-80ba-55da3f902e6c")
 			(effects
 				(font
@@ -44736,7 +44832,7 @@
 		(descr "LED SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "LED")
 		(property "Reference" "D8"
-			(at 0 -1.43 270)
+			(at 2.540668 1.05238 90)
 			(layer "F.SilkS")
 			(uuid "adac4909-4db6-4065-b816-52fa45d1f81d")
 			(effects
@@ -45091,7 +45187,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C147"
-			(at 0 1.16 180)
+			(at -0.478355 -1.15485 0)
 			(layer "B.SilkS")
 			(uuid "bfb96379-6bc8-4519-9f65-993bbb189f6c")
 			(effects
@@ -45247,7 +45343,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C148"
-			(at 0 1.16 270)
+			(at -1.75 0 0)
 			(layer "B.SilkS")
 			(uuid "84b8fd5a-a213-4a55-b835-6f8e2e074395")
 			(effects
@@ -45403,7 +45499,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C140"
-			(at 0 1.16 180)
+			(at 0 1.25 0)
 			(layer "B.SilkS")
 			(uuid "474a8841-72ca-421a-b646-637e093b361d")
 			(effects
@@ -45559,7 +45655,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C141"
-			(at 0 1.16 270)
+			(at 1.5 0 0)
 			(layer "B.SilkS")
 			(uuid "2a91d131-3ca3-41da-87f4-aaf870f838ac")
 			(effects
@@ -45715,7 +45811,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C143"
-			(at 0 1.16 270)
+			(at 1.5 0 0)
 			(layer "B.SilkS")
 			(uuid "2bf05c17-afc6-4d69-b88c-309e7c09b1d3")
 			(effects
@@ -45871,7 +45967,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP11"
-			(at 0 1.648 180)
+			(at 0 1.75 0)
 			(layer "B.SilkS")
 			(uuid "b33885e3-c343-4f68-b6e8-df0911fb7f89")
 			(effects
@@ -45976,7 +46072,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C144"
-			(at 0 1.16 270)
+			(at 1.61679 0.669696 0)
 			(layer "B.SilkS")
 			(uuid "ceb0b3b1-1e35-4067-8b16-32f2b36f68c2")
 			(effects
@@ -46132,7 +46228,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C146"
-			(at 0 1.16 270)
+			(at -1.847759 -0.765367 0)
 			(layer "B.SilkS")
 			(uuid "6c17d333-bf12-4673-a99c-adf5682de571")
 			(effects
@@ -46288,7 +46384,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C145"
-			(at 0 1.16 270)
+			(at 1.84776 0.765366 0)
 			(layer "B.SilkS")
 			(uuid "eeee7974-6d10-42eb-86ea-5232cf999137")
 			(effects
@@ -46444,7 +46540,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP17"
-			(at 0 1.648 180)
+			(at 0 1.75 0)
 			(layer "B.SilkS")
 			(uuid "29cb1743-0434-41f7-864b-43a89cf8ec74")
 			(effects
@@ -46549,7 +46645,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP10"
-			(at 0 1.648 180)
+			(at 0 1.75 0)
 			(layer "B.SilkS")
 			(uuid "596f1750-9fa1-469f-8ed5-cd17dcb7565e")
 			(effects
@@ -46654,7 +46750,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C142"
-			(at 0 1.16 270)
+			(at -1.75 0 0)
 			(layer "B.SilkS")
 			(uuid "40fe3d05-fa95-4019-be2c-a562354ad483")
 			(effects
@@ -46962,6 +47058,42 @@
 				(size 1 1)
 				(thickness 0.15)
 			)
+		)
+	)
+	(gr_text "balance-bot"
+		(at 123.5 101.5 0)
+		(layer "B.SilkS")
+		(uuid "e542a91b-94d2-41c1-876f-ae64f9148190")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify right mirror)
+		)
+	)
+	(gr_text "ecp5-cam rev A"
+		(at 123.5 103 0)
+		(layer "B.SilkS")
+		(uuid "86d88e3a-be62-4937-965f-09efd7bd753f")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify right mirror)
+		)
+	)
+	(gr_text "2026-12"
+		(at 123.5 104.5 0)
+		(layer "B.SilkS")
+		(uuid "f31eadd7-f820-4876-a975-fcd1188cd24a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify right mirror)
 		)
 	)
 	(segment
