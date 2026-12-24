@@ -25,8 +25,12 @@ Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records,
 - 8631241: TCK_OE_N <-> R92 (R92 rotated 180 deg, L1 to R93.1) -> the FPGA can close the TCK gate.
 - 39feb1b: J5 4 / 7 / 8 NC (schematic no-connects, LPF, board nets, legend).
 - Gates now: DRC 0, parity 0, ERC 2 old, viapad 0, **7 unconnected, all JTAG**: R33 TCK pull-down, R35 TDI pull, TCK_GATE_IN U13 <-> R91 (DNP bypass), and the FTDI side (R40 TCK_GATE_IN, R41 TDI, R42 TMS, R99 TDO). Router 0 for all west ones.
-- NEXT: FTDI side (step 4, 1 h box), then R33 / R35 / R91 by hand, then +2V5A bottom caps (step 5), stubs (step 7), review (step 8).
-- JP1 default left OPEN (= AUTO); a bridged 1-2 default would disable FIFO-mode TAP protection (flag to user).
+- f49535e: JP1 default BRIDGED 1-2 (Bridged12 footprint, schematic symbol mirrored: pin 1 +3V3, 2 TCK_OE_N, 3 GND) = TCK gate CLOSED by default. Reason: FTDI side unrouted -> U13's input floats; an open gate would put that noise on TCK. Matches your "normally closed".
+- Step 4 FTDI side: **failed, J2-only kept.** L3 east of the JTAG lanes is cut by LINK TX/RX (continuous L3 at x 48.9 / 49.3); L1 is U7's top pin row + BGA fingers (no via spot west of LINK); L6 has one marginal path (y 44.1 between FT_DECAP vias, 0.2 mm) that then hits U7's right pin row; the x 54 FIFO via column passes one L3 lane (y 42.3). 4 nets x ~2 extra vias each through 0.0-0.2 mm gaps.
+- R33 (TCK pull-down): bottom spot (31.9, 44.08) beside J2.2 found, but FIFO_WR_N's L6 run at y 45.6 cuts it from J2.3; nothing free south of it. Blocked script kept in scratch (r33_6_blocked.py). R35 (TDI 4.7k pull-up): only east spots, behind EE_CS's L6 diagonal; the ECP5's internal 75k pull-up covers TDI meanwhile. R91 (0R DNP bypass): U13.2 link unrouted, harmless while DNP.
+- 8627b13: dangling copper removed (stubs6.py); FIFO_D4's 0.5 mm "tail" was a joint, trimmed instead.
+- Gates: DRC 0 (6 silk warnings), parity 0, ERC 2 old, viapad 0, **7 unconnected**: R33, R35, R91, R40 / R41 / R42 / R99.
+- NEXT: +2V5A bottom caps (step 5), then finish the review (step 8). Decisions for you: R33 (needs FIFO_WR_N's L6 run moved, or TCK pull-down placed on top near U13.4), R35 / R91 (drop from the schematic?), FTDI side (move LINK TX/RX off L3 under U7 = committed LINK routing).
 - Tooling: pvenv pcbnew breaks after FootprintLoad unless it runs BEFORE LoadBoard; also after b.Remove(footprint) then iterating. scratchpad/csv.py renamed (shadowed stdlib).
 
 2. JP1 -> 3-pad SMD solder jumper, normally closed: pads 1-2 (GND, TCK_OE_N) bridged by a thin cuttable trace; place beside R93. Schematic + footprint + LCSC (none needed, no part).
