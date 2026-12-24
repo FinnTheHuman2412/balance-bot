@@ -28,7 +28,7 @@ Your order: 1 JTAG, 2 J5 (c) else (a), 3 +2V5A, 4 +2V5 TP, 5 silk, then continue
 | 2 J5 | (c) no room anywhere for the 15 x 16 mm Pmod courtyard. (a): TRIG (PMODB_10) routed, 112 mm, 14 vias (9ce5143, E-6L-7). PMODB_4 / 7 / 8: no route at any length |
 | 3 +2V5A | widened to 0.3 mm everywhere outside the BGA field (0ba915a). Inside the field 0.10 mm is forced by the 0.8 mm pitch; a bottom cap at the ball via needs via-in-pad (decision below) |
 | 4 TP on +2V5 | TP21, bottom, on U3's L6 +2V5 trunk (0ba915a); TP4 renamed TP_2V5A |
-| 5 silk | in progress |
+| 5 silk | done (b9522af): 115 refs moved off pads / each other, 34 kept, 93 hidden (passives in the 0402 fields round U5 / U7 / U10, plus H1-H5 and D3 / D9), FID refs hidden, name block `balance-bot / ecp5-cam rev A / 2026-12` on bottom silk. Silk DRC warnings 364 -> 6 (4 overlapping library outlines, 2 generic clip notes). Check the moved labels by eye in KiCad: the furthest moves are up to 6 mm (key parts) |
 
 **JTAG decisions needed (findings, details in requirements.md):**
 - The ball fingers (TCK / TDI / TMS) end in a closed cell. Opening it means lifting INITN's 40 mm L3 / L6 leg to TP8 (NE corner). Move TP8 next to R23 (only a 1.0 mm pad fits, 3-4 mm L1 link) or drop it (probe R23.2).
@@ -59,6 +59,7 @@ Your order: 1 JTAG, 2 J5 (c) else (a), 3 +2V5A, 4 +2V5 TP, 5 silk, then continue
 | `5b6f925` | **PG_3V3:** U1 → R5, U1 → U2 EN (escape under the SOT-563) | DRC 0, parity 0, viapad 0; 19 |
 | `9ce5143` | **J5 TRIG** as a long route (E-6L-7) | DRC 0, parity 0, viapad 0; 14 |
 | `0ba915a` | **+2V5A** 0.3 mm outside the field; **TP21** on +2V5 | DRC 0, parity 0, viapad 0, ERC 2 old; 14 |
+| `b9522af` | **Silk pass** (`silk6.py`) | DRC 0, parity 0, viapad 0, warnings 15; 14 |
 | `b592543` | **Approved change 2:** U3 FB divider turned round (R8 / R9 / C10): FB node 2.5 mm, no vias; PROGRAMN via north of U3; **PG_3V3 → U3 EN closed** | DRC 0, parity 0, viapad 0; 18 |
 | `d26e53f`, `33be161` | **Approved change 3:** FT_PWRSAV_N closed (R50 to the net's east branch); **EE_CS closed** through a 1.1 mm notch in the +1V8_FT pour (no neck); R47 at U8 | DRC 0, parity 0, viapad 0; **15 unconnected, all Default** |
 
@@ -181,23 +182,23 @@ Your order: 1 JTAG, 2 J5 (c) else (a), 3 +2V5A, 4 +2V5 TP, 5 silk, then continue
 | Footprints / LCSC | ✅ every fitted part has an LCSC number; C4 / C7 / C10 are DNP by design; FID / H / TP aren't placed parts |
 | Schematic ↔ board sync | ✅ parity 0 |
 | House rules + net classes | ✅ loaded (6-layer section of CLAUDE.md) |
-| Zones refilled, DRC 0, **0 unrouted** | ❌ DRC 0 errors, but **15 unconnected** (JTAG 11, J5 4) |
+| Zones refilled, DRC 0, **0 unrouted** | ❌ DRC 0 errors, **14 unconnected** (JTAG 11, J5 3). 9 dangling stubs (0.5 mm finger tails of JTAG / DONE / FIFO_D3 / D4, a GND stub, a VBUS_F via) to clean once JTAG is routed |
 | Courtyards | ✅ DRC courtyard check 0 |
 | Outline / copper to edge | ✅ one closed rectangle; edge clearance enforced by DRC (0) |
 | GND planes L2 / L5 solid | ✅ no tracks on L2 / L4 / L5; each GND plane fills as one piece, no holes in its main outline |
 | Return vias at L1/L3 ↔ L6 changes | ⏳ the listed exceptions remain (4 clock, 5 FIFO, 5 slow south, PG by U1) |
 | Decaps ≤ 2 mm with GND via | ✅ per the SDRAM / supply_vias stages |
-| Power / clock width ≥ class | ❌ as a literal rule: 438 Power and 30 Clock segments are narrower. Breakdown: 137 are BGA-field fan-out (0.1 mm by the field rule), 152 are pad stubs ≤ 1.5 mm at fine-pitch pins, 149 others. The others are low-current branches (pull-ups, camera rails at mA, VCORE jogs at 0.3–0.4 mm), **except +2V5A**: its decaps C59 / C60 reach balls G11 / L7 over 0.1 mm runs, ≈ 7 mm of them outside the field. DC drop is negligible, but ≈ 1 nH/mm sits between each decap and its ball. To fix: widen it where the field rule allows, and add a per-net current table that waives the rest |
+| Power / clock width ≥ class | ⚠️ +2V5A fixed outside the field (0ba915a); the rest as before. As a literal rule: 438 Power and 30 Clock segments are narrower. Breakdown: 137 are BGA-field fan-out (0.1 mm by the field rule), 152 are pad stubs ≤ 1.5 mm at fine-pitch pins, 149 others. The others are low-current branches (pull-ups, camera rails at mA, VCORE jogs at 0.3–0.4 mm), **except +2V5A**: its decaps C59 / C60 reach balls G11 / L7 over 0.1 mm runs, ≈ 7 mm of them outside the field. DC drop is negligible, but ≈ 1 nH/mm sits between each decap and its ball. To fix: widen it where the field rule allows, and add a per-net current table that waives the rest |
 | Motor / IMU zoning | — camera board, no motor or IMU |
 | Hot loops | ✅ buck loops reviewed at placement (requirements.md, power section) |
 | Thermal reliefs | ✅ zone defaults (spokes); no exposed thermal pads here |
 | Mounting holes vs `cad/` | ✅ per placement record |
 | Connectors at edges | ✅ |
-| Test points | ⚠️ all rails but **+2V5** (U3's output) have one (TP4 is +2V5A, after FB1); +1V8_FT and +3V3_CAM have none. Key signals covered except JTAG (on J2) |
+| Test points | ✅ +2V5 now TP21 (bottom); TP4 = +2V5A. ⚠️ +1V8_FT and +3V3_CAM still have none (U7's internal 1V8 and a filtered camera rail; probe at their caps) |
 | Fiducials | ✅ FID1–3 |
 | Pin 1 / polarity | ⏳ silk pass |
 | 3D check | ⏳ |
-| Silkscreen: labels, board name / rev / date, no silk on pads, text ≥ 1.0 mm | ❌ text heights ✅ (none < 1.0 mm), but DRC shows 199 silk overlaps and 152 silk-over-copper: the silk pass hasn't been done |
+| Silkscreen: labels, board name / rev / date, no silk on pads, text ≥ 1.0 mm | ✅ with exception: 93 passive refs hidden (too dense for 1.0 mm text; parts stay on F.Fab / CPL). Name block on bottom. J5 legend still lists 4 / 7 / 8, which are unrouted |
 | Outputs (Gerbers, drill, BOM / CPL, viewer) | — not produced: never export without an explicit go |
 | Quiz | asked in the report of 2026-12-24; logged in `pcb/QUIZ_LOG.md` once answered |
 
