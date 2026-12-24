@@ -19,6 +19,7 @@ from lanekit import Kit  # noqa: E402
 
 K = Kit(sys.argv[1])
 K.remove('GND', vias=[(17.293, 53.65)])
+K.remove('+3V3', segs=[((41.47, 58.505), (41.045, 57.769))], vias=[(41.045, 57.769)])   # R47's old +3V3 stub
 K.place('R47', 16.5, 54.1, 0)            # pad 1 (+3V3) west over U8.6, pad 2 (EE_CS) east over U8.5
 K.rebuild()
 K.run('L1', '+3V3', [K.pad('R47', '1'), (16.59, 54.7), K.pad('U8', '6')], w=0.2)
