@@ -8319,7 +8319,7 @@
 				)
 			)
 		)
-		(property "Value" "TP_2V5"
+		(property "Value" "TP_2V5A"
 			(at 309.88 229.616 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8369,6 +8369,80 @@
 			(project "ecp5-cam"
 				(path "/20d62fd7-a1de-4050-a78b-45470f94f106/a6d55f2e-317f-4dd4-a959-8a4499fcc3a9"
 					(reference "TP4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 384.81 234.95 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "9302c277-817e-457d-9b11-4d0daa045059")
+		(property "Reference" "TP21"
+			(at 384.81 231.14 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "TP_2V5"
+			(at 384.81 229.616 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
+			(at 389.89 234.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 389.89 234.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test point"
+			(at 384.81 234.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "97a04cf7-0d68-421a-b8c1-1397f18e2c6b")
+		)
+		(instances
+			(project "ecp5-cam"
+				(path "/20d62fd7-a1de-4050-a78b-45470f94f106/a6d55f2e-317f-4dd4-a959-8a4499fcc3a9"
+					(reference "TP21")
 					(unit 1)
 				)
 			)
@@ -8681,6 +8755,26 @@
 			(justify right)
 		)
 		(uuid "fd52fe72-3b9f-4610-9567-be17eb3111de")
+	)
+	(global_label "+2V5"
+		(at 384.81 237.49 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "fbe41e84-ac41-4703-952e-0b473aa09e9e")
+	)
+	(wire
+		(pts
+			(xy 384.81 234.95) (xy 384.81 237.49)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9d8c1265-bd72-468d-9bd9-036f0dec5563")
 	)
 	(global_label "+2V5A"
 		(at 309.88 237.49 270)
