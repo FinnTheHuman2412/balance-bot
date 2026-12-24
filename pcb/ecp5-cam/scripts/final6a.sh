@@ -9,3 +9,7 @@ $P scripts/cs_escape6.py $B $B
 STRIP=0 WIN=30 LC=4,4,1 VIA=0.1 $P scripts/route_stage6.py $B $B rest LINK_CS_N
 $P scripts/gndret6.py $B $B LINK_CS_N
 $P scripts/r43_6.py $B $B
+# PG_3V3: U2's EN escape under the package, then U1 -> R5 and U1 -> U2 (U3 open, B-SOUTH-1)
+$P scripts/pg6.py $B $B
+STRIP=0 WIN=10 LC=1.5,1,1 VIA=0.5 $P scripts/route_stage6.py $B $B rest PG_3V3
+$P scripts/gndret6.py $B $B PG_3V3

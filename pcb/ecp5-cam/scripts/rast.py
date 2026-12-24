@@ -57,8 +57,10 @@ class Raster:
         """Paint the filled copper of every signal-layer zone with its net (pours are obstacles to other nets, and part of
         their own net's connectivity)."""
         from PIL import Image, ImageDraw
+        import os
+        passz = set(filter(None, os.environ.get('PASSZ', '').split(',')))   # opt-in: pours the router may cross
         for z in self.b.Zones():
-            if z.GetIsRuleArea():
+            if z.GetIsRuleArea() or z.GetNetname() in passz:
                 continue
             for L in SIG:
                 if not z.IsOnLayer(L):

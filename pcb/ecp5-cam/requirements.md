@@ -2040,3 +2040,17 @@ Reproduce: `bash scripts/final6a.sh <pvenv python> ecp5-cam.kicad_pcb`, after `s
   - With these edge rates every JTAG line is electrically short (< t_r / 6 ≈ 50 mm), so placement along the line hardly matters. It doesn't argue for the west side either.
   - So R40–R42 / R99 stay where they are. The blocker is still the JTAG-side crossing (below).
 - **Gates:** DRC 0 errors, parity 0, viapad 0 / 0 / 0, **21 unconnected** (all Default).
+- **PG_3V3 (U1 PG → R5, U2 EN, U3 EN): 2 of 3 links** (`pg6.py` + router).
+  - U2's EN pin is boxed on L1: SW pad east, FB divider north. It leaves **inward under the SOT-563 body** (no centre pad) to a 0.6 / 0.3 via just south of the package.
+  - **Cost:** the EN track passes 0.27 mm from the SW pin. EN is a high-impedance node (100k pull-up), but the coupling is tens of fF against a few pF to GND, so a SW edge couples ≈ 20 mV, far below EN's ≈ 1 V threshold.
+  - **Exception (same class as the south part 1 list):** PG_3V3's L1 → L6 via by U1 (9.95, 45.35) has no GND via spot within 2.38 mm. PG changes state once at power-up.
+- **Gates:** DRC 0, parity 0, viapad 0 / 0 / 0, **19 unconnected** (all Default).
+
+**Still open after this run (19 items), each needing a decision:**
+
+| Item | Blocker | Proposal |
+|---|---|---|
+| PG_3V3 → U3 EN | U3's EN and PG / PROGRAMN pins share the one escape, the gap under the package. PROGRAMN uses it. East: SW_2V5 (L1) and the +2V5 trunk (L6). North: the FB divider R8 / R9 | Move R8 / R9 (and DNP C10) ≈ 0.6 mm north / west. That frees a via spot above U3 for PROGRAMN, and EN takes the gap. FB node grows ≈ 0.6 mm, negligible |
+| JTAG_TCK / TDI / TMS, TCK_GATE_IN, TCK_OE_N (east legs to R40–R42 and cluster leftovers) | Every layer at the crossing is walled (LINK TX / RX on L3, FIFO drops on L1, TDO + the +1V8_FT / +5V pours on L6). The west move doesn't work (above) | Re-run the TX / RX L3 lanes one lane further west under U7 to open an L3 gap at x ≈ 50 for 3 lanes. That changes committed LINK routing, so ask first |
+| EE_CS → R47, FT_PWRSAV_N → R50 | Their U7 dog-bone vias are enclosed by L3 lines under U7, and by the +1V8_FT pour on L6 | Let them cross the +1V8_FT pour. Tried: EE_CS U7 → U8 closes, but the pour feeding U7 pin 64 is then necked to ≈ 0.6 mm. Not kept: needs your OK, or a second +1V8_FT via at pin 64 first |
+| J5 TRIG/GPIO (PMODB_7 / 8 / 10 / 4) | H15 has no legal escape via. J15 / J16 / K16 have escape vias, but they are enclosed on L3 / L6 (Pmod A L3 runs, LINK band) | Within-bank re-pin (bank 2, LVCMOS33, allowed by the rules) to balls on the field edge with an open escape. Needs a ball search like the CS one |
