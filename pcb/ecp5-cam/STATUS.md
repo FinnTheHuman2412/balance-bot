@@ -18,6 +18,10 @@ Branch `ecp5-cam-power`. Nothing exported and nothing ordered. The full records,
 
 (Run every script with the python that has pcbnew + shapely + matplotlib.)
 
+## Current work (2026-12-24, your decisions after the review start)
+Order: 1. JTAG (top priority): fixed lanes TDO / TDI / TMS / TCK_GATE_IN with vias beside R40–R42, FT_RESET_N's L6 diagonal re-routed, then the J2 / U13 links. 2. J5: check (c), moving the header where bank 2 can reach; if no room, (a) long routes as a recorded exception (over solid GND, ≥ 0.5 mm from the edge, away from clocks). Not (b). 3. +2V5A: C59 / C60 links ≥ 0.3 mm, or caps closer. 4. A test point on the main +2V5 rail. 5. Silk pass. Then continue the pre-export review.
+Progress: quiz answer logged (f86502a).
+
 ## Done (each committed with DRC + gates)
 | Commit | Step | Gates |
 |---|---|---|
