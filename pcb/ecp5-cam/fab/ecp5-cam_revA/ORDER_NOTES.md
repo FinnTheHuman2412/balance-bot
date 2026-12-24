@@ -1,6 +1,6 @@
 # ecp5-cam rev A: JLCPCB order settings (not ordered)
 
-Generated 2026-12-24 from commit after 570f315. Gates at export: DRC 0 errors, schematic parity 0, 0 unconnected, ERC 2 (known, cosmetic), no via-in-pad.
+Generated 2026-12-24 by `scripts/fab_export6.sh` (tag rev-A). Bottom silk: "ECP5 Readout Lab / rev A · 2026-12 / F. E. Gjøsteen · UiO". Gates at export: DRC 0 errors, schematic parity 0, 0 unconnected, ERC 2 (known, cosmetic), no via-in-pad.
 
 ## PCB
 - Layers: **6**, stackup **JLC06161H-3313E** (1.6 mm; L3 references L2 GND). Inner layer files in order: L2 `.g1` GND, L3 `.g2` signal, L4 `.g3` power, L5 `.g4` GND.
