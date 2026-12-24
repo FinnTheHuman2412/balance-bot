@@ -2113,7 +2113,7 @@ Approved: (1) shift LINK TX / RX one lane west under U7 for a JTAG gap; (2) move
 
 #### Round-3 decisions applied (2026-12-24)
 - **TP8 dropped** (INITN probe at R23 pad 2). Its 40 mm leg closed the JTAG finger cell.
-- **JTAG ball <-> J2** routed (`jtag6.py`): 4-lane L3 bundle through U7's interior; J2 keeps the standard pinout (3 TCK, 4 TDI, 5 TDO, 6 TMS) so it matches the cable. TMS crosses under TDO on L6 (via 34.0, 50.85 with GND via within 1 mm on the L2-L5 path by the J2 GND pin).
+- **JTAG ball <-> J2** routed (`jtag6.py`): 4-lane L3 bundle through U7's interior; J2 keeps the standard pinout (3 TCK, 4 TDI, 5 TDO, 6 TMS) so it matches the cable. TMS crosses under TDO on L6 (via 34.0, 50.85; return GND via 34.58, 50.05 is 0.99 mm away).
 - **JP1 -> 3-pad SMD solder jumper, bottom, normally CLOSED** (`jp1_smd6.py`): Bridged12 footprint, symbol mirrored so pin 1 = +3V3. Default bridge 1-2 ties TCK_OE_N high = TCK gate closed. Why closed and not the old AUTO: the FTDI side isn't routed, so U13's input (TCK_GATE_IN) floats, and an open gate would put that noise on TCK. Cost: the FPGA's `ft_tck_off` drives into +3V3 through R92 470R (<= 7 mA) when it drives low; the gateware should leave it high or tri-state. Top spot was impossible (middle pad trapped in VBUS_F's 0.8 mm L1 loop); bottom at JP1's old spot cut the +5V L6 pour's only W-E strip, so it sits beside R93. Excluded from the BOM (no part).
 - **R92 rotated 180 deg** to join TCK_OE_N to R93.1 on L1 (`west6.py`).
 - **J5 4 / 7 / 8 NC** (`j5nc6.py`): schematic no-connects, LPF ports dropped (pmodb[4/7/8]; K16 / J15 are PCLK-capable balls, now free), legend `10: TRIG`, `1-9: NC`.
